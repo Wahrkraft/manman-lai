@@ -68,7 +68,7 @@ const today=()=>new Date().toLocaleDateString('sv-SE')
 function list(m,free=false){return order(m,free)}
 function mixed(){return variedRound(canSpeak()?[0,1,2]:[0,2],10)}
 function home(target=home){let summary=run?finishRun():"";if(scene&&scene!=="home")setTimeout(sync,0);
-if(!groups().some(([k])=>k===scope))scope='';let overviewStats=metrics(),daily=dailyPlan(overviewStats),amount=availableSelection().length;watchPlan()
+if(target!==selectionHome)scope=tag='';if(!groups().some(([k])=>k===scope))scope='';let overviewStats=metrics(),daily=dailyPlan(overviewStats),amount=availableSelection().length;watchPlan()
 page(target,"today",`${summary?'<section class="panel center"><h2>Deine Runde</h2>'+summary+'</section>':""}${dashboard(daily,amount,overviewStats)}`);scene="home"}
 function start(m){if(db.cards.length&&!availableSelection().length)return alert("Bitte wähle aktive Karten aus.");if(!db.cards.length)return imports();unlockClips();mode=m;miss=[];seen=0;again=false
 if(m==1&&(!canSpeak()||!list(1,true).length)){ $('msg').innerHTML='<p class="notice">'+(!canSpeak()?esc(voiceText()):'Keine abspielbaren Karten. Prüfe Auswahl, Sprechtexte und Ersatzstimme.')+'</p>';scrollTo(0,0);return}

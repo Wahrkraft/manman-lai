@@ -6,18 +6,6 @@ function navigation(i){
  currentArea=i
  return '<button class="identity" onclick="home()"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="15" fill="#115951"/><circle cx="30" cy="16" r="7" fill="#ffb57d"/><path d="M5 31Q15 13 29 31T43 29" stroke="#addec8" stroke-width="3" fill="none"/><path d="M7 36Q20 36 29 28T43 26" stroke="#fff" stroke-width="3" fill="none"/></svg><span>Mànmàn lái<small>Schritt für Schritt.</small></span></button><div class="tabs">'+areas.map((a,j)=>(j===5?'</div>':'')+'<button '+(i===j?'aria-current="page"':'')+' aria-label="'+a+'" onclick="topMenu();'+shortcuts[j]+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85" aria-hidden="true"><path d="'+lineArt[j]+'"/></svg><span>'+a+'</span></button>').join('')
 }
-function practice(){
- if(!groups().some(([k])=>k===scope))scope=''
- page(practice,'practice', '<div class="tag">Hören und sprechen</div><h1>Üben</h1>'+trainingPanel()+
- soundStatus()+'<div class="launch"><button class="wide audioLink" onclick="audioSettings()">'+icon("ear")+'<span>Audiomodus<small>Hören, nachdenken und auflösen</small></span>'+icon('play')+'</button>'+studioLinks()+'</div><button class="wide" onclick="trainingHub()">Meine Baustellen · Fehler und Töne</button><h2>Gezielt üben</h2><div class="grid">'+names.map((x,m)=>'<button class="mode" onclick="start('+m+')"><span class="icon">'+icon(symbols[m])+'</span><div><h3>'+x+'</h3><small>'+sub[m]+'</small></div></button>').join('')+'</div><button class="wide" onclick="start(-1)">Freie Runde</button><section class="panel"><h3>So übst du</h3>Sprich laut, decke die Lösung auf und schätze dich selbst ein. Zuerst kommen fällige Wiederholungen, dann die neuesten Karten. Jede Richtung hat ihren eigenen Wiederholungsplan. Mit „Nochmal“ kommt die Karte am Ende der Runde erneut dran.</section>')
-}
-function dashboard(p,count,m){
- let date=new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})
- let parts=planPanel(p,count,true)
- const latest=lessons().find(([,l])=>l.imported)
- const jump=latest?`<button class="wide" onclick="showLibrary('${latest[0]}')">Letzter Import · ${esc(latest[1].name)}</button>`:''
- return storagePanel(true)+'<div class="strip dayline"><b>'+date+'</b><button onclick="practice()">Alle Übungen ›</button></div>'+parts[0]+'<div class="row quick"><button onclick="trainingHub()">Fehler und Töne</button><button onclick="overview()">Lektionen</button></div>'+jump+'<details class="panel"><summary>Tagesziel und nächste Runde</summary><div class="dashboard">'+goalPanel(m)+parts[1]+'</div></details><div class="launch"><button class="wide audioLink" onclick="audioSettings()">'+icon('ear')+'<span>Audiomodus<small>Freihändig üben</small></span>'+icon('play')+'</button><button class="wide audioLink speechEntry" onclick="planner()">'+icon('mic')+'<span>Unterricht planen<small>Mit dem ChatGPT-Tutor sprechen</small></span>'+icon('play')+'</button></div><details class="panel" '+(scope||tag?'open':'')+'><summary>Kartenauswahl · '+count+' aktiv</summary>'+trainingPanel()+'</details>'
-}
 function deviceOption(k){try{return localStorage.getItem('manman-'+k)||''}catch{return ''}}
 function saveOption(k,v){try{localStorage.setItem('manman-'+k,v)}catch{$('msg').textContent='Speichern auf diesem Gerät nicht möglich.'}applySize()}
 function applySize(){document.documentElement?.classList?.toggle('larger',deviceOption('size')==='large');document.documentElement?.classList?.toggle('xlPinyin',deviceOption('size')==='pinyin')}
