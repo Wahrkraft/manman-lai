@@ -49,7 +49,11 @@ function merge(a,b){
 }
 function persist(){try{localStorage.setItem(key,stringify(db));local=true}catch{local=false}}
 function save(){changing++;dirty=true;persist();clearTimeout(saveTimer);saveTimer=setTimeout(sync,syncDelay)}
-function statusText(t){$('sync').textContent=t}
+function statusText(t){
+ const k=/^Synchronisiert/.test(t)?'ok':/fehl|ungültig|Zu viele/.test(t)?'err':/^Nur auf/.test(t)?'local':'busy'
+ const short={ok:t.split('· ')[1]||'Synchron',err:'Prüfen',local:'Nur lokal',busy:'Abgleich …'}[k]
+ const el=$('sync');el.title=t;el.className='state-'+k;el.innerHTML='<i aria-hidden="true"></i><span>'+esc(short)+'</span><span class="srOnly"> · '+esc(t)+'</span>'
+}
 async function sync(){
  clearTimeout(saveTimer)
  if(!ghConfig()){statusText(local?'Nur auf diesem Gerät · Abgleich einrichten':'Speichern fehlgeschlagen · bitte Daten sichern');return}
