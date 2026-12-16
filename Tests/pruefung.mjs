@@ -427,7 +427,7 @@ console.log('Zurückstellen in der Nachrunde und manuelles Aufheben OK')
 // Eingabefelder für den Abgleich dürfen nicht als Kontrollkästchen (.choice input) gestaltet sein.
 {
  const f=sim('');await wait()
- f('preferences()')
+ f('prefSync()')
  const html=f("$('app').innerHTML");assert(html.includes('GitHub-Konto'))
  assert(!/class="choice">(GitHub-Konto|Repository|Schlüssel)/.test(f("$('app').innerHTML")))
  console.log('Abgleich-Felder OK')
@@ -496,4 +496,17 @@ console.log('Zurückstellen in der Nachrunde und manuelles Aufheben OK')
  s('topMenu();practice()');html=s("$('app').innerHTML")
  assert(html.includes('Sprechtraining')&&html.includes('Schwachstellen')&&html.includes('Audiomodus')&&!html.includes('groupSelect'))
  console.log('Startseite und Übungsseite OK')
+}
+
+// Einstellungen mit Unterseiten und Fortschritt mit Umschalter.
+{
+ const e=sim('');await wait()
+ e('topMenu();preferences()');let html=e("$('app').innerHTML")
+ assert(html.includes('Stimmen und Tempo')&&html.includes('Abgleich zwischen Geräten')&&html.includes('Tagesziel')&&!html.includes('menuBack')&&!html.includes('GitHub-Konto'))
+ e('prefSound()');assert(e("$('app').innerHTML.includes('Mandarin-Stimme')&&menuTrail.at(-1).view===preferences"))
+ e('returnMenu()');assert(e('currentMenu.view===preferences'))
+ e('topMenu();stats()');html=e("$('app').innerHTML")
+ assert(html.includes('statTabs')&&html.includes('Dein Wortschatz')&&html.includes('data-view="year" hidden'))
+ e("statSwitch('year');stats()");assert(e("$('app').innerHTML.includes('data-view=\"week\" hidden')"))
+ console.log('Einstellungen und Fortschritt OK')
 }

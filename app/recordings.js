@@ -7,7 +7,7 @@ function soundStatus(){
  const blocked=cards.filter(c=>c.a&&!ok(c)).length,missing=cards.filter(c=>!c.a).length
  if(!blocked&&!missing)return ''
  return `<details class="panel"><summary>Audio prüfen · ${missing+blocked} Karten</summary>
- ${blocked?'<p>Für '+blocked+' Karten fehlt eine passende Stimme. Sie bleiben beim Hörverstehen ausgesetzt.</p><button onclick="preferences()">Stimmen prüfen</button>':''}
+ ${blocked?'<p>Für '+blocked+' Karten fehlt eine passende Stimme. Sie bleiben beim Hörverstehen ausgesetzt.</p><button onclick="prefSound()">Stimmen prüfen</button>':''}
  ${missing?'<p>'+missing+' Karten fehlen Sprechtexte.</p><button onclick="imports()">Audio ergänzen</button>':''}</details>`
 }
 // Der Build setzt nur die festen Sprechtexte ein. Die Audiodaten bleiben beim Worker.
