@@ -441,3 +441,11 @@ console.log('Zurückstellen in der Nachrunde und manuelles Aufheben OK')
  assert.equal(JSON.parse(fs.readFileSync('dist/manifest.webmanifest','utf8')).icons.length,3)
  console.log('App-Symbol und Manifest OK')
 }
+
+// Erweitertes Wörterbuch: Einzelzeichen, Neutralton und Verdopplung werden zugeordnet.
+{
+ const w=sim('');await wait()
+ const r=await w("loadModel().then(m=>['lǎohǔ|Tiger','yǎo|beißen','pìgu|Po','kànkan|mal sehen','Nǐ hē chá háishi kāfēi?|Trinkst du Tee oder Kaffee?'].map(x=>infer(...x.split('|'),m)).join(' '))")
+ assert.equal(r,'老虎 咬 屁股 看看 你喝茶还是咖啡？')
+ console.log('Erweitertes Wörterbuch OK')
+}

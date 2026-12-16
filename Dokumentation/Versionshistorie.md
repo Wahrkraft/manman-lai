@@ -4,6 +4,12 @@ Bis Version 27 als ChatGPT-Site (Projekt-ID appgprj_6b1d755cad408191af3582150fd3
 
 Stand 14.12.2026. Versionsnummern und Commits stammen aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Das Quellcodearchiv enthält nur die oben genannte aktuelle Fassung.
 
+## Version 30 · Größeres Wörterbuch · 16.12.2026
+
+- „Fehlendes Audio ergänzen“ fand für Einzelwörter wie lǎohǔ oder yǎo keinen Sprechtext, weil das Wörterbuch viele Zeichen nicht kannte. Rund 50.000 Einträge ergänzt (app/lexikon-ergaenzung.txt, erzeugt mit Werkzeuge/ergaenze_lexikon.py aus jieba und pypinyin, beide MIT), inklusive Neutralton und Verdopplungen wie kànkan.
+- Mit dem echten Lernstand geprüft: 95 von 96 Karten ohne Sprechtext erhalten einen Vorschlag. Einzelne Vorschläge bleiben fraglich und werden in der Vorschau geprüft.
+- node Tests/start.cjs bestanden, Test ergänzt.
+
 ## Version 29 · App-Symbol · 16.12.2026
 
 - Schnecken-Symbol für Home-Bildschirm (iPhone, iPad), installierte App am PC und Browser-Tab; Web-App-Manifest ergänzt.
