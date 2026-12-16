@@ -1,0 +1,376 @@
+// Texte: Transkripte aus Claude (JSON-Textblock) lesen, hören, Wörter und Sätze auswählen
+// und als Lektion übernehmen. Texte liegen getrennt vom Lernstand (localStorage „manman-texte“)
+// und werden im Daten-Repository unter texte/<id>.json abgeglichen. Die Lernliste bleibt auf dem Gerät.
+const textKey='manman-texte'
+let textCache=null,textBusy=false,textPending='',textSel=null,textPlay=null
+function textStore(){
+ if(!textCache){try{textCache=JSON.parse(localStorage.getItem(textKey)||'{}')||{}}catch{textCache={}}}
+ return textCache
+}
+function textSave(){
+ try{localStorage.setItem(textKey,stringify(textStore()));return true}
+ catch{if($('msg'))$('msg').textContent='Der Text konnte im Browser nicht gespeichert werden. Prüfe den freien Speicher.';return false}
+}
+// Schlüssel für Bedeutungen: kleingeschriebenes Pinyin mit Tonzeichen, einfache Leerzeichen, ohne Satzzeichen.
+function glossKey(s){
+ return String(s||'').normalize('NFC').toLowerCase().replace(/[’‘`´]/g,"'").replace(/[^\p{L}\p{M}' ]+/gu,' ').replace(/\s+/g,' ').replace(/^'+|'+$/g,'').trim()
+}
+function trimEdges(s){return String(s).normalize('NFC').replace(/^[^\p{L}\p{M}]+|[^\p{L}\p{M}]+$/gu,'')}
+// Findet alle vollständigen JSON-Objekte im eingefügten Text, auch mit Codeblöcken und Begleittext.
+function jsonBlocks(raw){
+ const out=[];let depth=0,start=-1,str=false,skip=false
+ for(let i=0;i<raw.length;i++){
+  const ch=raw[i]
+  if(str){if(skip)skip=false;else if(ch==='\\')skip=true;else if(ch==='"')str=false;continue}
+  if(ch==='"'&&depth){str=true;continue}
+  if(ch==='{'){if(!depth)start=i;depth++}
+  else if(ch==='}'&&depth){depth--;if(!depth)out.push(raw.slice(start,i+1))}
+ }
+ return out
+}
+function slug(s){return norm(String(s||'')).replace(/ß/g,'ss').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)||'text'}
+function checkPart(o){
+ if(!o||typeof o!=='object'||!Array.isArray(o.zeilen))throw Error('Das ist kein Textblock für Mànmàn lái. Es fehlen die Zeilen.')
+ const titel=String(o.titel||'').trim().slice(0,80)
+ if(!titel)throw Error('Dem Textblock fehlt ein Titel.')
+ if(han.test(titel))throw Error('Der Titel darf keine chinesischen Schriftzeichen enthalten.')
+ const id=/^[a-z0-9-]{1,60}$/.test(o.id||'')?o.id:slug(titel)
+ const teil=Number.isInteger(o.teil)&&o.teil>0?o.teil:1,teile=Math.min(50,Math.max(teil,Number.isInteger(o.teile)?o.teile:1))
+ if(teil>50)throw Error('Ein Text kann höchstens 50 Teile haben.')
+ if(!o.zeilen.length)throw Error('Der Textblock enthält keine Zeilen.')
+ if(o.zeilen.length>2000)throw Error('Bitte teile den Text in kleinere Teile.')
+ const zeilen=o.zeilen.map((z,n)=>{
+  if(!Array.isArray(z))throw Error(`Zeile ${n+1} hat das falsche Format.`)
+  const s=String(z[0]??'').trim().slice(0,40),p=String(z[1]??'').trim(),d=String(z[2]??'').trim(),h=String(z[3]??'').trim()
+  if(!p||!d)throw Error(`Zeile ${n+1}: Pinyin oder Deutsch fehlt.`)
+  if(han.test(s+p+d))throw Error(`Zeile ${n+1}: Chinesische Schriftzeichen gehören nur in die vierte Spalte.`)
+  const line=[s,p,d,han.test(h)?h:'']
+  if(z[4]&&typeof z[4]==='object'&&!Array.isArray(z[4])){
+   const ctx={}
+   for(const [k,v] of Object.entries(z[4]))if(glossKey(k)&&typeof v==='string'&&v.trim()&&!han.test(v))ctx[glossKey(k)]=v.trim()
+   if(Object.keys(ctx).length)line.push(ctx)
+  }
+  return line
+ })
+ const glossar={}
+ if(o.glossar&&typeof o.glossar==='object')for(const [k,v] of Object.entries(o.glossar)){
+  const key=glossKey(k),x=Array.isArray(v)?v:[v]
+  const d=String(x[0]??'').trim(),h=String(x[1]??'').trim(),form=String(x[2]??'').trim()
+  if(!key||!d||han.test(d))continue
+  glossar[key]=[d,han.test(h)?h:'',form&&!han.test(form)?form:'']
+ }
+ const auswahl=Array.isArray(o.auswahl)?o.auswahl.filter(x=>typeof x==='string').map(x=>/^#\d+$/.test(x.trim())?x.trim():glossKey(x)).filter(Boolean):[]
+ const text=s=>typeof s==='string'&&!han.test(s)?s.trim().slice(0,4000):''
+ return {id,titel,quelle:text(o.quelle).slice(0,300),anmerkung:text(o.anmerkung),teil,teile,zeilen,glossar,auswahl}
+}
+function textLines(t){
+ const out=[]
+ for(const n of Object.keys(t.teile).map(Number).sort((a,b)=>a-b))
+  for(const [s,p,d,h,ctx] of t.teile[n].zeilen)out.push({s,p,d,h,ctx,teil:n})
+ return out
+}
+function textGloss(t){
+ const g={}
+ for(const n of Object.keys(t.teile).map(Number).sort((a,b)=>a-b))Object.assign(g,t.teile[n].glossar)
+ return g
+}
+function textMissing(t){
+ const out=[]
+ for(let n=1;n<=t.gesamt;n++)if(!t.teile[n])out.push(n)
+ return out
+}
+// Wörter einer Pinyin-Zeile. Nur Wörter mit Buchstaben sind auswählbar.
+function textTokens(p){return p.split(/\s+/).filter(Boolean).map(w=>({w,ok:/[\p{L}]/u.test(w)}))}
+// Eintrag für einen Ausschnitt der Zeile i, Wörter a bis b (Indizes der Wörter).
+function textEntry(t,i,a,b){
+ const L=textLines(t)[i];if(!L)return null
+ const toks=textTokens(L.p),ok=toks.map((x,j)=>x.ok?j:-1).filter(j=>j>=0)
+ const full=a<=ok[0]&&b>=ok.at(-1)
+ const raw=toks.slice(a,b+1).map(x=>x.w).join(' '),key=glossKey(raw)
+ const g=textGloss(t)[key],ctx=L.ctx?.[key]
+ let p=full?L.p:trimEdges(raw)
+ if(!full&&g?.[2])p=g[2]
+ // Großschreibung nur durch Satzanfang: klein schreiben. Eigennamen bringen ihre Schreibung im Glossar mit.
+ else if(!full&&(g||a===ok[0]||/[:.!?…]$/.test(toks[a-1]?.w||''))&&/^\p{Lu}\p{Ll}/u.test(p))p=p[0].toLocaleLowerCase('de')+p.slice(1)
+ return {p,d:ctx||(full?L.d:g?.[0]||''),a:full?L.h:g?.[1]||'',key:full?'#'+L.p:key}
+}
+function entryKey(e){return glossKey(e.p)}
+function addEntry(t,e,on=true){
+ t.liste??=[]
+ const k=entryKey(e),old=t.liste.find(x=>entryKey(x)===k)
+ if(old){old.on=on||old.on;if(!old.d&&e.d)old.d=e.d;if(!old.a&&e.a)old.a=e.a;return old}
+ const item={p:e.p,d:e.d||'',a:e.a||'',on}
+ t.liste.push(item);return item
+}
+// Vorschläge aus Claude: Schlüssel aus dem Glossar oder „#n“ für die ganze Zeile n dieses Teils.
+function suggest(t,part){
+ const all=textLines(t),first=all.findIndex(L=>L.teil===part.teil),g=textGloss(t)
+ for(const x of part.auswahl){
+  if(x.startsWith('#')){
+   const i=first+Number(x.slice(1))-1,L=all[i]
+   if(L&&L.teil===part.teil){const ok=textTokens(L.p).map((y,j)=>y.ok?j:-1).filter(j=>j>=0);addEntry(t,textEntry(t,i,ok[0],ok.at(-1)))}
+  }else if(g[x])addEntry(t,{p:g[x][2]||x,d:g[x][0],a:g[x][1]})
+ }
+}
+function addPart(part){
+ const all=textStore()
+ let t=all[part.id]
+ if(t?.removed)t=null
+ if(!t)t=all[part.id]={id:part.id,titel:part.titel,quelle:part.quelle,anmerkung:'',teile:{},gesamt:part.teile,t:Date.now(),liste:[]}
+ t.teile[part.teil]={zeilen:part.zeilen,glossar:part.glossar,auswahl:part.auswahl,anmerkung:part.anmerkung}
+ t.gesamt=Math.max(t.gesamt,part.teile,part.teil);t.titel=part.titel;if(part.quelle)t.quelle=part.quelle
+ t.t=Date.now();t.dirty=true
+ suggest(t,part)
+ return t
+}
+function textAdd(raw){
+ const note=$('txNote'),done=[],errors=[]
+ if(raw.length>3000000){note.textContent='Der eingefügte Text ist zu groß. Bitte füge die Teile einzeln ein.';return []}
+ const blocks=jsonBlocks(raw)
+ if(!blocks.length){note.textContent='Kein Textblock gefunden. Kopiere den ganzen Block aus Claude, beginnend mit { und endend mit }.';return []}
+ for(const b of blocks){
+  try{done.push(addPart(checkPart(JSON.parse(b))))}
+  catch(e){errors.push(e instanceof SyntaxError?'Der Textblock ist unvollständig. Kopiere ihn bitte noch einmal ganz.':e.message)}
+ }
+ if(done.length&&textSave()){setTimeout(textSync,0);textView(done.at(-1).id);if(errors.length)$('msg').textContent=errors.join(' ')}
+ else if(errors.length)note.textContent=errors.join(' ')
+ return done
+}
+async function textFile(el){
+ const file=el.files[0];if(!file)return
+ try{$('txRaw').value=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());textAdd($('txRaw').value)}
+ catch{$('txNote').textContent='Die Datei konnte nicht gelesen werden. Speichere sie bitte als UTF-8.'}
+ finally{el.value=''}
+}
+const textLesson=id=>lessons().find(([,l])=>l.text===id)
+function texts(){
+ const all=Object.values(textStore()).filter(t=>!t.removed).sort((a,b)=>b.t-a.t)
+ page(texts,1,`${wordNav(3)}<section class="panel"><h2>Text einfügen</h2>
+ <p>Füge den Textblock aus Claude ein. Bei langen Gesprächen kommt jeder Teil einzeln, die App setzt sie zusammen.</p>
+ <textarea id="txRaw" aria-label="Textblock" placeholder="{ &quot;manman&quot;: &quot;text&quot;, … }"></textarea>
+ <div class="row"><button class="primary" onclick="textAdd($('txRaw').value)">Text übernehmen</button><label class="file">Datei öffnen<input hidden type="file" accept=".json,.txt" onchange="textFile(this)"></label></div>
+ <p id="txNote" role="status"></p></section>
+ ${all.length?`<section class="panel lessonList">${all.map(t=>{const n=textLines(t).length,miss=textMissing(t),l=textLesson(t.id)
+  return `<button class="lessonRow" onclick="textView('${t.id}')"><span><b>${esc(t.titel)}</b><small>${n} Zeilen${miss.length?' · Teil '+miss.join(', ')+' fehlt':''}${l?' · Lektion angelegt':''}${(t.liste||[]).some(e=>e.on)?' · '+t.liste.filter(e=>e.on).length+' in der Lernliste':''}</small></span></button>`}).join('')}</section>`:''}
+ <details class="panel"><summary>So entsteht ein Text</summary><p>Gib Claude einen chinesischen Text, ein deutsches oder ein Pinyin-Gespräch und bitte um ein Transkript für Mànmàn lái. Claude liefert die Word-Datei und einen Textblock. Hier liest und hörst du das Gespräch, tippst Wörter an und übernimmst deine Auswahl als Lektion.</p><p>Texte werden über GitHub zwischen deinen Geräten abgeglichen, getrennt vom Lernstand. Die Lernliste eines Textes bleibt auf dem jeweiligen Gerät.</p></details>`)
+ setTimeout(textSync,0)
+}
+function speakerLabel(s,right){
+ if(!s)return ''
+ return '<b>'+esc(right?s:s.replace(/\?+$/,''))+'</b> · '
+}
+function textView(id){
+ const t=textStore()[id]
+ if(!t||t.removed)return texts()
+ textSel=null;textPlay=null
+ const lines=textLines(t),miss=textMissing(t),l=textLesson(id)
+ const notes=[t.anmerkung,...Object.keys(t.teile).sort((a,b)=>a-b).map(n=>t.teile[n].anmerkung)].filter(Boolean)
+ page([textView,id],1,`<div class="txHead"><h1>${esc(t.titel)}</h1>
+ <p>${lines.length} Zeilen${t.quelle?' · '+esc(t.quelle):''}</p>
+ ${miss.length?`<p class="notice">Es fehlt noch Teil ${miss.join(', ')} von ${t.gesamt}. Füge ihn unter Texte ein.</p>`:''}
+ <div class="row txTools"><button class="primary" id="txPlayAll" onclick="textPlayAll('${id}')">${icon('play')} Alles abspielen</button><button onclick="textHide()" id="txHideBtn">Deutsch verdecken</button><a class="plain txJump" href="#txList">Zur Lernliste</a></div>
+ <details class="txHelp"><summary>So wählst du aus</summary><p>Tippe ein Wort an, um seine Bedeutung zu sehen. Tippe danach ein zweites Wort derselben Zeile an, dann wird alles dazwischen zur Wendung. Mit ＋ übernimmst du den ganzen Satz. Mit ▶ hörst du die Zeile.</p></details></div>
+ <section class="panel txTable" id="txTable" onclick="textTap(event)">${lines.map((L,i)=>`<div class="txRow" data-i="${i}"><div class="txPin">${speakerLabel(L.s,false)}${textTokens(L.p).map((x,j)=>x.ok?`<span class="w" data-w="${j}">${esc(x.w)}</span>`:esc(x.w)).join(' ')}</div><div class="txDe">${speakerLabel(L.s,true)}${esc(L.d)}</div><div class="txAct">${L.h?`<button class="plain" aria-label="Zeile ${i+1} anhören" data-act="play">▶</button>`:''}<button class="plain" aria-label="Satz ${i+1} zur Lernliste" data-act="add">＋</button></div></div>`).join('')}</section>
+ ${notes.length?`<section class="panel"><h3>Anmerkung</h3>${notes.map(n=>`<p>${esc(n)}</p>`).join('')}</section>`:''}
+ <section class="panel" id="txList"></section>
+ <section class="panel"><h3>Dateien</h3><div class="row"><button onclick="textWord('${id}')">Transkript als Word</button><button onclick="textCsv('${id}')">Lernliste als CSV</button></div>
+ ${l?`<button class="wide" onclick="topMenu();overview();lessonSheet('${l[0]}')">Lektion „${esc(l[1].name)}“ öffnen</button>`:''}
+ <button class="plain wide" onclick="textRemove('${id}')">Text entfernen</button></section>
+ <div id="txPick" hidden></div>`)
+ textList(id)
+}
+function textList(id){
+ const t=textStore()[id],box=$('txList');if(!box||!t)return
+ const list=t.liste||[],on=list.filter(e=>e.on).length
+ box.innerHTML=`<h2>Lernliste · ${on} ausgewählt</h2>
+ ${list.length?'':'<p>Noch leer. Tippe im Text Wörter an oder übernimm ganze Sätze mit ＋.</p>'}
+ ${list.map((e,k)=>`<div class="entry txItem"><input type="checkbox" aria-label="${esc(e.p)} auswählen" ${e.on?'checked':''} onchange="textCheck('${id}',${k},this.checked)"><div><b>${esc(e.p)}</b><input value="${esc(e.d)}" aria-label="Deutsche Bedeutung" placeholder="Deutsche Bedeutung ergänzen" onchange="textMeaning('${id}',${k},this.value)"></div><button class="plain" aria-label="${esc(e.p)} entfernen" onclick="textDrop('${id}',${k})">✕</button></div>`).join('')}
+ ${list.length?`<div class="row"><button class="primary" onclick="textToLesson('${id}')" ${on?'':'disabled'}>Als Lektion übernehmen</button><button onclick="textAll('${id}',${on<list.length})">${on<list.length?'Alle auswählen':'Alle abwählen'}</button></div>`:''}`
+}
+function textCheck(id,k,v){const t=textStore()[id];if(!t?.liste?.[k])return;t.liste[k].on=v;textSave();textList(id)}
+function textMeaning(id,k,v){const t=textStore()[id];if(!t?.liste?.[k]||han.test(v))return;t.liste[k].d=v.trim();textSave()}
+function textDrop(id,k){const t=textStore()[id];if(!t?.liste?.[k])return;t.liste.splice(k,1);textSave();textList(id)}
+function textAll(id,v){const t=textStore()[id];if(!t)return;for(const e of t.liste||[])e.on=v;textSave();textList(id)}
+function textHide(){
+ const box=$('txTable'),on=box.classList.toggle('hideDe')
+ $('txHideBtn').textContent=on?'Deutsch zeigen':'Deutsch verdecken'
+}
+function textTap(ev){
+ const el=ev.target,row=el.closest?.('.txRow');if(!row)return
+ const id=currentMenu?.arg,t=textStore()[id],i=Number(row.dataset.i)
+ if(!t)return
+ const act=el.closest('button')?.dataset?.act
+ if(act==='play')return textSpeak(id,i,false)
+ if(act==='add'){
+  const ok=textTokens(textLines(t)[i].p).map((x,j)=>x.ok?j:-1).filter(j=>j>=0),e=textEntry(t,i,ok[0],ok.at(-1))
+  addEntry(t,e);textSave();textList(id);$('msg').textContent='Satz in der Lernliste: '+e.p;return
+ }
+ if($('txTable').classList.contains('hideDe')&&el.closest('.txDe')){row.classList.toggle('show');return}
+ const w=el.closest('.w');if(!w)return
+ const j=Number(w.dataset.w)
+ textSel=textSel&&textSel.i===i&&textSel.a===textSel.b&&j!==textSel.a?{i,a:Math.min(textSel.a,j),b:Math.max(textSel.a,j)}:{i,a:j,b:j}
+ textPick(id)
+}
+function textPick(id){
+ const t=textStore()[id],box=$('txPick')
+ for(const x of $('txTable').querySelectorAll('.w.on'))x.classList.remove('on')
+ if(!textSel){box.hidden=true;box.innerHTML='';return}
+ const {i,a,b}=textSel,row=$('txTable').querySelector(`[data-i="${i}"]`)
+ for(const x of row.querySelectorAll('.w'))if(Number(x.dataset.w)>=a&&Number(x.dataset.w)<=b)x.classList.add('on')
+ const e=textEntry(t,i,a,b)
+ box.hidden=false
+ box.innerHTML=`<button class="round txClose" aria-label="Auswahl schließen" onclick="textSel=null;textPick('${id}')">✕</button><b>${esc(e.p)}</b>
+ <input id="txMeaning" value="${esc(e.d)}" aria-label="Deutsche Bedeutung" placeholder="Deutsche Bedeutung ergänzen">
+ <small>${a===b?'Tippe ein zweites Wort derselben Zeile an, um eine Wendung zu markieren.':'Wendung markiert. Tippe ein Wort an, um neu zu beginnen.'}</small>
+ <div class="row">${e.a?`<button onclick="textSay(${i},${a},${b})">${icon('sound')} Anhören</button>`:''}<button class="primary" onclick="textKeep('${id}')">Zur Lernliste</button></div>`
+}
+function textSay(i,a,b){
+ const t=textStore()[currentMenu?.arg],e=t&&textEntry(t,i,a,b)
+ if(!e?.a)return
+ if(!canSpeak()){$('msg').textContent=voiceText();return}
+ voice=null;stopSpeech();textPlay=null
+ const u=voice=utterance(e.a);setLanguage(u,true);u.rate=Number(prefs.speed);playSpeech(u)
+}
+function textKeep(id){
+ const t=textStore()[id];if(!t||!textSel)return
+ const e=textEntry(t,textSel.i,textSel.a,textSel.b),d=$('txMeaning').value.trim()
+ if(han.test(d))return
+ const item=addEntry(t,{...e,d:d||e.d});if(d)item.d=d
+ textSave();textSel=null;textPick(id);textList(id)
+ $('msg').textContent='In der Lernliste: '+e.p
+}
+// Wiedergabe mit der Mandarin-Stimme. Jede Person bekommt eine eigene Tonhöhe.
+function textSpeakers(lines){
+ const names=[];let last=''
+ return lines.map(L=>{const s=(L.s||last).replace(/\?+$/,'');last=s;if(!names.includes(s))names.push(s);return names.indexOf(s)})
+}
+function textMark(i){
+ for(const r of $('txTable')?.querySelectorAll('.txRow.now')||[])r.classList.remove('now')
+ const row=i>=0&&$('txTable')?.querySelector(`[data-i="${i}"]`)
+ if(row){row.classList.add('now');if(textPlay?.all)row.scrollIntoView?.({block:'center',behavior:'smooth'})}
+ const btn=$('txPlayAll');if(btn)btn.innerHTML=textPlay?.all?'■ Anhalten':icon('play')+' Alles abspielen'
+}
+function textStop(){textPlay=null;voice=null;stopSpeech();textMark(-1)}
+function textPlayAll(id){
+ if(textPlay?.all)return textStop()
+ const lines=textLines(textStore()[id]||{teile:{}}),start=textSel?textSel.i:Math.max(0,lines.findIndex(L=>L.h))
+ textSpeak(id,start,true)
+}
+function textSpeak(id,i,all){
+ const t=textStore()[id];if(!t||currentMenu?.arg!==id)return textStop()
+ const lines=textLines(t)
+ while(all&&i<lines.length&&!lines[i].h)i++
+ const L=lines[i]
+ if(!L)return textStop()
+ if(!L.h){$('msg').textContent='Für diese Zeile fehlt der Sprechtext.';return}
+ if(!canSpeak()){$('msg').textContent=voiceText();return}
+ voice=null;stopSpeech()
+ const u=voice=utterance(L.h);setLanguage(u,true);u.rate=Number(prefs.speed)
+ u.pitch=[1,.8,1.2,.9,1.1,.85,1.15][textSpeakers(lines)[i]%7]
+ textPlay={id,i,all};textMark(i)
+ u.onend=()=>{
+  if(voice!==u)return
+  if(textPlay?.all&&textPlay.id===id)setTimeout(()=>{if(voice===u&&textPlay?.all)textSpeak(id,i+1,true)},350)
+  else{textPlay=null;textMark(-1)}
+ }
+ u.onerror=e=>{if(voice===u&&!['interrupted','canceled'].includes(e.error)){$('msg').textContent='Wiedergabe fehlgeschlagen. Prüfe Lautstärke und Mandarin-Stimme.';textStop()}}
+ playSpeech(u)
+}
+// Übernahme: Die Lernliste geht in die gewohnte Importvorschau mit Hörproben. Ein Tipp legt die Lektion an.
+function textRows(t){return (t.liste||[]).filter(e=>e.on&&e.p.trim()&&e.d.trim())}
+async function textToLesson(id){
+ const t=textStore()[id];if(!t)return
+ const rows=textRows(t)
+ if(!rows.length){$('msg').textContent='Bitte ergänze für die ausgewählten Einträge eine deutsche Bedeutung.';scrollTo(0,0);return}
+ const q=s=>'"'+String(s).replaceAll('"','""')+'"'
+ imports()
+ // Sprechtext Base64-kodiert, damit im Eingabefeld keine Schriftzeichen erscheinen.
+ $('raw').value=rows.map(e=>[q(e.p),q(e.d),e.a?toBase64(e.a):''].join('\t')).join('\n')
+ textPending=id
+ await preview(false,t.titel)
+ $('preview')?.scrollIntoView?.({block:'start'})
+}
+function linkText(lessonId){
+ if(textPending&&textStore()[textPending]&&db.lessons?.[lessonId])db.lessons[lessonId].text=textPending
+ textPending=''
+}
+function fileName(s){return String(s).replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim().slice(0,80)||'Text'}
+// CSV für andere Programme: UTF-8 mit BOM, Semikolon, Pinyin;Deutsch;Sprechtext.
+function textCsvData(t){
+ const cell=s=>/[;"\n\r]/.test(s)?'"'+s.replaceAll('"','""')+'"':s
+ return '\ufeff'+textRows(t).map(e=>[e.p,e.d,e.a].map(cell).join(';')).join('\r\n')
+}
+function textCsv(id){
+ const t=textStore()[id];if(!t)return
+ if(!textRows(t).length){$('msg').textContent='Die Lernliste ist leer oder ohne Bedeutungen.';return}
+ fileOut(textCsvData(t),'text/csv;charset=utf-8',fileName(t.titel)+'.csv')
+}
+function textDocx(t){
+ const base='http://schemas.openxmlformats.org/',W=base+'wordprocessingml/2006/main',files={}
+ const add=(name,body)=>files[name]=fflate.strToU8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+body)
+ add('_rels/.rels',`<Relationships xmlns="${base}package/2006/relationships"><Relationship Id="rId1" Type="${base}officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`)
+ add('[Content_Types].xml',`<Types xmlns="${base}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`)
+ const run=(text,bold)=>`<w:r><w:rPr>${bold?'<w:b/>':''}<w:sz w:val="22"/></w:rPr><w:t xml:space="preserve">${xmlText(text)}</w:t></w:r>`
+ const cell=(runs,fill)=>`<w:tc><w:tcPr><w:tcW w:w="4800" w:type="dxa"/>${fill?`<w:shd w:val="clear" w:color="auto" w:fill="${fill}"/>`:''}</w:tcPr><w:p><w:pPr><w:spacing w:before="60" w:after="60"/></w:pPr>${runs}</w:p></w:tc>`
+ const name=(s,right)=>s?run(right?s:s.replace(/\?+$/,''),true)+run(' · ',false):''
+ const lines=textLines(t)
+ const rows=[`<w:tr><w:trPr><w:tblHeader/></w:trPr>${cell(run('Pinyin'),'E3EEEA')}${cell(run('Deutsch'),'E3EEEA')}</w:tr>`,...lines.map(L=>`<w:tr><w:trPr><w:cantSplit/></w:trPr>${cell(name(L.s,false)+run(L.p))}${cell(name(L.s,true)+run(L.d))}</w:tr>`)]
+ const notes=[t.anmerkung,...Object.keys(t.teile).sort((a,b)=>a-b).map(n=>t.teile[n].anmerkung)].filter(Boolean)
+ const border=['top','left','bottom','right','insideH','insideV'].map(k=>`<w:${k} w:val="single" w:sz="4" w:space="0" w:color="BFD2CC"/>`).join('')
+ add('word/document.xml',`<w:document xmlns:w="${W}"><w:body><w:p><w:pPr><w:spacing w:after="200"/></w:pPr><w:r><w:rPr><w:sz w:val="36"/></w:rPr><w:t xml:space="preserve">${xmlText(t.titel+' · Transkript')}</w:t></w:r></w:p><w:tbl><w:tblPr><w:tblW w:w="9600" w:type="dxa"/><w:tblBorders>${border}</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid><w:gridCol w:w="4800"/><w:gridCol w:w="4800"/></w:tblGrid>${rows.join('')}</w:tbl>${notes.map(n=>`<w:p><w:pPr><w:spacing w:before="200"/></w:pPr>${run('Anmerkung: '+n)}</w:p>`).join('')}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`)
+ return fflate.zipSync(files,{level:6})
+}
+function textWord(id){
+ const t=textStore()[id];if(!t)return
+ fileOut(textDocx(t),'application/vnd.openxmlformats-officedocument.wordprocessingml.document',fileName(t.titel)+' Transkript.docx')
+}
+function textRemove(id){
+ const t=textStore()[id];if(!t)return
+ if(!confirm('Text „'+t.titel+'“ entfernen? Angelegte Lektionen und Karten bleiben erhalten.'))return
+ if(t.sha&&ghConfig()){t.removed=true;t.dirty=true}else delete textStore()[id]
+ textSave();topMenu();texts()
+}
+// Abgleich über texte/<id>.json im Daten-Repository. Teile beider Seiten werden zusammengeführt.
+function remoteForm(t){return {manman:'text',v:1,id:t.id,titel:t.titel,quelle:t.quelle||'',gesamt:t.gesamt,teile:t.teile}}
+function fromRemote(o,old,sha){
+ if(!o||o.manman!=='text'||!/^[a-z0-9-]{1,60}$/.test(o.id||'')||!o.teile||typeof o.teile!=='object')return old
+ const t=old&&!old.removed?old:{id:o.id,liste:[],t:Date.now()}
+ const teile={}
+ for(const [n,part] of Object.entries(o.teile))if(/^\d+$/.test(n)&&Array.isArray(part?.zeilen))teile[n]=part
+ t.teile={...teile,...(old?.dirty?old.teile:{})}
+ t.titel=String(o.titel||t.titel||'Text').slice(0,80);t.quelle=String(o.quelle||'');t.gesamt=Math.max(Number(o.gesamt)||1,old?.gesamt||1)
+ t.sha=sha;delete t.removed
+ return t
+}
+async function ghDeleteFile(path,sha,message){
+ const r=await ghFetch('/contents/'+path,{method:'DELETE',headers:{'Content-Type':'application/json'},body:stringify({message,sha})})
+ if(!r.ok&&r.status!==404)throw Error(r.status)
+}
+async function ghPutFile(path,text,message,sha){
+ const r=await ghFetch('/contents/'+path,{method:'PUT',headers:{'Content-Type':'application/json'},body:stringify({message,content:toBase64(text),...(sha?{sha}:{})})})
+ if(!r.ok)throw Error(r.status)
+ return r.json()
+}
+async function textSync(){
+ if(!ghConfig()||textBusy)return false
+ textBusy=true
+ let changed=false
+ try{
+  const remote=new Map((await ghList('texte')).filter(f=>/^[a-z0-9-]{1,60}\.json$/.test(f.name)).map(f=>[f.name.slice(0,-5),f.sha]))
+  const all=textStore()
+  for(const [id,sha] of remote){
+   const t=all[id]
+   if(t?.removed||t?.sha===sha)continue
+   all[id]=fromRemote(JSON.parse(await ghText('texte/'+id+'.json',sha)),t,sha);changed=true
+  }
+  for(const t of Object.values(all)){
+   const path='texte/'+t.id+'.json'
+   if(t.removed){if(remote.has(t.id))await ghDeleteFile(path,remote.get(t.id),'Text entfernt · '+t.titel);delete all[t.id];changed=true}
+   else if(t.dirty){const r=await ghPutFile(path,stringify(remoteForm(t)),'Text · '+t.titel+' · '+textLines(t).length+' Zeilen',remote.get(t.id));t.sha=r.content.sha;t.dirty=false;changed=true}
+   else if(t.sha&&!remote.has(t.id)){delete all[t.id];changed=true}
+  }
+ }catch{}
+ finally{textBusy=false}
+ if(changed){textSave();if(currentMenu?.view===texts&&!$('txRaw')?.value)texts()}
+ return changed
+}

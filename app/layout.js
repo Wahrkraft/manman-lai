@@ -1,6 +1,6 @@
 // Ruhiges Layout: Übungen im Vollbild, kompakte Statusanzeige, Menüs ohne Doppelungen.
 const focusViews=[card,toneQuestion]
-const tabRoots=[practice,library,overview,dictionary,openTutor,stats,preferences]
+const tabRoots=[practice,library,overview,dictionary,texts,openTutor,stats,preferences]
 
 function runBar(step,count,menu,exit='home()'){
  const close='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>'

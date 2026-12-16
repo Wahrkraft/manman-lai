@@ -4,6 +4,18 @@ Bis Version 27 als ChatGPT-Site (Projekt-ID appgprj_6b1d755cad408191af3582150fd3
 
 Stand 14.12.2026. Versionsnummern und Commits stammen aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Das Quellcodearchiv enthält nur die oben genannte aktuelle Fassung.
 
+## Version 36 · Texte: Transkripte lesen, hören und als Lektion übernehmen · 16.12.2026
+
+- Neuer Bereich Wortschatz › Texte. Ein Textblock aus Claude (JSON, Skill „mandarin-transkript-manman“) wird eingefügt oder als Datei geöffnet. Lange Gespräche kommen in Teilen und werden zusammengesetzt; fehlende Teile werden angezeigt.
+- Lesen: zweispaltige Tabelle mit Pinyin links und Deutsch rechts, Sprecher fett, unsichere Sprecher mit Fragezeichen nur rechts, Anmerkung unter der Tabelle. „Deutsch verdecken“ mit Aufdecken per Tipp.
+- Hören: ▶ je Zeile und „Alles abspielen“ mit der Mandarin-Stimme des Geräts; jede Person bekommt eine eigene Tonhöhe. Sprechtext sind die Hanzi aus dem Textblock, die nirgends angezeigt werden.
+- Auswahl: Wort antippen zeigt die Bedeutung, ein zweites Wort derselben Zeile markiert eine Wendung, ＋ übernimmt den ganzen Satz. Claudes Vorschläge stehen abgehakt in der Lernliste; Bedeutungen sind bearbeitbar.
+- „Als Lektion übernehmen“ öffnet die gewohnte Importvorschau mit Hörproben und Sprechtext; „Jetzt übernehmen“ legt die Lektion an. Die Lektion ist mit dem Text verknüpft („Text lesen“ im Lektionsblatt).
+- Dateien: „Transkript als Word“ (Titel Transkript.docx) und „Lernliste als CSV“ (UTF-8 mit BOM, Semikolon, Pinyin;Deutsch;Sprechtext).
+- Abgleich: Texte liegen getrennt vom Lernstand in `localStorage['manman-texte']` und im Daten-Repository unter `texte/<id>.json`. Die Lernliste bleibt je Gerät. Lernstand, Datenformat und Import sind unverändert; Lektionen erhalten nur das zusätzliche Feld `text`.
+- node Tests/start.cjs bestanden, Test für Einfügen, Teile, Auswahl, Lektion, Word, CSV und Abgleich ergänzt. Browserprüfung mit Playwright (Desktop und iPhone-Breite) und dem ersten Teil des Lazy-Chinese-Gesprächs (95 Zeilen).
+- Offen: Gerätetest auf iPhone, iPad und Windows; KI-Audio (Kokoro) mit eigener Stimme je Person als zweiter Schritt; Rücksprung von einer Karte zum Satz im Text.
+
 ## Version 35 · Stapel antippen · 16.12.2026
 
 - „Dein Stapel“ auf der Startseite: Knopf „Nächste 10 wiederholen“ und antippbare Säule „Heute“. Startet die bis zu 10 am längsten fälligen Wiederholungen (alle Richtungen einzeln) mit Bewertung.

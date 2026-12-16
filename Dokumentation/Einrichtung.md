@@ -38,6 +38,7 @@ Jeder Abgleich ist eine Version im Daten-Repository. Unter Einstellungen → „
 ## 8. Bedienung im Überblick
 - **Heute:** Tagestraining starten, „Schwere nochmal“ (Nochmal und Schwer der letzten 7 Tage, ohne Bewertung), Tagesziel bis zum Erreichen, „Dein Stapel“ (fällige Wiederholungen der nächsten 7 Tage, jede Richtung einzeln; „Nächste 10 wiederholen“ startet die ältesten fälligen), „Unterricht planen“.
 - **Üben:** alle Übungsarten in Gruppen. Welche Wörter zuerst drankommen, steuerst du im Wortschatz mit „Vorziehen“.
+- **Texte (Wortschatz › Texte):** Den Textblock aus Claude einfügen und „Text übernehmen“. Im Text ein Wort antippen (Bedeutung), ein zweites Wort derselben Zeile antippen (Wendung), ＋ für den ganzen Satz, ▶ zum Hören, „Alles abspielen“ für das ganze Gespräch. Unten in der Lernliste auswählen und „Als Lektion übernehmen“, dann „Jetzt übernehmen“. Word-Transkript und CSV unter „Dateien“.
 - **Wortschatz:** Umschalter Lektionen, Wörter, Wörterbuch. Ein Wort oder eine Lektion antippen öffnet die Aktionen, darunter „Vorziehen“ und „Trainieren“. Neu anlegen und Importieren über das Plus oben rechts.
 - **Übungskarte:** Vollbild. Oben ✕ zum Beenden und ••• für „Für Tutor merken“ und „Zurückstellen“; unten „Lösung zeigen“ und die Bewertung.
 - **Einstellungen (Zahnrad):** Stimmen und Tempo, KI-Audio, Tagesziel, Anzeige, Abgleich und Speicher, Sicherungen. Der Punkt oben rechts zeigt den Abgleich: grün synchronisiert, gelb nur lokal, rot prüfen.

@@ -215,6 +215,7 @@ function add(){
  }
  if(linked.length)setExamples(parent,[...linked,...selectedExamples(parent)])
  if(id)db.lessons[id].summary={fresh:batch.length-knownCount,known:knownCount}
+ if(id)linkText(id);else textPending=''
  clearPending();save();if(currentMenu?.view===imports)currentMenu=null
  if(parent>=0)return examples(parent)
  showLibrary(id)
