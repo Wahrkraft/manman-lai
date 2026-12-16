@@ -32,6 +32,7 @@ function menuPath(route){
  const index=menuTrail.findIndex(m=>m.view===view&&(view!==library||m.list[0]===libGroup&&m.list[1]===libTag))
  if(index>=0)menuTrail.length=index
  if(menuTrail.length>20)menuTrail.shift()
+ if(!menuTrail.length&&tabRoots.includes(view)||focusViews.includes(view))return ''
  const name=menuName(menuTrail.at(-1)?.view||home)
  return `<button type="button" class="menuBack" aria-label="Zurück zu ${name}" onclick="menuBack()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg>${name}</button>`
 }

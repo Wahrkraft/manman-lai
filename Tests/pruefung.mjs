@@ -405,7 +405,7 @@ console.log('Zurückstellen in der Nachrunde und manuelles Aufheben OK')
  // Ohne Konfiguration bleibt alles lokal.
  const l=sim('');await wait()
  l('start(0);rate(2);home()');await wait()
- assert.match(l('$("sync").textContent'),/Nur auf diesem Gerät/)
+ assert.match(l('$("sync").title'),/Nur auf diesem Gerät/)
  assert.equal(l('JSON.parse(localStorage.getItem(key)).log[today()]'),1)
  console.log('GitHub-Abgleich, Versionen, Wiederherstellung und lokaler Betrieb OK')
 }
@@ -448,4 +448,20 @@ console.log('Zurückstellen in der Nachrunde und manuelles Aufheben OK')
  const r=await w("loadModel().then(m=>['lǎohǔ|Tiger','yǎo|beißen','pìgu|Po','kànkan|mal sehen','Nǐ hē chá háishi kāfēi?|Trinkst du Tee oder Kaffee?'].map(x=>infer(...x.split('|'),m)).join(' '))")
  assert.equal(r,'老虎 咬 屁股 看看 你喝茶还是咖啡？')
  console.log('Erweitertes Wörterbuch OK')
+}
+
+// Ruhiges Layout: Vollbild-Übung, keine Zurück-Knöpfe auf Hauptseiten, kompakter Abgleich-Status.
+{
+ const v=sim('');await wait()
+ v('topMenu();practice()')
+ assert(!v("$('app').innerHTML").includes('menuBack'))
+ v('start(0)')
+ let html=v("$('app').innerHTML")
+ assert(html.includes('runBar')&&html.includes('Lösung zeigen')&&html.includes('Zurückstellen')&&!html.includes('menuBack'))
+ v('card(true)');html=v("$('app').innerHTML")
+ assert(html.includes('class="row rate"')&&html.includes('Nochmal'))
+ v("statusText('Synchronisiert · 21:40')")
+ assert.equal(v("$('sync').className"),'state-ok');assert(v("$('sync').innerHTML").includes('21:40'))
+ v("statusText('GitHub-Schlüssel ungültig · Einstellungen prüfen')");assert.equal(v("$('sync').className"),'state-err')
+ console.log('Ruhiges Layout: Übung und Status OK')
 }

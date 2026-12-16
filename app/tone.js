@@ -84,10 +84,10 @@ function toneQuestion(){
  let t=toneRun
  if(t.n===5)return page(toneQuestion,'practice',`<section class="panel center"><h2>${t.correct} von 5 richtig</h2><button class="wide" onclick="toneStart(${t.own})">Noch einmal</button><button class="wide" onclick="trainingHub()">Meine Baustellen</button></section>`)
  t.group=t.groups[(t.offset+t.n)%t.groups.length];t.answer=Math.floor(Math.random()*t.group.length);t.done=false
- page(toneQuestion,'practice',`<section class="study panel center"><div class="strip"><strong>Tonübung · ${t.n+1} von 5</strong><button onclick="trainingHub()">Beenden</button></div><h2>Was hörst du?</h2>
+ page(toneQuestion,'practice',`<div class="study focusRun">${runBar(t.n+1,5,"","trainingHub()")}<div class="runLabel">Tonübung</div><section class="panel center runCard"><h2>Was hörst du?</h2>
  <button class="wide" onclick="toneListen(toneRun.group[toneRun.answer][2])">Noch einmal hören</button>
  ${t.group.map(([p,d],j)=>`<button class="wide" onclick="toneAnswer(${j})">${esc(p)} · ${esc(d)}</button>`).join('')}
- <div id="msg"></div><div id="toneResult" role="status"></div></section>`)
+ <div id="msg"></div><div id="toneResult" role="status"></div></section></div>`)
  toneListen(t.group[t.answer][2])
 }
 function toneAnswer(j){

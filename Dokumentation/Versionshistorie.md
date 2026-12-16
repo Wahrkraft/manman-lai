@@ -4,6 +4,15 @@ Bis Version 27 als ChatGPT-Site (Projekt-ID appgprj_6b1d755cad408191af3582150fd3
 
 Stand 14.12.2026. Versionsnummern und Commits stammen aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Das Quellcodearchiv enthält nur die oben genannte aktuelle Fassung.
 
+## Version 31 · Ruhiges Layout, Schritt 1 · 16.12.2026
+
+- Übungskarten im Vollbild: Kopfzeile, Zurück-Knopf und Tab-Leiste sind während einer Runde ausgeblendet. Oben ✕, Fortschritt und Menü ••• (Für Tutor merken, Zurückstellen). „Lösung zeigen“ und die vier Bewertungen stehen unten im Daumenbereich, ohne Scrollen. Tonübung im selben Rahmen.
+- Abgleich-Status in der Kopfzeile als kleiner Punkt mit Kurztext (grün synchronisiert, gelb nur lokal, rot prüfen); der volle Text steht im Tooltip und für Bildschirmleser.
+- Hauptseiten (Üben, Wortschatz, Tutor, Fortschritt, Einstellungen) ohne Zurück-Knopf, wenn sie über die Tab-Leiste geöffnet werden.
+- Auswahllisten einheitlich gestaltet. Überlappung bei „KI-Audio verwalten“ behoben, Abstand unter dem Tagestraining auf dem iPad.
+- node Tests/start.cjs bestanden, Test für Vollbild-Übung, Hauptseiten und Status ergänzt.
+- Offen: Schritte 2 bis 4 (Wortschatz, Startseite und Üben, Einstellungen und Fortschritt).
+
 ## Version 30 · Größeres Wörterbuch · 16.12.2026
 
 - „Fehlendes Audio ergänzen“ fand für Einzelwörter wie lǎohǔ oder yǎo keinen Sprechtext, weil das Wörterbuch viele Zeichen nicht kannte. Rund 50.000 Einträge ergänzt (app/lexikon-ergaenzung.txt, erzeugt mit Werkzeuge/ergaenze_lexikon.py aus jieba und pypinyin, beide MIT), inklusive Neutralton und Verdopplungen wie kànkan.
