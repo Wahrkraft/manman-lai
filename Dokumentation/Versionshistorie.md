@@ -8,6 +8,7 @@ Stand 14.12.2026. Versionsnummern und Commits stammen aus Sites. Die Kurzbeschre
 
 - „Dein Stapel“ auf der Startseite: Knopf „Nächste 10 wiederholen“ und antippbare Säule „Heute“. Startet die bis zu 10 am längsten fälligen Wiederholungen (alle Richtungen einzeln) mit Bewertung.
 - Erläuterung: Der Stapel zählt nur fällige Wiederholungen bereits bewerteter Karten, jede Richtung einzeln, heute inklusive Rückstand; neue Karten zählen nicht.
+- Korrektur: „Vorziehen aufheben“ bei neuen Karten stellt die ursprüngliche Reihenfolge wieder her (das Importdatum bleibt unverändert). Dadurch ist auch ein zeitabhängiger Test stabil, der die erste Veröffentlichung von Version 35 verhindert hatte.
 - node Tests/start.cjs bestanden, Test ergänzt.
 
 ## Version 34 · Ruhiges Layout, Schritt 4: Einstellungen und Fortschritt · 16.12.2026

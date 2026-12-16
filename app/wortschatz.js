@@ -12,8 +12,9 @@ function wordNav(active){
 // Vorgezogen: Die Karte kommt vor allen neuen Karten und Auffrischungen, nur fällige Wiederholungen gehen vor.
 function pullForward(c,stamp){
  if(!active(c))return false
- prioritize(c,stamp)
- if(!c.s.some(Boolean))c.revisitAt=Math.max(stamp,(c.revisitAt||0)+1,(c.finishedAt||0)+1)
+ // Neue Karten behalten ihr Importdatum, damit „Vorziehen aufheben“ sie wieder einreiht wie zuvor.
+ if(c.s.some(Boolean))prioritize(c,stamp)
+ else {releaseDeferred(c);c.revisitAt=Math.max(stamp,(c.revisitAt||0)+1,(c.finishedAt||0)+1)}
  return true
 }
 function pullCard(i){
