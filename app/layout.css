@@ -132,3 +132,17 @@ main>.speechEntry,#app>.speechEntry{border-radius:18px;padding:18px;gap:13px;col
 .pickRow>i{font-style:normal;color:#9ab3ae;font-size:22px}
 .pickRow:disabled{opacity:.55}
 @media(min-width:760px){.pickGroup{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}.pickRow:nth-last-child(2):nth-child(odd){border-bottom:0}}
+/* Einstellungen */
+@media(min-width:760px){.pickGroup.single{display:block}}
+.pickRow em.warn{color:#b4561f}
+.study>.pickHead:first-of-type{margin-top:8px}
+/* Fortschritt */
+.levels{padding:20px}
+.levels h2{margin:0}
+.levelBar{display:flex;height:22px;border-radius:11px;overflow:hidden;gap:3px;margin:14px 0 12px}
+.levelBar i{display:block;min-width:6px}
+.levelKey{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:#3c5c57}
+.levelKey span{display:inline-flex;align-items:center;gap:6px}
+.levelKey i{width:11px;height:11px;border-radius:4px}
+.statTabs{margin:16px 0 12px;position:sticky;top:8px;z-index:5;box-shadow:0 4px 14px #10302b14}
+.statView>.panel:first-child{margin-top:0}

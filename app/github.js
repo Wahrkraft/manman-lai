@@ -109,7 +109,7 @@ async function ghConnect(btn){
   ghSha=null;ghTag='';ghCache=null;version=-1;dirty=true
   $('ghNote').textContent='Verbunden. Abgleich läuft …'
   await sync()
-  preferences()
+  prefSync()
  }catch(e){$('ghNote').textContent=e.message==='local'?'Bitte alle drei Felder ausfüllen.':e.message||'Verbindung fehlgeschlagen.'}
  finally{btn.disabled=false}
 }
@@ -117,7 +117,7 @@ function ghDisconnect(){
  if(!confirm('Abgleich auf diesem Gerät beenden? Der Lernstand bleibt hier und im Repository erhalten.'))return
  try{localStorage.removeItem('manman-github')}catch{}
  ghSha=null;ghTag='';ghCache=null;version=-1
- statusText('Nur auf diesem Gerät');preferences()
+ statusText('Nur auf diesem Gerät');prefSync()
 }
 // Allgemeine Dateizugriffe im Daten-Repository (Audioaufträge und -pakete).
 async function ghList(dir){

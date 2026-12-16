@@ -130,6 +130,12 @@ function practiceHard(last=false){
  total=queue.length;mode=-1;miss=[];seen=0;again=false;startRun();card()
 }
 let lastHard=[]
+let statTab='week'
+function statSwitch(k){
+ statTab=k
+ for(const el of document.querySelectorAll?.('.statView')||[])el.hidden=el.dataset.view!==k
+ for(const el of document.querySelectorAll?.('.statTabs button')||[]){const on=el.dataset.tab===k;el.classList.toggle('on',on);el.setAttribute('aria-selected',on)}
+}
 function stats(){
  stopRun()
  let m=metrics(),day=today(),week=Array.from({length:7},(_,i)=>dayAt(i-6)),recent=week.map(d=>m.days[d]||{n:0,time:0,events:[]})
@@ -148,26 +154,31 @@ function stats(){
  heat+='<i title="'+date(d)+' · '+n+' Karten" class="heat'+(d>day?'Future':n>=20?4:n>=10?3:n>=5?2:n?1:0)+'"></i>'
  }
  let unlocked=m.badges.filter(b=>b[3]>=b[4]).length
- page(stats,3,`<div class="tag">Dein Mandarin-Training</div><div class="strip"><h1>Fortschritt</h1>${tutorLink()}</div>
+ const lv=['Neu','Unsicher','Im Aufbau','Sicher','Gefestigt'],lc=['#b9c7c4','#d26844','#da983c','#168677','#4c70ac']
+ const tabs=[['week','Woche'],['skill','Stärken'],['again','Wiederholen'],['year','Jahr']]
+ page(stats,3,`<h1>Fortschritt</h1>
  <section class="week panel"><div class="strip"><h2>Letzte 7 Tage</h2><small>${date(week[0])} – ${date(day)}</small></div>
  <div class="figures">${[[sum('n'),'Karten'],[recent.filter(x=>x.n).length+' / 7','Lerntage'],[duration(sum('time')),'Lernzeit'],[m.streak,'Tage in Folge']].map(([n,t])=>'<div><b>'+n+'</b>'+t+'</div>').join('')}</div>
  <div class="bars">${recent.map((x,j)=>`<div><strong>${x.n}</strong><div style="height:${Math.max(3,x.n*90/max)}px"></div>${j===6?'Heute':new Date(week[j]+'T12:00:00').toLocaleDateString('de-DE',{weekday:'short'})}</div>`).join('')}</div></section>
- ${outlook()}${vocabularyStats()}${goalPanel(m,true)}${coachReport(m)}
- <details class="panel"><summary>Stärken und Lernstufen</summary>
- <div class="statcols"><section class="panel"><h2>Deine Stärken</h2><small>„Gewusst“ oder „Leicht“ in den letzten 7 Tagen</small>
+ <section class="panel levels"><div class="strip"><h2>Dein Wortschatz</h2><b>${levels[3]+levels[4]} sicher</b></div>
+ <div class="levelBar" role="img" aria-label="${levels.map((n,i)=>lv[i]+' '+n).join(', ')}">${levels.map((n,i)=>n?`<i style="flex:${n};background:${lc[i]}"></i>`:'').join('')}</div>
+ <div class="levelKey">${levels.map((n,i)=>`<span><i style="background:${lc[i]}"></i><b>${n}</b> ${lv[i]}</span>`).join('')}</div><details><summary>Wie wird das berechnet?</summary><p>Als beherrscht markierte Karten zählen als gefestigt. Ohne Bewertung ist die Karte sonst neu. Nach „Nochmal“ bleibt sie unsicher. Für „Sicher“ braucht sie in allen bewerteten Übungen mindestens 7 Tage Abstand, für „Gefestigt“ 30 Tage. Sprechen und bei Audiokarten auch Hörverstehen müssen bewertet sein.</p></details></section>
+ <div class="seg statTabs" role="tablist">${tabs.map(([k,t])=>`<button role="tab" data-tab="${k}" aria-selected="${k===statTab}" ${k===statTab?'class="on"':''} onclick="statSwitch('${k}')">${t}</button>`).join('')}</div>
+ <div class="statView" data-view="week" ${statTab==='week'?'':'hidden'}>${coachReport(m)}${goalPanel(m,true)}${outlook()}</div>
+ <div class="statView" data-view="skill" ${statTab==='skill'?'':'hidden'}><section class="panel"><h2>Deine Stärken</h2><small>„Gewusst“ oder „Leicht“ in den letzten 7 Tagen</small>
  ${names.map((name,i)=>{let a=byMode(current,i),b=byMode(previous,i),delta=a.length&&b.length?Math.round(100*(safe(a)/a.length-safe(b)/b.length)):null
  return meter(name,pct(safe(a),a.length),safe(a),a.length)+'<small>'+(a.length?safe(a)+' von '+a.length:'Noch keine Bewertung')+(delta===null?'':' · '+(delta>0?'+':'')+delta+' Prozentpunkte zur Vorwoche')+'</small>'}).join('')}</section>
- <section class="panel"><h2>Wortschatz</h2>${levels.map((n,i)=>meter(['Neu','Unsicher','Im Aufbau','Sicher','Gefestigt'][i],n,n,db.cards.length,['#889c9b','#d26844','#da983c','#168677','#4c70ac'][i])).join('')}
- <details><summary>Wie wird das berechnet?</summary><p>Als beherrscht markierte Karten zählen als gefestigt. Ohne Bewertung ist die Karte sonst neu. Nach „Nochmal“ bleibt sie unsicher. Für „Sicher“ braucht sie in allen bewerteten Übungen mindestens 7 Tage Abstand, für „Gefestigt“ 30 Tage. Sprechen und bei Audiokarten auch Hörverstehen müssen bewertet sein.</p></details></section></div>
- </details><details class="panel"><summary>Auszeichnungen und Lernjahr</summary><section class="panel"><div class="strip"><h2>Auszeichnungen</h2><b>${unlocked} / ${m.badges.length}</b></div><div class="badges">${m.badges.map(([emoji,title,label,n,t])=>`<div class="${n>=t?'won':''}"><span>${emoji}</span><b>${title}</b><small>${label}</small><strong>${n>=t?'Erreicht':n+' / '+t}</strong></div>`).join('')}</div></section>
+ ${vocabularyStats()}
+ </div>
+ <div class="statView" data-view="again" ${statTab==='again'?'':'hidden'}><section class="panel"><h2>Gezielt wiederholen</h2>${m.problems.length?`<p>Bis zu zehn Karten mit den niedrigsten Erfolgsquoten. Du übst sie in der Richtung, die dir am schwersten fiel.</p>${m.problems.slice(0,10).map(p=>'<div class="entry"><div><b>'+esc(db.cards[p.i].p)+'</b><br>'+esc(db.cards[p.i].d)+'</div><small>'+p.ok+' / '+p.n+' sicher</small></div>').join('')}
+ <div class="row" style="margin-top:16px"><button class="primary" onclick="practiceHard()">Jetzt üben</button><button onclick="copyHard(this)">Für ChatGPT kopieren</button></div><textarea hidden readonly id="hardText"></textarea>`:'<p>Hier erscheinen Karten, die du mit „Schwer“ oder „Nochmal“ bewertet hast.</p>'}</section></div>
+ <div class="statView" data-view="year" ${statTab==='year'?'':'hidden'}><section class="panel"><div class="strip"><h2>Auszeichnungen</h2><b>${unlocked} / ${m.badges.length}</b></div><div class="badges">${m.badges.map(([emoji,title,label,n,t])=>`<div class="${n>=t?'won':''}"><span>${emoji}</span><b>${title}</b><small>${label}</small><strong>${n>=t?'Erreicht':n+' / '+t}</strong></div>`).join('')}</div></section>
  <section class="panel"><h2>Dein Lernjahr</h2><p>${m.total} Karten in deiner gesamten Lernzeit · Tagesrekord ${m.best} · Längste Serie ${m.longest} Tage</p>
  <div class="heat" role="img" aria-label="Aktivität der letzten 52 Kalenderwochen">${heat}</div><div class="strip"><small>${date(start)}</small><small>Dunkler = mehr Karten</small><small>Heute</small></div></section>
- </details><details class="panel"><summary>Audio und Lernzeit</summary><section class="panel"><h2>Audio und Lernzeit</h2>
+ <section class="panel"><h2>Audio und Lernzeit</h2>
  ${[['Lernzeit insgesamt',duration(m.time)],['Davon im Audiomodus',duration(m.audio)],['Nur gehört',m.passive],['Im Audiomodus bewertet',m.ratings.filter(e=>e[3]).length],['Mandarin erneut angefordert',m.replays],['Lösung vorzeitig angefordert',m.early]].map(([label,n])=>'<div class="strip"><span>'+label+'</span><b>'+n+'</b></div>').join('')}
  </section>
- </details><section class="panel"><h2>Gezielt wiederholen</h2>${m.problems.length?`<p>Bis zu zehn Karten mit den niedrigsten Erfolgsquoten. Du übst sie in der Richtung, die dir am schwersten fiel.</p>${m.problems.slice(0,10).map(p=>'<div class="entry"><div><b>'+esc(db.cards[p.i].p)+'</b><br>'+esc(db.cards[p.i].d)+'</div><small>'+p.ok+' / '+p.n+' sicher</small></div>').join('')}
- <div class="row" style="margin-top:16px"><button class="primary" onclick="practiceHard()">Jetzt üben</button><button onclick="copyHard(this)">Für ChatGPT kopieren</button></div><textarea hidden readonly id="hardText"></textarea>`:'<p>Hier erscheinen Karten, die du mit „Schwer“ oder „Nochmal“ bewertet hast.</p>'}</section>
- <small>Frühere Tageszahlen und Lernstände sind enthalten. Lernzeit, Audioaktivität und einzelne Bewertungen werden erst seit dem Statistik-Update erfasst. Pausen und Hintergrundzeit zählen nicht. Im Kartentraining zählen bis zu 90 Sekunden je Bedienschritt. Wiederholungen in neuen Runden zählen als weitere Übungen.</small>`)
+ <small>Frühere Tageszahlen und Lernstände sind enthalten. Lernzeit, Audioaktivität und einzelne Bewertungen werden erst seit dem Statistik-Update erfasst. Pausen und Hintergrundzeit zählen nicht. Im Kartentraining zählen bis zu 90 Sekunden je Bedienschritt. Wiederholungen in neuen Runden zählen als weitere Übungen.</small></div>`)
  scene='stats'
 }
 async function copyHard(btn,manual=false){

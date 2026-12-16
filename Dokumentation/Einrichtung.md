@@ -33,7 +33,14 @@ Einstellungen → „KI-Audio verwalten“ → „Eigene Aufnahmen vorbereiten�
 Der bisherige Weg über Windows (`Werkzeuge/KI-Audio.cmd`) funktioniert weiterhin.
 
 ## 7. Sicherungen
-Jeder Abgleich ist eine Version im Daten-Repository. Unter „Sicherungen und Export“ lassen sich die 40 jüngsten Versionen wiederherstellen. Zusätzlich gelegentlich „JSON · vollständige Sicherung“ herunterladen.
+Jeder Abgleich ist eine Version im Daten-Repository. Unter Einstellungen → „Sicherungen und Export“ lassen sich die 40 jüngsten Versionen wiederherstellen. Zusätzlich gelegentlich „JSON · vollständige Sicherung“ herunterladen.
+
+## 8. Bedienung im Überblick
+- **Heute:** Tagestraining starten, „Schwere nochmal“ (Nochmal und Schwer der letzten 7 Tage, ohne Bewertung), Tagesziel bis zum Erreichen, „Dein Stapel“ mit Vorschau, „Unterricht planen“.
+- **Üben:** alle Übungsarten in Gruppen. Welche Wörter zuerst drankommen, steuerst du im Wortschatz mit „Vorziehen“.
+- **Wortschatz:** Umschalter Lektionen, Wörter, Wörterbuch. Ein Wort oder eine Lektion antippen öffnet die Aktionen, darunter „Vorziehen“ und „Trainieren“. Neu anlegen und Importieren über das Plus oben rechts.
+- **Übungskarte:** Vollbild. Oben ✕ zum Beenden und ••• für „Für Tutor merken“ und „Zurückstellen“; unten „Lösung zeigen“ und die Bewertung.
+- **Einstellungen (Zahnrad):** Stimmen und Tempo, KI-Audio, Tagesziel, Anzeige, Abgleich und Speicher, Sicherungen. Der Punkt oben rechts zeigt den Abgleich: grün synchronisiert, gelb nur lokal, rot prüfen.
 
 ## Für Familienmitglieder
 Alle nutzen dieselbe App-Adresse. Jede Person braucht nur ein eigenes privates Daten-Repository und einen eigenen Schlüssel (Schritte 2 bis 4). Ein eigenes GitHub-Konto ist sinnvoll; alternativ kann das Daten-Repository auch in Jochens Konto liegen.

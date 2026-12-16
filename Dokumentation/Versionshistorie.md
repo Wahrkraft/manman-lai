@@ -4,6 +4,14 @@ Bis Version 27 als ChatGPT-Site (Projekt-ID appgprj_6b1d755cad408191af3582150fd3
 
 Stand 14.12.2026. Versionsnummern und Commits stammen aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Das Quellcodearchiv enthält nur die oben genannte aktuelle Fassung.
 
+## Version 34 · Ruhiges Layout, Schritt 4: Einstellungen und Fortschritt · 16.12.2026
+
+- Einstellungen als kurze Liste in drei Gruppen (Ton, Lernen, Daten) mit aktuellem Wert je Zeile und eigenen Unterseiten: Stimmen und Tempo, KI-Audio, Tagesziel, Anzeige, Abgleich und Speicher, Sicherungen und Export.
+- Fortschritt: Wochenbild oben, neuer Kasten „Dein Wortschatz“ mit farbigem Lernstufen-Balken. Darunter ein Umschalter Woche (Wochenbericht, nächster Schritt, Tagesziel, fällige Aufgaben), Stärken (Richtungen, aktiver und passiver Wortschatz), Wiederholen (schwierigste Karten) und Jahr (Auszeichnungen, Lernjahr, Audio und Lernzeit).
+- Die Übungsseite zeigt ihre Listen ab Tablet-Breite in zwei Spalten.
+- node Tests/start.cjs bestanden, Test für Unterseiten und Umschalter ergänzt.
+- Offen: Gerätetest auf iPhone, iPad und Windows; Seitenleiste auf dem iPad hochkant (bisher erst ab 1.091 Pixel Breite) bewusst nicht umgestellt.
+
 ## Version 33 · Ruhiges Layout, Schritt 3: Startseite und Üben · 16.12.2026
 
 - Startseite: Landschaftsbild ohne Überschrift „Dein Tagestraining“, „Nǐ hǎo!“ bzw. „Hěn hǎo!“ mit Zähler (z. B. 69/20). Darunter „Schwere nochmal“: bis zu 10 Karten, die in den letzten 7 Tagen mit Nochmal oder Schwer bewertet wurden, ohne Bewertung (zuletzt verfehlte zuerst). Tagesziel und nächste Runde nur, bis das Ziel erreicht ist.

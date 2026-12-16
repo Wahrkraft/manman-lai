@@ -52,7 +52,3 @@ function soundPanel(){
  <section class="panel"><h2>Deutsche Stimme</h2><label class="voicePicker">Stimme im Audiomodus<select id="pickGerman" onchange="selectGerman(this.value)"></select></label>
  <button class="wide" onclick="tryGerman()">${icon('sound')} Deutsch anhören</button><p id="deNote" role="status"></p></section>`
 }
-function preferences(){
- page(preferences,'settings','<div class="study"><h1>Einstellungen</h1>'+soundPanel()+packPanel()+'<section class="panel"><h2>Anzeige</h2><label class="choice">Schrift<select onchange="saveOption(\'size\',this.value)">'+options([['','Standard'],['large','Größer'],['pinyin','Pinyin extra groß']],deviceOption('size'))+'</select></label></section>'+goalPanel(metrics(),true)+'<section class="panel"><h2>Meine Daten</h2>'+storagePanel()+'<button class="wide" onclick="vault()">Sicherungen und Export</button></section>'+syncPanel()+'</div>')
- refreshVoices()
-}
