@@ -1,0 +1,178 @@
+# Mànmàn lái · Versionshistorie
+
+Bis Version 27 als ChatGPT-Site (Projekt-ID appgprj_6b1d755cad408191af3582150fd3e393), ab Version 28 auf GitHub.
+
+Stand 14.12.2026. Versionsnummern und Commits stammen aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Das Quellcodearchiv enthält nur die oben genannte aktuelle Fassung.
+
+## Version 28 · Umzug auf GitHub · 16.12.2026
+
+- App läuft als statische Seite auf GitHub Pages statt als ChatGPT-Site.
+- Abgleich zwischen Geräten über ein privates GitHub-Repository mit persönlichem Schlüssel; Versionsgeschichte ersetzt die D1-Sicherungen.
+- KI-Aufnahmen für eigene Karten können per GitHub Action erzeugt und auf jedem Gerät geladen werden; der Windows-Weg bleibt.
+- Tests auf eine nachgebildete GitHub-API umgestellt und um Abgleich, Versionen, Wiederherstellung, lokalen Betrieb und Audioaufträge ergänzt. Import des echten Exports vom 16.12.2026 lokal geprüft: 1.763 Karten, 266 bewertete Richtungen, 18 Lektionen, 28 Sitzungen vollständig.
+- Offen: erster echter Lauf der Kokoro-Action, Gerätetest auf iPhone und iPad.
+
+## Version 27 · Vokabeln zurückstellen · 14.12.2026
+
+- Commit 44451389bfba661f0912be3be71465f163b8a99d
+- Sites-Version appgprj_6b1d755cad408191af3582150fd3e393~appgver_8ef4920b8a248191ace4ac6a24effd3d
+- Vokabeln nach Bestätigung aus der laufenden Runde nehmen und frühestens am Folgetag mit niedrigster Priorität anbieten.
+- Build, node Tests/start.cjs und separater Sites-Test bestanden. Abbruch, Bestätigung, mehrere Richtungen, Nachrunde, Freigabe und simulierter Folgetag geprüft. Edge bei vier Breiten mit Audio und Sprechtraining sowie JSON-Export und Wiederherstellung.
+- Keine echte Mikrofonaufnahme, keine parallelen Gerätesitzungen und kein physischer iOS-Test.
+
+## Version 26 · Zurück zum vorherigen Menü · 14.12.2026
+
+- Commit 32d595a26fcea0216c32f395d87791e682af8ff0
+- Sites-Version appgprj_6b1d755cad408191af3582150fd3e393~appgver_c8df35079d58819197896c284e849108
+- Beschriftete Zurückpfeile führen zum aufrufenden Menü. Wortsuche, Filter und Scrollposition werden beim Rücksprung wiederhergestellt.
+- Build, node Tests/start.cjs und separater Sites-Test bestanden. Edge mit 320, 390, 768 und 1280 Pixeln. Menüwege, Audioabbruch, Eingabeschutz und Rückkehr nach einer Bewertung mit Beispieldaten geprüft.
+- Ein Gerätetest mit iPhone, iPad, Safari und echter Mikrofonaufnahme steht noch aus.
+
+## Version 25 · Beispiele und Unterricht · 14.12.2026
+
+- Commit 519fc500e5a00720113dab70c285f68df73c8ba7
+- Sites-Version appgprj_6b1d755cad408191af3582150fd3e393~appgver_473c2657b3b481919ee523be2dde8ea9
+- Bis zu drei persönliche Beispiele auswählen, bearbeiten und importieren. Eine Lektion für Dialog, Wiederholung und Folgestunde nutzen.
+- Build, node Tests/start.cjs und separater Sites-Test bestanden. Projektprüfungen und Edge mit vier Breiten. Beispiele bearbeitet, erneut importiert, Dialog vorbereitet und JSON mit Auswahl und Lernstand heruntergeladen und eingelesen.
+- Keine echte Sprachstunde, keine Prüfung der Aussprache durch Muttersprachler oder parallele Gerätesitzung mit iOS.
+
+## Version 24 · Übersicht und Wochenvorschau · 14.12.2026
+
+- Commit edefc001c9680d730210fc0d77be0849fb61d782
+- Sites-Version appgprj_6b1d755cad408191af3582150fd3e393~appgver_1b83ece71fbc819183db9bb41d564645
+- Kompaktere Startseite und Wortliste, feste Suche, größere Pinyin-Schrift, aufklappbare Statistik und sieben Tage Vorschau.
+- Build, node Tests/start.cjs und separater Sites-Test bestanden. Edge bei 320, 390, 768 und 1280 Pixeln mit Suche, Scrollen, großen Lernkarten und vollständig geöffneter Statistik. Terminprüfung mit Testdaten.
+- Offene Punkte: Native Darstellung mit Safari und Bildschirmtastatur auf iPhone und iPad offen.
+
+## Version 23 · Fehler und Töne üben · 14.12.2026
+
+- Commit 602814605756914fd9b4ae6a6ab622f2e55cd3cb
+- Sites-Version appgprj_6b1d755cad408191af3582150fd3e393~appgver_0b1090741e0c8191b692b57cb3053bf1
+- Kurze freiwillige Fehlerrunden, Tontraining mit 32 weiteren Aufnahmen und Warnhinweise beim Import.
+- Build, node Tests/start.cjs und separater Sites-Test bestanden. 352 MP3s geprüft. Edge hat alle 32 neuen Dateien dekodiert. Fünf Fragen und Ergebnis bei vier Breiten getestet.
+- Offene Punkte: Töne und Natürlichkeit noch nicht fachlich bewertet. Kein Gerätetest auf iOS.
+
+## Version 22 · KI-Audio für eigene Karten · 14.12.2026
+
+- Commit 40572acb4115cd6219f8cbe481963998d422bcfe
+- Sites-Version appgprj_6b1d755cad408191af3582150fd3e393~appgver_6a0335ccb2808191b9a16571be952619
+- Eigene Sprechtexte als lokalen Auftrag exportieren, mit Kokoro auf Windows erzeugen und je Browser laden.
+- Build, node Tests/start.cjs und separater Sites-Test bestanden. Windows-Test mit fünf MP3s. In Edge bei vier Breiten geladen, neu geöffnet und mit allen vier Stimmen abgespielt.
+- Offene Punkte: Gerätetest auf iOS, Ausspracheprüfung und Betrieb auf einem neuen PC.
+
+## Version 21 · Übungsrunden und Speicher · 14.12.2026
+
+- Commit 16ee00068d33d00467fdf3f242cf80d2338eff56
+- Sites-Version appgprj_6b1d755cad408191af3582150fd3e393~appgver_b5bbd6ad50648191b74093b8c8052f25
+- Fällige Richtungen verteilen, freiwillig ohne Bewertung üben, Audioverfügbarkeit und Speicherwarnungen anzeigen.
+- Build, node Tests/start.cjs und separater Sites-Test bestanden. Edge bei 320, 390, 768 und 1280 Pixeln. Tests mit fiktiven Karten für Reihenfolge, Wiederholungen und Warnschwellen.
+- Offene Punkte: Safari und physische Geräte getrennt prüfen.
+
+## Version 20 · Kokoro-Stimmen A bis D · 14.12.2026
+
+- Commit `4955609ef7f562d9c2047a0bc6d31042f5bfe7db`
+- Sites-Version `appgprj_6b1d755cad408191af3582150fd3e393~appgver_e70c89c069988191b94a3782e85ba4eb`
+- 80 feste Texte mit je vier lokal erzeugten Aufnahmen, Stimmenmix und getrennte deutsche Stimme. Tempo von 65 bis 100 Prozent per Wiedergabegeschwindigkeit. Lokale Systemstimme für andere Texte, Online-Ersatz nur nach Auswahl bei eigenen Texten im KI-Modus.
+- Build und node Tests/start.cjs bestanden. Private URL und Zugriffsregel bestätigt. Alle MP3s in Edge decodiert. Auswahl, Tempo, Mobilansicht bei 320, 390, 768 und 1280 Pixeln, Speicherung, Pause und Fortsetzen lokal geprüft. D1 und Lernstand unverändert.
+- Offen bleiben echte iOS-Geräte, Safari, subjektive Hörprüfung und sprachliche Abnahme der Töne. Die App erzeugt keine neuen KI-Aufnahmen zur Laufzeit.
+
+## Version 19 · Übungsreihenfolge und Auffrischung · 13.12.2026
+
+- Commit `c7ee5466e63160d7aa7a8910af189998374f307b`
+- Sites-Version `appgprj_6b1d755cad408191af3582150fd3e393~appgver_0fa05e5889dc819197d23240ed3ada9d`
+- Fällige Richtungen zuerst, danach neue Karten und Auffrischungen von neu nach alt. Zufall innerhalb eines Imports. Erneuter Import und Zusammenführung erhalten den Lernstand. Auch identische Listen lassen sich ohne neue Lektion übernehmen.
+- Build und node Tests/start.cjs bestanden. Testdaten für 30 Wiederholungen, erneute Importe, Zusammenführung, Audio, Shadowing, Filter, Abgleich und FSRS. Edge bei 320, 390, 768 und 1280 Pixeln mit Eingaben und JSON-Wiederherstellung geprüft. Private URL und Zugriffsregel bestätigt.
+- Offen bleiben echte iOS-Geräte und gleichzeitiger Offline-Betrieb auf PC und iPhone. Bei undatierten Altbeständen ist die Reihenfolge nur näherungsweise bekannt.
+
+## Version 18 · Mandarin-Stimmen · 13.12.2026
+
+- Commit `d4fa79cb4c4a53a20a684b7708f140afa0340bdf`
+- Sites-Version `appgprj_6b1d755cad408191af3582150fd3e393~appgver_d195eebc31348191b3b315941d990a3a`
+- Einstellungen mit Namen, Region, lokaler oder Online-Wiedergabe und Hörprobe. Die Auswahl bleibt je Browser gespeichert.
+- Build und node Tests/start.cjs bestanden. Edge mit simulierten Stimmen bei 320, 390, 768 und 1280 Pixeln geprüft. Private URL und Zugriffsregel bestätigt.
+- Offen bleiben der Klang und die tatsächlich angebotenen Stimmen auf den Zielgeräten, insbesondere iPhone und iPad.
+
+## Version 17 · Mànmàn lái und Navigation in sechs Bereichen
+
+- Commit `eeb6e716eb4e8d9684c3e4acbc44a74e0f7cc68c`
+- Sites-Version `appgprj_6b1d755cad408191af3582150fd3e393~appgver_0a19bf3e4ee08191a7e3895ddee34127`
+
+## Version 16 · Sicherungen, Export und Wortschatzpflege
+
+- Commit `c0844872f78d2915f743c212710b9027a8acbb23`
+- Sites-Version `appgprj_6b1d755cad408191af3582150fd3e393~appgver_744d6646bde88191a5e64e6695e65e94`
+
+## Version 15 · Einzelne Karten anlegen
+
+- Commit `086b06a9f03823cc7a68dbe48842711fb65cbd61`
+- Sites-Version `appgprj_6b1d755cad408191af3582150fd3e393~appgver_c39056633fa8819193807c4c6f44f1be`
+
+## Version 14 · Sprechtraining und Wiederholungslogik
+
+- Commit `0735eb0831f17b5715102ad5f9d309d1094f7393`
+- Sites-Version `appgprj_6b1d755cad408191af3582150fd3e393~appgver_db61eaa6727c8191802a9efb3b8eb929`
+
+## Version 13 · Unterrichtsplaner
+
+- Commit `e700ecbb36c2993aa03cf747c351b45c00e5abdc`
+- Sites-Version `appgprj_6b1d755cad408191af3582150fd3e393~appgver_e128acde566c8191b4f8ef1ec634caf0`
+
+## Version 12 · Tutor-Auswahl und Markierungen
+
+- Commit `d92d8ddb0055ad21b98c3a14e37f448a20e5f905`
+- Sites-Version `appgprj_6b1d755cad408191af3582150fd3e393~appgver_f0d0eb34590c81919ed3848ee1b84c90`
+
+## Version 11 · Tagesplanung
+
+- Commit `0dca1753bb378afd76059970bc51738e7f6f67c8`
+- Sites-Version `appgprj_6b1d755cad408191af3582150fd3e393~appgver_4cef79a486988191bdbf6791d1c2d37c`
+
+## Version 10 · Lektionen und Filter
+
+- Commit `fe1fff9f7b7bb942b891687515c40ea175a7bbd0`
+- Sites-Version `appgprj_6b1d755cad408191af3582150fd3e393~appgver_f7da4030998081919efd3954ce0079d3`
+
+## Version 9 · Lokale Aussprachezuordnung
+
+- Commit `cb1b7726c1e210d3cac1ace433c78c13ccf30fa7`
+- Sites-Version `appgprj_6b1d755cad408191af3582150fd3e393~appgver_ab72ba6302f081919bf997036e18a367`
+
+## Version 8 · Word-Import
+
+- Commit `77a980891146d1992ed5f96380771c30ad0f9a89`
+- Sites-Version `appgprj_6b1d755cad408191af3582150fd3e393~appgver_36bb555a20dc819192a06382377817cc`
+
+## Version 7 · Überarbeitung der Statistik
+
+- Commit `e123646ce64002923a9b75b9bf8d7ebd549f6301`
+- Sites-Version `appgprj_6b1d755cad408191af3582150fd3e393~appgver_0f9bb3619d408191ab5e369f11bbc182`
+
+## Version 6 · Statistik und Lernziele
+
+- Commit `d3333b91e6bdf3327216b5f614420d0bc7fdca72`
+- Sites-Version `appgprj_6b1d755cad408191af3582150fd3e393~appgver_9c353a6ced1c8191992f0222ed924777`
+
+## Version 5 · Bedienung der Audiowiedergabe
+
+- Commit `ffbfc69ee654c8f34d7dac3043d1f93ccc2e987d`
+- Sites-Version `appgprj_6b1d755cad408191af3582150fd3e393~appgver_959fa25819648191916e9a36d9f04bf2`
+
+## Version 4 · Audioanpassungen
+
+- Commit `1af9bcd83742b610c6244e654abc51917481e7fd`
+- Sites-Version `appgprj_6b1d755cad408191af3582150fd3e393~appgver_2ab0782f6a208191b53f30f8fa9cd5d8`
+
+## Version 3 · Audiomodus
+
+- Commit `0dad554e241764a1f01b90901fe77ab923e92e8d`
+- Sites-Version `appgprj_6b1d755cad408191af3582150fd3e393~appgver_fbeab206a43c819187f2c6144bae6e4a`
+
+## Version 2 · Worker, Datenbank und Abgleich
+
+- Commit `c4b36c6529026bd3b56cbb4d1f0702b4030b4e95`
+- Sites-Version `appgprj_6b1d755cad408191af3582150fd3e393~appgver_90bb041d20e48191bb53a5e9fcd99632`
+
+## Version 1 · Erste Projektkonfiguration
+
+- Commit `f3787a5cac87fe14973e63607d293f042c97550c`
+- Sites-Version `appgprj_6b1d755cad408191af3582150fd3e393~appgver_15feba5da448819194e2b40f6d91ae53`

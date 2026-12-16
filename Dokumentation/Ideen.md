@@ -1,0 +1,47 @@
+# Mànmàn lái · Vorschläge für spätere Aufträge
+
+Erledigte Ideen sind mit ihrer Version gekennzeichnet. Der geräteübergreifende Praxistest steht noch aus.
+
+1. Erledigt in Version 23. Einen Probeimport mit ähnlich klingenden Ausdrücken und verschiedenen Tönen einrichten. Die Vorschau soll fragliche Aussprachen zur Hörprüfung markieren.
+2. Erledigt in Version 23. Eine kurze Wiederholungsrunde für unsichere Sätze entwickeln. Sie soll mit dem vorhandenen FSRS-Zeitplan zusammenarbeiten.
+3. Einen Abgleich-Test für PC und iPhone ergänzen. Gleichzeitige Änderungen und die Rückkehr aus einer Offline-Phase sollen ohne verlorene Karten funktionieren.
+
+## Erledigt in Version 18
+
+Mandarin-Stimmen des Browsers auswählen und mit einer Hörprobe vergleichen.
+
+## Erledigt in Version 19
+
+Alle fälligen Aufgaben vor neuen Karten einplanen. Den neuesten Import bevorzugen und bereits gelernte Karten nach erneutem Import oder Zusammenführen einmal auffrischen.
+
+## Erledigt in Version 20
+
+Vier Kokoro-Stimmen für feste Inhalte, Hörproben, Stimmenmix, vier Tempostufen und getrennte deutsche Stimme.
+
+## Erledigt in Version 21
+
+Fällige Richtungen verteilen, freiwillig ohne Bewertung üben, Audioverfügbarkeit und Speicherwarnungen anzeigen.
+
+## Erledigt in Version 22
+
+Eigene Sprechtexte als lokalen Auftrag exportieren, mit Kokoro auf Windows erzeugen und je Browser laden.
+
+## Erledigt in Version 23
+
+Kurze freiwillige Fehlerrunden, Tontraining mit 32 weiteren Aufnahmen und Warnhinweise beim Import.
+
+## Erledigt in Version 24
+
+Kompaktere Startseite und Wortliste, feste Suche, größere Pinyin-Schrift, aufklappbare Statistik und sieben Tage Vorschau.
+
+## Erledigt in Version 25
+
+Bis zu drei persönliche Beispiele auswählen, bearbeiten und importieren. Eine Lektion für Dialog, Wiederholung und Folgestunde nutzen.
+
+## Erledigt in Version 26
+
+Beschriftete Zurückpfeile führen zum aufrufenden Menü. Wortsuche, Filter und Scrollposition werden beim Rücksprung wiederhergestellt.
+
+## Erledigt in Version 27
+
+Vokabeln nach Bestätigung aus der laufenden Runde nehmen und frühestens am Folgetag mit niedrigster Priorität anbieten.

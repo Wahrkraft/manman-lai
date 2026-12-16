@@ -1,0 +1,1 @@
+Windows x64 mit Python 3.12 (py -3.12) oder Codex-Python 3.12. Alles entpacken. In der App unter Einstellungen den KI-Audio-Auftrag speichern und auf KI-Audio.cmd ziehen. Das Audiopaket danach in der App laden. Modell und Bibliotheken sind enthalten. Die Pfadangaben in Modellhinweise.md betreffen die Entwicklungsumgebung.

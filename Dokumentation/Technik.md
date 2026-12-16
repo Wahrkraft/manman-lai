@@ -1,0 +1,24 @@
+# Mànmàn lái · Technik
+
+## Vom Quellcode zur Seite
+`app/index.html` enthält die Basisoberfläche. `app/build.cjs` fügt Styles und Module in fester Reihenfolge ein und schreibt nach `app/dist/`:
+- `index.html` (gesamte App, ca. 300 KB)
+- `mandarin-v1.txt` (Wörterbuch Pinyin → Hanzi für die lokale Aussprachezuordnung, aus `model.txt`)
+- `voice/1/A0.mp3 … D87.mp3` (352 feste Kokoro-Aufnahmen, Texte in `kokoro/lines.json`)
+
+Alle Pfade sind relativ, damit die Seite unter `/manman-lai/` funktioniert.
+
+## Wo Änderungen hingehören
+design.js/design.css: Rahmen und Einstellungen. daily.js, memory.js, fsrs.js: Planung. audio.js, studio.js, recordings.js, personal.js: Ton, Aufnahme, KI-Stimmen. stats.js, coach.js: Auswertung. tutor.js, planner.js: Unterrichtsauftrag. word.js, importer.js, single.js, convert.js: Karten und Import. vault.js: Sicherungen und Export. sync.js: lokale Speicherung, Zusammenführung, Abgleich. github.js: GitHub-Anbindung.
+
+## Datenpfad
+- Lokal: `localStorage['pinyinTalk1']` (gesamter Lernstand), Geräteeinstellungen unter `manman-*`, eigene KI-Aufnahmen in IndexedDB `manman-audio-v1`.
+- Abgleich (`github.js`): Datei `lernstand.json` = `{rev, data}` im privaten Daten-Repository über die Contents-API. Schreiben nur mit aktuellem Blob-SHA (Konflikt → erneut lesen, zusammenführen, schreiben). Änderungen werden 3 Sekunden gesammelt, beim Verlassen der Seite sofort gesendet. Abfrage alle 15 Sekunden mit ETag (304 zählt nicht gegen das API-Limit).
+- Versionen: Jeder Schreibvorgang ist ein Commit. „Wiederherstellen“ liest die Datei an diesem Commit, vergibt eine neue Epoche und schreibt sie als neue Version. Andere Geräte übernehmen den Stand wegen der neuen Epoche vollständig.
+- Zugangsdaten: `localStorage['manman-github']` = `{owner, repo, token}` je Gerät.
+
+## KI-Audio
+Die App legt Aufträge (`manman-request-1`) unter `audio/auftraege/` im Daten-Repository ab. Die Action `kokoro.yml` (aus `daten-vorlage/`) lädt Kokoro 1.1-zh ONNX (Revision fest, im Cache), führt `werkzeuge/Kokoro.py` aus und legt Pakete (`manman-audio-1`) unter `audio/pakete/` ab. Die App lädt neue Pakete per Blob-SHA und merkt sich geladene Pakete je Gerät.
+
+## Unterschiede zur ChatGPT-Site (v27)
+Ersetzt wurden: Anmeldung über das ChatGPT-Konto, Worker mit D1-Datenbank (`/api/state`, `/api/backups`), Auslieferung von Wörterbuch und MP3s über den Worker. Der übrige Code ist unverändert übernommen.
