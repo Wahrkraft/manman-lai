@@ -423,3 +423,12 @@ console.log('Zurückstellen in der Nachrunde und manuelles Aufheben OK')
  assert.equal((await k("ghList('audio/pakete')")).length,0)
  console.log('Audioauftrag über GitHub OK')
 }
+
+// Eingabefelder für den Abgleich dürfen nicht als Kontrollkästchen (.choice input) gestaltet sein.
+{
+ const f=sim('');await wait()
+ f('preferences()')
+ const html=f("$('app').innerHTML");assert(html.includes('GitHub-Konto'))
+ assert(!/class="choice">(GitHub-Konto|Repository|Schlüssel)/.test(f("$('app').innerHTML")))
+ console.log('Abgleich-Felder OK')
+}

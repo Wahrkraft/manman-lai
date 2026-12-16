@@ -88,9 +88,9 @@ function syncPanel(){
  ${c?`<p>Verbunden mit <b>${esc(c.owner)}/${esc(c.repo)}</b>. Der Lernstand wird dort als Datei ${ghFile} gespeichert. Jede Änderung ist eine Version in der Historie.</p>
  <button class="wide" onclick="ghDisconnect()">Abgleich auf diesem Gerät beenden</button>`:
  `<p>Ohne Abgleich bleibt dein Lernstand nur in diesem Browser. Für den Abgleich brauchst du ein privates GitHub-Repository und einen persönlichen Zugriffsschlüssel (Fine-grained token mit „Contents: Read and write“ nur für dieses Repository).</p>
- <label class="choice">GitHub-Konto<input id="ghOwner" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="z. B. Wahrkraft"></label>
- <label class="choice">Repository<input id="ghRepo" autocomplete="off" autocapitalize="off" spellcheck="false" value="manman-lai-daten"></label>
- <label class="choice">Schlüssel<input id="ghToken" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label>
+ <label>GitHub-Konto<input id="ghOwner" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="z. B. Wahrkraft"></label>
+ <label>Repository<input id="ghRepo" autocomplete="off" autocapitalize="off" spellcheck="false" value="manman-lai-daten"></label>
+ <label>Schlüssel<input id="ghToken" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label>
  <button class="wide primary" onclick="ghConnect(this)">Verbinden</button>`}
  <p id="ghNote" role="status"></p></section>`
 }
