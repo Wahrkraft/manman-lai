@@ -18,4 +18,4 @@ Nachfolger der ChatGPT-Site (Version 27 vom 14.12.2026). Läuft als statische Se
 | `Werkzeuge/` | Bisheriger Weg: KI-Audio lokal unter Windows erzeugen. |
 | `.github/workflows/pages.yml` | Bei jedem Push auf `main`: Tests, Build, Veröffentlichung auf GitHub Pages. |
 
-Lizenzen: FSRS (ts-fsrs, MIT) und fflate (MIT) liegen in `app/`. Kokoro-Modell: Apache 2.0.
+Lizenzen: FSRS (ts-fsrs, MIT) und fflate (MIT) liegen in `app/`. Die Wörterbuch-Ergänzung stammt aus jieba (MIT) und pypinyin (MIT). Kokoro-Modell: Apache 2.0.
