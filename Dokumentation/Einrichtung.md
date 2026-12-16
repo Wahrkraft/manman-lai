@@ -36,7 +36,7 @@ Der bisherige Weg über Windows (`Werkzeuge/KI-Audio.cmd`) funktioniert weiterhi
 Jeder Abgleich ist eine Version im Daten-Repository. Unter Einstellungen → „Sicherungen und Export“ lassen sich die 40 jüngsten Versionen wiederherstellen. Zusätzlich gelegentlich „JSON · vollständige Sicherung“ herunterladen.
 
 ## 8. Bedienung im Überblick
-- **Heute:** Tagestraining starten, „Schwere nochmal“ (Nochmal und Schwer der letzten 7 Tage, ohne Bewertung), Tagesziel bis zum Erreichen, „Dein Stapel“ mit Vorschau, „Unterricht planen“.
+- **Heute:** Tagestraining starten, „Schwere nochmal“ (Nochmal und Schwer der letzten 7 Tage, ohne Bewertung), Tagesziel bis zum Erreichen, „Dein Stapel“ (fällige Wiederholungen der nächsten 7 Tage, jede Richtung einzeln; „Nächste 10 wiederholen“ startet die ältesten fälligen), „Unterricht planen“.
 - **Üben:** alle Übungsarten in Gruppen. Welche Wörter zuerst drankommen, steuerst du im Wortschatz mit „Vorziehen“.
 - **Wortschatz:** Umschalter Lektionen, Wörter, Wörterbuch. Ein Wort oder eine Lektion antippen öffnet die Aktionen, darunter „Vorziehen“ und „Trainieren“. Neu anlegen und Importieren über das Plus oben rechts.
 - **Übungskarte:** Vollbild. Oben ✕ zum Beenden und ••• für „Für Tutor merken“ und „Zurückstellen“; unten „Lösung zeigen“ und die Bewertung.

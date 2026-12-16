@@ -510,3 +510,14 @@ console.log('Zurückstellen in der Nachrunde und manuelles Aufheben OK')
  e("statSwitch('year');stats()");assert(e("$('app').innerHTML.includes('data-view=\"week\" hidden')"))
  console.log('Einstellungen und Fortschritt OK')
 }
+
+// Stapel: Tipp startet die 10 am längsten fälligen Wiederholungen mit Bewertung.
+{
+ const d=sim('');await wait()
+ d("const old=Date.now()-5*86400000;db.cards.forEach((c,i)=>{if(i<4)c.s[0]={r:2,days:1,due:old+i*1000,t:old,f:[1,5,2,0,2,0]}});topMenu();home()")
+ assert(d("$('app').innerHTML.includes('dueStart()')&&$('app').innerHTML.includes('Nächste 4 wiederholen')"))
+ d('dueStart()')
+ assert.equal(d('queue.map(q=>q.i+"-"+q.m).sort().join()'),'0-0,1-0,2-0,3-0')
+ assert(d('queue.every(q=>!q.preview)&&!!run'))
+ console.log('Stapel startet Wiederholungen OK')
+}

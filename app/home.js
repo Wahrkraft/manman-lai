@@ -25,6 +25,14 @@ function hardStart(){
  if(!tasks.length)return home()
  queue=tasks;total=tasks.length;mode=-1;miss=[];seen=0;again=false;unlockClips();card()
 }
+// Tipp auf den Stapel: die 10 am längsten fälligen Wiederholungen, mit Bewertung.
+function dueTasks(limit=10){return orderedCards(canSpeak()?[0,1,2]:[0,2]).filter(x=>x.kind===0).slice(0,limit).map(({i,modes})=>({i,m:modes[0]}))}
+function dueStart(){
+ scope='';tag=''
+ const tasks=dueTasks()
+ if(!tasks.length)return home()
+ unlockClips();mode=-1;queue=tasks;total=tasks.length;miss=[];seen=0;again=false;startRun();card()
+}
 function homeStats(p,m){
  const week=nextWeek(),act=db.cards.filter(active),begun=act.filter(c=>c.s.some(Boolean)).length
  const solid=act.filter(c=>c.s.some(Boolean)&&c.s.every(s=>!s||s.days>=21)).length
@@ -33,7 +41,8 @@ function homeStats(p,m){
  const line=due?`Noch ${due} ${due===1?'Wiederholung':'Wiederholungen'}, dann ist dein Stapel für heute leer.`:m.streak>1?`${m.streak} Tage in Folge geübt. Morgen wird es Tag ${m.streak+1}.`:begun<act.length?`Alles wiederholt. Zeit für neue Wörter: ${act.length-begun} warten noch auf dich.`:'Alles wiederholt. Dein ganzer Wortschatz ist in Bewegung.'
  const label=j=>j===0?'Heute':j===1?'Morgen':new Date(dayAt(j)+'T12:00:00').toLocaleDateString('de-DE',{weekday:'short'}).replace('.','')
  return `<section class="panel stack"><h2>Dein Stapel</h2><p class="stackLine">${line}</p>
- <div class="forecast" aria-label="Fällige Aufgaben der nächsten sieben Tage">${week.map((n,j)=>`<div${j===0?' class="now"':''}><b>${n}</b><i style="height:${Math.max(4,Math.round(n*100/max))}%"></i><small>${label(j)}</small></div>`).join('')}</div>
+ <div class="forecast" aria-label="Fällige Aufgaben der nächsten sieben Tage">${week.map((n,j)=>j===0&&due?`<button class="now" onclick="dueStart()" aria-label="Heute ${n} fällig, nächste 10 wiederholen"><b>${n}</b><i style="height:${Math.max(4,Math.round(n*100/max))}%"></i><small>${label(j)}</small></button>`:`<div${j===0?' class="now"':''}><b>${n}</b><i style="height:${Math.max(4,Math.round(n*100/max))}%"></i><small>${label(j)}</small></div>`).join('')}</div>
+ ${due?`<button class="primary wide dueGo" onclick="dueStart()">${icon('play')} Nächste ${Math.min(10,due)} wiederholen</button>`:''}
  <div class="stackTiles"><div><b>${m.streak}</b><small>${m.streak===1?'Tag':'Tage'} in Folge</small></div><div><b>${lastWeek}</b><small>Karten in 7 Tagen</small></div><div><b>${solid}</b><small>sicher, 3+ Wochen</small></div></div>
  <div class="begun"><div class="strip"><span>Begonnen</span><b>${begun} von ${act.length}</b></div><i class="bar"><i style="width:${act.length?begun*100/act.length:0}%"></i></i></div></section>`
 }
