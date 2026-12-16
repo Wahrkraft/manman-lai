@@ -4,6 +4,12 @@ Bis Version 27 als ChatGPT-Site (Projekt-ID appgprj_6b1d755cad408191af3582150fd3
 
 Stand 14.12.2026. Versionsnummern und Commits stammen aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Das Quellcodearchiv enthält nur die oben genannte aktuelle Fassung.
 
+## Version 35 · Stapel antippen · 16.12.2026
+
+- „Dein Stapel“ auf der Startseite: Knopf „Nächste 10 wiederholen“ und antippbare Säule „Heute“. Startet die bis zu 10 am längsten fälligen Wiederholungen (alle Richtungen einzeln) mit Bewertung.
+- Erläuterung: Der Stapel zählt nur fällige Wiederholungen bereits bewerteter Karten, jede Richtung einzeln, heute inklusive Rückstand; neue Karten zählen nicht.
+- node Tests/start.cjs bestanden, Test ergänzt.
+
 ## Version 34 · Ruhiges Layout, Schritt 4: Einstellungen und Fortschritt · 16.12.2026
 
 - Einstellungen als kurze Liste in drei Gruppen (Ton, Lernen, Daten) mit aktuellem Wert je Zeile und eigenen Unterseiten: Stimmen und Tempo, KI-Audio, Tagesziel, Anzeige, Abgleich und Speicher, Sicherungen und Export.
