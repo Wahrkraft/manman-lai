@@ -1,0 +1,39 @@
+# Mànmàn lái · Einrichtung
+
+## 1. App öffnen
+Die App läuft unter **https://wahrkraft.github.io/manman-lai/**. Auf iPhone und iPad in Safari öffnen, „Teilen“ → „Zum Home-Bildschirm“. Die Home-Bildschirm-App hat einen eigenen Speicher: Abgleich und Import dort einrichten, nicht nur in Safari.
+
+## 2. Daten-Repository (einmalig pro Person)
+Jede Person bekommt ein eigenes **privates** Repository, z. B. `manman-lai-daten`. Darin liegen nur ihr Lernstand (`lernstand.json`, mit vollständiger Versionsgeschichte) und ihre KI-Aufnahmen.
+
+Für die KI-Aufnahmen kommt der Inhalt des Ordners `daten-vorlage/` aus dem App-Repository in dieses Repository (`.github/workflows/kokoro.yml` und `werkzeuge/`). Das erledigt Claude.
+
+## 3. Schlüssel erstellen (einmalig pro Person)
+1. Auf GitHub angemeldet [Fine-grained token erstellen](https://github.com/settings/personal-access-tokens/new) öffnen.
+2. Name: `Mànmàn lái`. Ablaufdatum: möglichst lang (z. B. ein Jahr). Danach einfach einen neuen erstellen.
+3. Repository access: **Only select repositories** → nur das eigene Daten-Repository.
+4. Permissions → Repository permissions → **Contents: Read and write**. Sonst nichts.
+5. „Generate token“ und den Schlüssel (beginnt mit `github_pat_`) kopieren.
+
+Den Schlüssel nur in der App eingeben, nicht weitergeben. Er erlaubt nur den Zugriff auf das eine Daten-Repository.
+
+## 4. Abgleich auf jedem Gerät einrichten
+In der App: **Einstellungen** → „Abgleich zwischen Geräten“ → GitHub-Konto, Repository und Schlüssel eintragen → „Verbinden“. Oben rechts erscheint danach „Synchronisiert“.
+
+Auf weiteren Geräten genauso. Der Lernstand wird beim ersten Abgleich übernommen.
+
+## 5. Bisherigen Lernstand übernehmen (einmalig)
+Auf **einem** verbundenen Gerät: Einstellungen → „Sicherungen und Export“ → „Sicherung laden“ → die JSON-Datei aus der alten App wählen (z. B. `Pinyin-2026-12-16.json`). Alle Karten, Bewertungen, Lektionen und die Statistik werden übernommen. Die anderen Geräte erhalten den Stand beim nächsten Abgleich.
+
+Hinweis: Die Startkarten der App werden dabei mit dem Import zusammengeführt. Hattest du Startkarten gelöscht, tauchen sie wieder auf und können erneut gelöscht werden.
+
+## 6. KI-Aufnahmen für eigene Karten
+Einstellungen → „KI-Audio verwalten“ → „Eigene Aufnahmen vorbereiten“ → Stimmen wählen → **„Auftrag an GitHub senden“**. GitHub erzeugt die Aufnahmen mit Kokoro (meist 5–15 Minuten, beim ersten Mal länger). Danach auf jedem Gerät **„Neue Aufnahmen von GitHub laden“**.
+
+Der bisherige Weg über Windows (`Werkzeuge/KI-Audio.cmd`) funktioniert weiterhin.
+
+## 7. Sicherungen
+Jeder Abgleich ist eine Version im Daten-Repository. Unter „Sicherungen und Export“ lassen sich die 40 jüngsten Versionen wiederherstellen. Zusätzlich gelegentlich „JSON · vollständige Sicherung“ herunterladen.
+
+## Für Familienmitglieder
+Alle nutzen dieselbe App-Adresse. Jede Person braucht nur ein eigenes privates Daten-Repository und einen eigenen Schlüssel (Schritte 2 bis 4). Ein eigenes GitHub-Konto ist sinnvoll; alternativ kann das Daten-Repository auch in Jochens Konto liegen.

@@ -1,0 +1,425 @@
+import fs from 'node:fs'
+import vm from 'node:vm'
+import assert from 'node:assert/strict'
+import crypto from 'node:crypto'
+// Nachbildung von GitHub Pages (statische Dateien) und der GitHub-Contents-API (je Nutzer ein privates Repository).
+const repos=new Map()
+const json=(obj,status=200,h={})=>new Response(JSON.stringify(obj),{status,headers:{'Content-Type':'application/json',...h}})
+async function fetch(url,o={}){
+ url=String(url)
+ if(!url.startsWith('https://api.github.com/')){
+  const file='dist/'+url.replace(/^\.?\//,'')
+  return fs.existsSync(file)?new Response(fs.readFileSync(file),{headers:{'Content-Type':file.endsWith('.mp3')?'audio/mpeg':'text/plain'}}):new Response(null,{status:404})
+ }
+ const u=new URL(url),[, ,owner,name,...rest]=u.pathname.split('/'),auth=new Headers(o.headers).get('Authorization')
+ if(auth!=='Bearer token-'+name)return json({message:'Bad credentials'},401)
+ const repo=repos.get(name)||(repos.set(name,{file:null,commits:[],blobs:new Map()}),repos.get(name))
+ const path=rest.join('/')
+ if(path==='')return json({private:true,permissions:{push:true}})
+ if(path==='contents/lernstand.json'){
+  const ref=u.searchParams.get('ref')
+  if((o.method||'GET')==='GET'){
+   const sha=ref?repo.commits.find(c=>c.sha===ref)?.blob:repo.file
+   if(!sha)return json({},404)
+   const etag='"'+sha+'"'
+   if(!ref&&new Headers(o.headers).get('If-None-Match')===etag)return new Response(null,{status:304})
+   return json({sha,encoding:'base64',content:Buffer.from(repo.blobs.get(sha)).toString('base64')},200,{ETag:etag})
+  }
+  const body=JSON.parse(o.body)
+  if((body.sha||null)!==repo.file)return json({message:'conflict'},409)
+  const text=Buffer.from(body.content,'base64').toString('utf8'),sha=crypto.createHash('sha1').update(text).digest('hex')+repo.commits.length
+  repo.blobs.set(sha,text);repo.file=sha
+  const commit={sha:crypto.randomUUID().replaceAll('-',''),blob:sha,message:body.message,date:new Date().toISOString()}
+  repo.commits.unshift(commit)
+  return json({content:{sha},commit:{sha:commit.sha}})
+ }
+ if(path.startsWith('git/blobs/'))return new Response(repo.blobs.get(path.slice(10))??null,{status:repo.blobs.has(path.slice(10))?200:404})
+ if(path.startsWith('contents/')){
+  repo.paths??=new Map()
+  const p=path.slice(9)
+  if(o.method==='PUT'){const text=Buffer.from(JSON.parse(o.body).content,'base64').toString('utf8'),sha='b'+repo.blobs.size;repo.blobs.set(sha,text);repo.paths.set(p,sha);return json({content:{sha}},201)}
+  const list=[...repo.paths].filter(([k])=>k.startsWith(p+'/')).map(([k,sha])=>({name:k.split('/').at(-1),path:k,sha}))
+  return list.length?json(list):json({},404)
+ }
+ if(path.startsWith('commits'))return json(repo.commits.map(c=>({sha:c.sha,commit:{message:c.message,committer:{date:c.date}}})))
+ return json({},404)
+}
+const remote=name=>{const r=repos.get(name);return r?.file?JSON.parse(r.blobs.get(r.file)):{rev:0,data:null}}
+const code=fs.readFileSync('dist/index.html','utf8').split('<script>')[1].split('</script>')[0]
+function sim(id='A'){
+ const nodes={},context=vm.createContext({btoa,atob,Uint8Array,TextDecoder,TextEncoder,fetch,AbortSignal,crypto,structuredClone,document:{addEventListener(){},getElementById:id=>nodes[id]??={value:'',style:{},select(){}}},window:{},setInterval(){},setTimeout,clearTimeout,confirm:()=>true,addEventListener(){},scrollTo(){},localStorage:{store:new Map(id?[['manman-github',JSON.stringify({owner:'jochen',repo:'daten-'+id,token:'token-daten-'+id})]]:[]),getItem(k){return this.store.get(k)??null},setItem(k,v){this.store.set(k,String(v))}}})
+ vm.runInContext(code,context)
+ vm.runInContext('syncDelay=0',context)
+ return s=>vm.runInContext(s,context)
+}
+const wait=()=>new Promise(r=>setTimeout(r,700))
+let a=sim(),b=sim();await wait()
+for(const client of [a,b])client('const originalRandom=Math.random;Math.random=()=>0.5')
+a('start(0);rate(2);home()');b('start(2);rate(3);home()');await wait()
+for(const client of [a,b])client('Math.random=originalRandom')
+await a('sync()');await b('sync()')
+assert.equal(a('db.log[today()]'),2)
+assert.equal(b('db.cards[0].s.filter(Boolean).length'),2)
+a('removeCard(1)');await wait();await b('sync()');assert.equal(b('db.cards.length'),11)
+assert.equal(remote('daten-B').rev,0)
+assert.equal((await fetch('https://api.github.com/repos/jochen/daten-A/contents/lernstand.json',{headers:{Authorization:'Bearer falsch'}})).status,401)
+assert.equal(remote('daten-A').data.cards.length,11)
+console.log('OK',a('$("sync").textContent'))
+let x=sim()
+await wait()
+x(`
+let sounds=[],timer,undo=setTimeout,steps=[]
+globalThis.SpeechSynthesisUtterance=class{constructor(t){this.text=t}}
+globalThis.setTimeout=(f,t)=>{timer=f;steps.push(t)}
+globalThis.clearTimeout=()=>timer=null
+synth={getVoices:()=>[{lang:'de-DE'},{lang:'zh-CN'}],cancel(){},speak(u){sounds.push(u)}}
+audioSettings()
+for(let k in prefs)$(k).value=prefs[k]
+$('limit').value='5';$('echo').checked=true
+beginAudio()
+`)
+assert.equal(x('sounds[0].lang'),'de-DE')
+assert.equal(x('steps.at(-1)>=18000'),true)
+x('sounds[0].onend()')
+assert.equal(x('steps.at(-1)'),1000)
+x('for(let j=0;j<5;j++)timer()')
+assert.equal(x('sounds[1].lang'),'zh-CN')
+x('pauseAudio();sounds[1].onend()')
+assert.equal(x('timer'),null)
+x('toggleAudio();sounds.at(-1).onend();for(let j=0;j<5;j++)timer();sounds.at(-1).onend();timer()')
+assert.equal(x('sounds.at(-1).lang'),'zh-CN')
+x('sounds.at(-1).onend();for(let j=0;j<4;j++)timer()')
+assert.equal(x('player.index'),1)
+assert.equal(x('player.rated'),0)
+assert.equal(x('sounds.at(-1).lang'),'zh-CN')
+x('sounds.at(-1).onend();for(let j=0;j<5;j++)timer()')
+assert.equal(x('sounds.at(-1).lang'),'de-DE')
+x('advanceAudio(2)')
+assert.equal(x('player.rated'),1)
+x('playCard();advanceAudio();advanceAudio();advanceAudio()')
+assert.equal(x('player'),null)
+assert.equal(x('sounds.at(-1).text'),'Die Runde ist beendet.')
+x('setTimeout=undo')
+console.log('Audio OK')
+
+x("setTimeout=(f,t)=>timer=f;synth.getVoices=()=>[];audioSettings();testMandarin()")
+assert.equal(x("sounds.at(-1).lang"),"zh-CN")
+assert.equal(x("sounds.at(-1).voice"),undefined)
+x("$('direction').value='zh';beginAudio()")
+assert.equal(x("sounds.at(-1).lang"),"zh-CN")
+x("sounds.at(-1).onend();for(let j=0;j<5;j++)timer()")
+assert.equal(x("sounds.at(-1).lang"),"de-DE")
+x("home();synth.getVoices=()=>[{lang:'zh-HK',name:'Cantonese'},{lang:'zh_Hans_CN',name:'Mandarin'}];speak(0)")
+assert.equal(x("sounds.at(-1).voice.name"),'Mandarin')
+x("synth.getVoices=()=>{throw Error()};start(1)")
+assert.equal(x("sounds.at(-1).lang"),'zh-CN')
+console.log('Fallback OK')
+x("audioSettings();$('direction').value='mix';beginAudio()")
+assert.equal(x("$('repeatZh').disabled"),true)
+x("let last=sounds.at(-1);playCard('answer');last.onend()")
+assert.equal(x('sounds.at(-1).lang'),'zh-CN')
+assert.equal(x("$('showNow').disabled"),true)
+x("playCard('repeat');sounds.at(-1).onend()")
+assert.equal(x('sounds.at(-1).lang'),'zh-CN')
+assert.equal(x("$('evaluation').hidden"),false)
+x("advanceAudio();sounds.at(-1).onend();let stale=timer;playCard('repeat');stale()")
+assert.equal(x('sounds.at(-1).lang'),'zh-CN')
+assert.equal(x("$('solution').textContent"),'')
+x("sounds.at(-1).onend();timer();playCard('answer')")
+assert.equal(x('sounds.at(-1).lang'),'de-DE')
+x("playCard('repeat');sounds.at(-1).onend()")
+assert.equal(x('sounds.at(-1).lang'),'zh-CN')
+assert.equal(x('player.index'),1)
+assert.equal(x('player.rated'),0)
+console.log('Controls OK')
+let z=sim();await wait()
+z(`stats();editGoal();$('kind').value='both';$('countGoal').value='2';$('timeGoal').value='1';setGoal()
+globalThis.SpeechSynthesisUtterance=class{constructor(t){this.text=t}}
+let sounds=[]
+synth={getVoices:()=>[],cancel(){},speak(u){sounds.push(u)}}
+audioSettings()
+for(let k in prefs)$(k).value=prefs[k]
+$('limit').value='5';$('echo').checked=false;beginAudio()
+let before=metrics().total,prior=metrics().passive
+clockStart=Date.now()-62000
+playCard('answer');sounds.at(-1).onend()
+`)
+assert.equal(z('metrics().total-before'),1)
+assert.equal(z('metrics().passive-prior'),1)
+assert.equal(z('metrics().now.time>=60000'),true)
+z("playCard('repeat');sounds.at(-1).onend();advanceAudio(1)")
+assert.equal(z('metrics().total-before'),1)
+assert.equal(z('metrics().passive-prior'),0)
+z("playCard('answer');sounds.at(-1).onend();advanceAudio();advanceAudio();advanceAudio();advanceAudio()")
+assert.equal(z('metrics().total-before'),2)
+assert.equal(z('metrics().passive-prior'),1)
+assert.equal(z('metrics().hit'),true)
+assert.equal(z("$('app').innerHTML.includes('Lernzeit')"),true)
+z('stats();practiceHard();rate(2);home();stats()')
+assert.equal(z("$('app').innerHTML.includes('Auszeichnungen')"),true)
+await wait();await a('sync()')
+assert.equal(a('metrics().total'),z('metrics().total'))
+assert.equal(a('targets().type'),'both')
+assert.equal(a('metrics().passive'),z('metrics().passive'))
+console.log('Stats OK')
+
+let y=sim();await wait()
+y("db.sessions={};db.log={};for(let n=1;n<7;n++)db.log[dayAt(-n)]=1;db.goal={type:'cards',cards:1,minutes:1,t:1};start(0);rate(2);home()")
+assert.equal(y('metrics().streak'),7)
+assert.equal(y("$('app').innerHTML.includes('Drangeblieben')"),true)
+assert.equal(y("$('app').innerHTML.includes('Tagesziel erreicht!')"),true)
+console.log('Series + awards OK')
+await z('copyHard({})')
+let text=z("$('hardText').value")
+assert.equal((text.match(/\*\*[1-6]\./g)||[]).length,6)
+assert(text.includes('50 Prozent'))
+assert(text.endsWith('Verzichte auf eine Erklärung dieser Unterrichtsregeln.'))
+assert(!/[\u3400-\u9fff]/.test(text))
+assert(z("metrics().problems.length>0"))
+assert(z("metrics().problems.slice(0,10).every(p=>$('hardText').value.includes(db.cards[p.i].p+' – '+db.cards[p.i].d))"))
+await z("globalThis.navigator={clipboard:{writeText:async t=>globalThis.copied=t}};copyHard({})")
+assert.equal(z('copied'),text)
+console.log('Lesson OK')
+const voicesTest=sim()
+voicesTest(`
+globalThis.SpeechSynthesisUtterance=class{constructor(t){this.text=t}}
+globalThis.pool=[{lang:'zh-CN',name:'Lin',voiceURI:'one',localService:true},
+ {lang:'zh-TW',name:'T & T',voiceURI:'two',localService:false},
+ {lang:'zh-HK',name:'Cantonese'},{lang:'de-DE',name:'Deutsch'}]
+synth={getVoices:()=>pool,cancel(){},speak(u){globalThis.played=u;u.onend?.()}}
+preferences()
+`)
+assert.match(voicesTest("$('pickVoice').innerHTML"),/Lin · Festlandchina · Lokal/)
+assert.match(voicesTest("$('pickVoice').innerHTML"),/T &amp; T · Taiwan · Online/)
+assert.equal(voicesTest("mandarinVoices().length"),2)
+assert.equal(voicesTest("chooseVoice('two');testMandarin(true);played.voice.voiceURI"),'two')
+assert.equal(voicesTest("preferences();speak(0);played.voice.voiceURI"),'two')
+assert.equal(voicesTest("synth.getVoices=()=>pool.slice(0,1);refreshVoices();mandarin().voiceURI"),'one')
+assert.match(voicesTest("$('voiceInfo').textContent"),/fehlt/)
+assert.equal(voicesTest("synth.getVoices=()=>pool;refreshVoices();mandarin().voiceURI"),'two')
+assert.equal(voicesTest("chooseVoice('');mandarin().voiceURI"),'one')
+assert.equal(voicesTest("synth.getVoices=()=>[];refreshVoices();testMandarin(true);played.lang"),'zh-CN')
+console.log('Mandarin-Stimmen OK')
+
+// Isolierte Beispieldaten, keine Verbindung zum simulierten Kontostand.
+const plan=sim()
+await wait()
+plan(`
+sync=()=>{}; db=upgrade({cards:seed(),log:{}});scope=tag=''
+globalThis.SpeechSynthesisUtterance=class{}
+synth={getVoices:()=>[],cancel(){},speak(){}}
+const future={days:21,t:Date.now()-86400000,due:Date.now()+20*86400000,r:2}
+const past={...future,due:Date.now()-10000}
+const ids=items=>items.map(q=>q.i).join(',')
+const learned=c=>c.s=[{...future},{...future},{...future}]
+const importList=(cards,group=false)=>{repair=false;batch=cards;$('makeLesson').checked=group;$('lessonTitle').value='Test';add()}
+const cs=db.cards
+cs[0].s[0]={...past};cs[1].s[1]={...past,due:past.due+1}
+cs[2].s[2]={...past,due:past.due+2}
+cs[3].addedAt=15;cs[4].addedAt=20
+cs[5].addedAt=99;cs[5].pause={on:true,t:42}
+cs[6].addedAt=98;cs[6].known={on:true,t:42}
+cs[7].hard={on:true,t:2}
+learned(cs[8]);const initialState=JSON.stringify(cs[8].s)
+importList([cs[8]],true)
+`)
+assert.equal(plan('cs.length'),12)
+assert(plan('JSON.stringify(cs[8].s)===initialState'))
+assert.equal(plan('ids(mixed().slice(0,6))'),'0,1,2,8,4,3')
+assert.equal(plan('ids(dailyPlan().tasks.slice(0,6))'),'0,1,2,8,4,3')
+assert.equal(plan('ids(variedRound([0,1],5,true))'),'0,1,8,4,3')
+for(const mode of [0,1,2])assert.equal(plan('ids(list('+mode+').slice(0,4))'),mode+',8,4,3')
+plan("const pendingCopy=structuredClone(db);recordRating({i:8,m:0},2)")
+assert(plan("!revisit(cs[8])&&cs[8].s[0].f[2]===2&&!list(0).some(q=>q.i===8)"))
+assert(plan("!revisit(merge(pendingCopy,db).cards[8])&&!revisit(merge(db,pendingCopy).cards[8])"))
+plan("batch=[cs[8]];pending=[];renderPending(0,false)")
+assert(!plan("/id=\"confirmList\"[^>]*disabled/.test($('preview').innerHTML)"))
+plan("importList([cs[8]]);const fresh=JSON.parse(JSON.stringify(db))")
+assert(plan("revisit(merge(fresh,pendingCopy).cards[8])&&freq(cs[8])===1"))
+plan("startRun(true);heard({i:8,m:1})")
+assert(plan("!revisit(cs[8])&&cs[8].s[1].due===future.due"))
+plan("repair=true;batch=[cs[8]];add()")
+assert(!plan("revisit(cs[8])"))
+plan("learned(cs[9]);cs[9].s[1].t+=100;joinCards(8,9)")
+assert(plan("cs.length===11&&revisit(cs[8])&&cs[8].s[1].t===future.t+100"))
+plan("finishRevisit(cs[8]);importList([cs[3],cs[7]]);scope=cs[8].groups[0]")
+assert(plan("list(0).length===0"))
+plan("scope='';const keepRandom=Math.random;let coin=0;Math.random=()=>++coin/20")
+assert.equal(plan("ids(list(0).slice(0,4))"),'0,3,7,4')
+assert.equal(plan("coin=0;Math.random=()=>1- ++coin/20;ids(list(0).slice(0,4))"),'0,7,3,4')
+plan(`
+Math.random=keepRandom
+db=upgrade({cards:Array.from({length:31},(_,i)=>make(['Nǐ hǎo','Beispiel '+i,'你好'])),log:{}})
+db.cards.slice(0,30).forEach(c=>c.s[0]={...past})
+db.cards[30].addedAt=Date.now()
+db.goal={cards:50,type:'cards'}
+`)
+for(let round=0;round<3;round++){
+ assert(plan('dailyPlan().tasks.every(q=>q.kind===0)&&mixed().every(q=>q.m===0&&q.i<30)'))
+ plan('for(let q of list(0).slice(0,10))recordRating(q,2)')
+}
+assert.equal(plan('dailyPlan().tasks[0].i'),30)
+assert.equal(plan('mixed()[0].i'),30)
+console.log('Reihenfolge, Import, Dubletten, Abgleich und 30 Wiederholungen OK')
+
+plan(`
+db=upgrade({cards:seed(),log:{}})
+let legacy=newGroup('Alt',true);db.lessons[legacy].date=20
+attach(db.cards[1],legacy);attach(db.cards[2],legacy)
+db.cards[0].original=false;db.cards[0].t=10
+db.cards[3].addedAt=30
+`)
+assert(plan('list(0).slice(0,4).map(q=>introducedAt(db.cards[q.i])).join()=== "30,20,20,10"'))
+plan(`
+const multi=db.cards[4];learned(multi);prioritize(multi,100)
+multi.s[0]={...past};multi.s[2]={...past}
+`)
+assert.equal(plan('ids(mixed().slice(0,3))'),'4,4,3')
+assert.equal(plan('ids(dailyPlan().tasks.slice(0,3))'),'4,4,3')
+plan("recordRating({i:4,m:0},2);recordRating({i:4,m:2},2)")
+assert(plan('!revisit(multi)&&!mixed().some(q=>q.i===4)'))
+plan("prioritize(multi,101);studio={ids:[multi],kind:'shadow',done:0,i:0};completeStudio()")
+assert(plan("!revisit(multi)"))
+console.log('Altbestand, mehrere fällige Richtungen und Shadowing OK')
+
+plan("db=upgrade({cards:seed(),log:{}});db.cards[0].s[0]={...future};db.cards[0].addedAt=100")
+assert.equal(plan("variedRound([0,1],5,true).map(q=>q.m).join()"),'0,1,0,1,0')
+plan("db.cards[0].s[1]={...past}")
+assert.equal(plan("variedRound([0,1],5,true).map(q=>q.m).join()"),'1,0,1,0,1')
+console.log('Audio-Richtung und Fälligkeit OK')
+
+// Aufnahmen liegen als statische Dateien neben der Seite.
+assert.equal((await fetch('voice/1/E0.mp3')).status,404)
+assert.equal(voicesTest('recordingIndex.size'),88)
+assert(voicesTest('seed().every(c=>recordingIndex.has(c.a))'))
+for(const id of 'ABCD')for(let i=0;i<88;i++){
+ const response=await fetch('voice/1/'+id+i+'.mp3')
+ assert.equal(response.status,200)
+ assert((await response.arrayBuffer()).byteLength>3000)
+}
+voicesTest(`
+globalThis.Audio=class{play(){return Promise.resolve()}pause(){}removeAttribute(){}load(){}}
+synth.getVoices=()=>pool
+chooseVoice('ai:A');setTempo('0.75');testMandarin(true)
+`)
+assert.equal(voicesTest('clip.src'),'voice/1/A77.mp3')
+assert(voicesTest('clip.preservesPitch&&clip.playbackRate===0.75'))
+assert(voicesTest("const oldEnd=clip.onended;chooseVoice('ai:mix');speak(0);oldEnd();!!playing"))
+assert.equal(voicesTest("let mix=[];for(let i=0;i<4;i++){mix.push(clip.src);speak(0)}mix.join()"),'ABCD'.split('').map(v=>'voice/1/'+v+'0.mp3').join())
+assert.equal(voicesTest("clip.onerror();played.voice.voiceURI"),'one')
+assert.equal(voicesTest("db.cards[0].a='动态';speak(0);played.text"),'动态')
+assert(voicesTest("synth.getVoices=()=>pool.slice(1);played=null;speak(0);!played"))
+assert.equal(voicesTest("saveOption('allowRemote','yes');speak(0);played.voice.voiceURI"),'two')
+assert.equal(voicesTest("pool.push({name:'Anna',lang:'de-DE',voiceURI:'anna'});selectGerman('anna');tryGerman();played.voice.voiceURI"),'anna')
+console.log('Kokoro A–D, 352 MP3s, Zugriff, Tempo, Wechsel und Ersatzstimmen OK')
+
+
+plan(`
+studio=null;run=null;db=upgrade({cards:seed(),log:{}})
+db.cards.slice(0,5).forEach((c,i)=>c.s=[0,1,2].map(m=>({...past,due:past.due+3*i+m})))
+`)
+assert(plan("mixed().every((q,j,a)=>!a.slice(Math.max(0,j-3),j).some(x=>x.i===q.i))"))
+assert(plan("dailyPlan().tasks.every(q=>q.kind===0)"))
+plan("db.cards.forEach(learned);let priorJSON=JSON.stringify(db);start(0)")
+assert(plan("!queue.length&&$('app').innerHTML.includes('Ohne Bewertung')"))
+assert(plan("extraRound(0,false);while(queue.length)next();priorJSON===JSON.stringify(db)"))
+assert(plan("extraRound(0,true);rate(2);home();db.log[today()]===1"))
+for(const n of [70,85,95,100])assert.equal(plan("syncSize({test:'x'.repeat("+n+"*180000)}).level"),n)
+assert(voicesTest("saveOption('allowRemote','');!audioFilter()(db.cards[0])&&audioFilter()(db.cards[1])"))
+console.log('Abstände, freiwillige Runden, Audiofilter und Speichergrenzen OK')
+
+
+assert(plan("recordingFor('我想喝茶')===recordingFor('我想喝茶。')"))
+assert(plan("recordingFor('我想喝茶？')===undefined"))
+plan("db.cards.push(make(['Shū','Buch','书']));personalKeys.add('A书')")
+assert.equal(plan("requestLines('ABCD').find(x=>x.a==='书').voices"),'BCD')
+assert(plan("recorded('书','ai:A')&&!recorded('书','ai:B')&&recorded('书','ai:mix')"))
+console.log('Persönliche Aufnahmen und Export OK')
+plan("scope=tag='';db=upgrade({cards:[make(['Mǎi','kaufen','买']),make(['Mài','verkaufen','卖'])],log:{}});bucket().events.push([skillId(db.cards[1]),0,0]);priorJSON=JSON.stringify(db)")
+assert(plan("tonePairs().length===1&&importWarnings(db.cards).every(x=>x.includes('Töne'))"))
+assert(plan("weakStart();queue[0].i===1&&queue[0].weak"))
+assert(plan("next();JSON.stringify(db)===priorJSON"))
+console.log('Tonpaare, Importhinweise und freiwillige Fehlerrunde OK')
+
+assert(plan("db.cards[0].s=[{due:1},null,{due:+new Date(2027,0,2)}];db.cards[1].pause={on:true};db.cards[1].s=[{due:1}];nextWeek(new Date(2027,0,1)).join()==='1,1,0,0,0,0,0'"))
+console.log('Wochenvorschau mit Rückstand, Tageswechsel und Pause OK')
+
+plan("db=upgrade({cards:seed(),log:{}});setExamples(0,[0,1,1,2,3,4])")
+assert(plan("selectedExamples(0).join()==='1,2,3'"))
+assert(plan("let exCopy=upgrade(JSON.parse(JSON.stringify(db)));db=exCopy;selectedExamples(0).join()==='1,2,3'"))
+assert(plan("pickExample(0,2);selectedExamples(0).join()==='1,3'&&matchesFor(0).includes(2)"))
+assert(plan("importList([db.cards[1],make(['Bái chá','Weißtee','白茶'])],true);let importedKey=lessons().find(([,l])=>l.imported)[0];db.lessons[importedKey].summary.known===1&&db.lessons[importedKey].summary.fresh===1"))
+assert(plan("lessonStart(importedKey,1);draft.form===1&&draft.group===importedKey&&planText.includes('Bái chá')&&planText.includes('Rollenspiel')"))
+assert(plan("recapText().includes('Unterricht beenden')&&!recapText().includes('Beginne jetzt')"))
+console.log('Beispiele, Sicherungsdaten, Lektionsbilanz, Dialog und Nachbereitung OK')
+
+plan("home();practice();trainingHub();toneStart(false);toneAnswer(toneRun.answer);toneQuestion()")
+assert(plan("menuTrail.length===2&&menuTrail.at(-1).view===trainingHub"))
+assert(plan("returnMenu();currentMenu.view===trainingHub&&menuTrail.at(-1).view===practice"))
+assert(plan("returnMenu();currentMenu.view===practice&&!menuTrail.length"))
+assert(plan("returnMenu();currentMenu.view===home&&!$('app').innerHTML.includes('menuBack')"))
+assert(plan("preferences();vault();menuTrail.at(-1).view===preferences"))
+assert(plan("topMenu();showLibrary();overview();selectTraining(importedKey);redrawToday();menuTrail.at(-1).view===overview"))
+assert(plan("returnMenu();currentMenu.view===overview&&menuTrail.at(-1).view===library"))
+console.log('Menüpfade, Wiederholungen, Auswahl und Hauptmenüwechsel OK')
+
+plan(`home();scope=tag='';db=upgrade({cards:seed().slice(0,3),log:{}})
+let held=db.cards[0],normal=db.cards[1],manual=db.cards[2]
+held.s=[{...past},{...past},{...past}];held.tutor={on:true,t:1};manual.pause={on:true,t:2}
+let oldSchedule=JSON.stringify(held.s),oldData=structuredClone(db)
+queue=[{i:0,m:0},{i:1,m:2},{i:0,m:1},{i:0,m:2}]
+miss=[queue[2]];mode=-1;total=4;seen=0;again=false;startRun();card()
+confirm=()=>false;deferQuestion(0,'card')`)
+assert(plan("queue.length===4&&!held.pause&&miss.length===1"))
+assert(plan("confirm=()=>true;deferQuestion(0,'card');queue.length===1&&queue[0].i===1&&!miss.length&&!seen"))
+assert(plan("flagged(held,'tutor')&&deferred(held)&&oldSchedule===JSON.stringify(held.s)&&!db.log[today()]"))
+assert(plan("deferred(merge(oldData,db).cards[0])&&deferred(upgrade(JSON.parse(JSON.stringify(db))).cards[0])"))
+assert(plan("home();list(0,true).every(q=>q.i===1)&&!weakTasks().some(q=>q.i===0)"))
+assert(plan("held.pause.day=dayAt(-1);dailyPlan().tasks.every(q=>q.i===1)&&list(2).length===1"))
+assert(plan("learned(normal);dailyPlan().tasks.length===1&&dailyPlan().tasks[0].kind===5&&list(2)[0].i===0"))
+assert(plan("start(2);rate(2);!deferred(held)&&!active(manual)&&db.log[today()]===1"))
+assert(plan("held.pause={on:true,t:Date.now(),day:today()};prioritize(held,Date.now());prioritize(manual,Date.now());active(held)&&revisit(held)&&!active(manual)"))
+console.log('Zurückstellen, Abbruch, alle Richtungen, Wiederaufnahme und dauerhafte Pausen OK')
+
+plan("home();db=upgrade({cards:seed().slice(0,1),log:{}});start(2);rate(0)")
+assert(plan("again&&queue.length===1"))
+assert(plan("deferQuestion(0,'card');!queue.length&&!miss.length&&db.log[today()]===1&&!list(2,true).length"))
+assert(plan("toggleFlag(0,'pause');active(db.cards[0])&&list(2,true).length===1"))
+console.log('Zurückstellen in der Nachrunde und manuelles Aufheben OK')
+
+// GitHub-Abgleich: Versionen, Wiederherstellung, Konflikt und Betrieb ohne Abgleich.
+{
+ const g=sim('G');await wait()
+ g('start(0);rate(2);home()');await wait();await g('sync()')
+ g('start(1);rate(3);home()');await wait();await g('sync()')
+ const rows=await g('listBackups()')
+ assert(rows.length>=2&&rows.every(r=>r.n===12&&/Lernstand/.test(r.label)))
+ const before=remote('daten-G').rev
+ await g(`recover('${rows.at(-1).rev}')`);await wait()
+ assert.equal(remote('daten-G').rev,before+1)
+ assert.equal(g('version'),before+1)
+ assert.notEqual(remote('daten-G').data.epoch,undefined)
+ // Zweites Gerät übernimmt den wiederhergestellten Stand über die neue Epoche.
+ const h=sim('G');await wait();await h('sync()')
+ assert.equal(h('db.epoch'),remote('daten-G').data.epoch)
+ // Ohne Konfiguration bleibt alles lokal.
+ const l=sim('');await wait()
+ l('start(0);rate(2);home()');await wait()
+ assert.match(l('$("sync").textContent'),/Nur auf diesem Gerät/)
+ assert.equal(l('JSON.parse(localStorage.getItem(key)).log[today()]'),1)
+ console.log('GitHub-Abgleich, Versionen, Wiederherstellung und lokaler Betrieb OK')
+}
+
+// Audioauftrag an GitHub senden und Pakete wiederfinden.
+{
+ const k=sim('K');await wait()
+ k("db.cards.push({p:'Wǒ xǐhuan hē chá.',d:'Ich trinke gern Tee.',a:'我喜欢喝茶。',s:[null,null,null],groups:[],t:1});preferences()")
+ k("$('exportVoices').value='AB'")
+ await k("sendRequest({})")
+ const sent=[...repos.get('daten-K').paths].find(([p])=>p.startsWith('audio/auftraege/'))
+ assert(sent)
+ const job=JSON.parse(repos.get('daten-K').blobs.get(sent[1]))
+ assert.equal(job.type,'manman-request-1');assert(job.items.some(x=>x.a==='我喜欢喝茶。'&&x.voices==='AB'))
+ assert.equal((await k("ghList('audio/pakete')")).length,0)
+ console.log('Audioauftrag über GitHub OK')
+}

@@ -1,0 +1,7 @@
+# KI-Audio auf Windows
+
+Speichere den Auftrag aus den Einstellungen in einem privaten Ordner außerhalb dieses Projekts. Ziehe ihn auf KI-Audio.cmd. Die Ausgabe liegt daneben. Für einen erneuten Durchlauf verwende einen neuen Auftrag oder einen anderen Dateinamen, damit vorhandene Ausgaben erhalten bleiben. Die Nummern übersprungener Zeilen beziehen sich auf die items-Liste des Auftrags. Die Web-App nimmt erzeugte Pakete unter „Audiopaket laden“ an.
+
+Der Starter verwendet die mit Codex gelieferte Python-Laufzeit. Der eingerichtete PC hält die Modelldateien unter `%USERPROFILE%\.codex\visualizations\2026\12\13\01a26f71-ad54-7f93-a36e-299221f0ecbf\Mandarin`. Kopiere zur Sicherung model.onnx, tokenizer.json, zf_001.bin, zm_010.bin, zf_003.bin und zm_009.bin mit dem Unterordner lib an einen dauerhaften Ort. MANMAN_MODEL kann auf diesen Ordner zeigen. Das Skript benötigt keine Internetverbindung.
+
+Bei Neuinstallation Python 3.12 mit numpy, pypinyin, onnxruntime und lameenc verwenden. Die genannten Modelldateien stammen aus [Kokoro 1.1-zh ONNX](https://huggingface.co/onnx-community/Kokoro-82M-v1.1-zh-ONNX/tree/6cc0f0d2ebe369a68b0df87c2b65c1af8c0ac3e3) unter Apache 2.0. Lade die Datei onnx/model.onnx, tokenizer.json und die vier Dateien aus voices in denselben Modellordner. Aufruf mit `python Kokoro.py "Pfad-zum-Auftrag.json"`. Modell und Laufzeit gehören nicht zum versionierten Quellcode. Bewahre die privaten Aufträge und Pakete separat auf.

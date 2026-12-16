@@ -1,0 +1,63 @@
+# Erzeugt KI-Aufnahmen für Audioaufträge aus der App (Kokoro 1.1-zh, vier Stimmen A–D).
+# Die App legt Aufträge unter audio/auftraege/ ab und lädt fertige Pakete aus audio/pakete/.
+name: KI-Audio
+on:
+  push:
+    paths: ['audio/auftraege/**']
+  workflow_dispatch:
+concurrency: kokoro
+permissions:
+  contents: write
+env:
+  MODEL_REPO: onnx-community/Kokoro-82M-v1.1-zh-ONNX
+  MODEL_REV: 6cc0f0d2ebe369a68b0df87c2b65c1af8c0ac3e3
+jobs:
+  audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: werkzeuge/requirements.txt
+      - run: pip install -r werkzeuge/requirements.txt
+      - name: Modell aus dem Cache
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: modell
+          key: kokoro-${{ env.MODEL_REV }}
+      - name: Modell laden
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p modell
+          base="https://huggingface.co/$MODEL_REPO/resolve/$MODEL_REV"
+          curl -fsSL -o modell/model.onnx "$base/onnx/model.onnx"
+          curl -fsSL -o modell/tokenizer.json "$base/tokenizer.json"
+          for v in zf_001 zm_010 zf_003 zm_009; do curl -fsSL -o modell/$v.bin "$base/voices/$v.bin"; done
+          ls -la modell
+      - name: Aufträge bearbeiten
+        env:
+          MANMAN_MODEL: ${{ github.workspace }}/modell
+        run: |
+          mkdir -p audio/pakete audio/erledigt
+          shopt -s nullglob
+          for job in audio/auftraege/*.json; do
+            name=$(basename "$job" .json)
+            echo "::group::$name"
+            python -B werkzeuge/Kokoro.py "$job" | tail -n 5
+            mv audio/auftraege/"$name"-Audio-*.json audio/pakete/ 2>/dev/null || true
+            git mv "$job" audio/erledigt/ 2>/dev/null || mv "$job" audio/erledigt/
+            echo "::endgroup::"
+          done
+      - name: Ergebnisse speichern
+        run: |
+          git config user.name "manman-kokoro"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A audio
+          git diff --cached --quiet && exit 0
+          git commit -m "KI-Audio erzeugt"
+          git pull --rebase
+          git push
