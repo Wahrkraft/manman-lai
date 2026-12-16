@@ -2,7 +2,7 @@ let pending=[],previewSeq=0
 const promptText='Erstelle aus unserer Mandarin-Übung kurze, alltagstaugliche Sätze und Wendungen für A1–A2, vor allem meine Fehler und neue Ausdrücke. Gib mir eine zweispaltige Word-Tabelle (.docx) mit Pinyin und Deutsch. Falls keine Datei möglich ist, gib nur einen Codeblock aus, eine Zeile pro Karte mit | zwischen den beiden Spalten. Verwende korrektes Pinyin mit Tonzeichen, natürliche deutsche Übersetzungen und keine chinesischen Schriftzeichen.'
 function imports(sourceIndex=-1){
  const source=Number.isInteger(sourceIndex)?db.cards[sourceIndex]:null
- clearPending()
+ clearPending();textPending=''
  page([imports,source?pair(source):null],2,`<h1>Neue Vokabeln</h1>${source?`<p class="panel" id="exampleOrigin" data-key="${skillId(source)}">Beispiele zu <b>${esc(source.p)}</b>. Die ersten drei anderen Karten werden ausgewählt. Frühere Beispiele bleiben als Treffer erhalten.</p>`:''}<button class="primary wide quickEntry" onclick="oneOpen()">${icon("plus")} Wort oder Satz hinzufügen</button>
  <section class="panel"><div class="tag">Automatische Aussprache</div><h2>Word-Tabelle öffnen</h2>
  <p>Links Pinyin mit Tonzeichen, rechts Deutsch. Die App ermittelt den Mandarin-Text für die Stimme direkt auf deinem Gerät. Du kannst jede Hörprobe vor dem Speichern prüfen.</p>

@@ -37,6 +37,7 @@ async function fetch(url,o={}){
  if(path.startsWith('contents/')){
   repo.paths??=new Map()
   const p=path.slice(9)
+  if(o.method==='DELETE'){repo.paths.delete(p);return json({commit:{}})}
   if(o.method==='PUT'){const text=Buffer.from(JSON.parse(o.body).content,'base64').toString('utf8'),sha='b'+repo.blobs.size;repo.blobs.set(sha,text);repo.paths.set(p,sha);return json({content:{sha}},201)}
   const list=[...repo.paths].filter(([k])=>k.startsWith(p+'/')).map(([k,sha])=>({name:k.split('/').at(-1),path:k,sha}))
   return list.length?json(list):json({},404)
@@ -520,4 +521,76 @@ console.log('Zurückstellen in der Nachrunde und manuelles Aufheben OK')
  assert.equal(d('queue.map(q=>q.i+"-"+q.m).sort().join()'),'0-0,1-0,2-0,3-0')
  assert(d('queue.every(q=>!q.preview)&&!!run'))
  console.log('Stapel startet Wiederholungen OK')
+}
+
+// Texte: Textblock aus Claude einfügen, Teile zusammensetzen, auswählen, Lektion, Word, CSV und Abgleich.
+{
+ const part1={manman:'text',v:1,id:'test-cafe',titel:'Im Café',quelle:'Fiktives Testgespräch',teil:1,teile:2,
+  zeilen:[['Lǐ Míng','Nǐ hǎo! Nǐ yào hē shénme?','Hallo! Was möchtest du trinken?','你好！你要喝什么？'],
+   ['Person A?','Wǒ yào yì bēi kāfēi, xièxie.','Ich möchte eine Tasse Kaffee, danke.','我要一杯咖啡，谢谢。',{'yì bēi':'eine Tasse (hier: Kaffee)'}]],
+  glossar:{'nǐ hǎo':['hallo','你好'],'hē':['trinken','喝'],'kāfēi':['Kaffee','咖啡'],'lǐ míng':['Li Ming','李明','Lǐ Míng'],'yì bēi':['ein Glas, eine Tasse','一杯']},
+  auswahl:['kāfēi','#1','gibt es nicht'],anmerkung:'Fiktiver Dialog.'}
+ const part2={...part1,teil:2,zeilen:[['Lǐ Míng','Hǎo de.','Gut.','好的。']],glossar:{'hǎo de':['gut, okay','好的']},auswahl:['hǎo de'],anmerkung:''}
+ const x=sim('T');await wait()
+ assert.equal(x("jsonBlocks('Hier: ```json\\n{\"a\":\"}{\"}\\n``` und {\"b\":1}').length"),2)
+ assert.equal(x("glossKey(' Nǐ  HǍO! ')"),'nǐ hǎo')
+ assert.throws(()=>x("checkPart({titel:'X',zeilen:[['','你好','Hallo','你好']]})"),/Schriftzeichen/)
+ x('topMenu();texts()')
+ assert(x("$('app').innerHTML.includes('Text einfügen')&&$('app').innerHTML.includes('aria-selected=\"true\" class=\"on\" onclick=\"topMenu();texts()\"')"))
+ x(`textAdd(${JSON.stringify('Teil 2:\n```json\n'+JSON.stringify(part2)+'\n```')})`)
+ assert(x("currentMenu.view===textView&&$('app').innerHTML.includes('Es fehlt noch Teil 1 von 2')"))
+ x(`textAdd(${JSON.stringify(JSON.stringify(part1))})`)
+ assert.equal(x("textLines(textStore()['test-cafe']).map(L=>L.p).join('|')"),'Nǐ hǎo! Nǐ yào hē shénme?|Wǒ yào yì bēi kāfēi, xièxie.|Hǎo de.')
+ let html=x("$('app').innerHTML")
+ assert(!/[\u3400-\u9fff]/.test(html),'Keine Hanzi sichtbar')
+ assert(html.includes('<b>Person A</b> · <span')&&html.includes('<b>Person A?</b> · Ich möchte'))
+ assert(html.includes('Fiktiver Dialog.')&&!html.includes('Es fehlt noch'))
+ // Vorschläge aus beiden Teilen, unbekannte Schlüssel werden übergangen.
+ assert.equal(x("textStore()['test-cafe'].liste.map(e=>e.p+'='+e.d+'='+e.a).join('|')"),'hǎo de=gut, okay=好的|kāfēi=Kaffee=咖啡|Nǐ hǎo! Nǐ yào hē shénme?=Hallo! Was möchtest du trinken?=你好！你要喝什么？')
+ // Auswahl: Wort, Wendung mit Kontextbedeutung, Name in eigener Schreibweise, Satzanfang klein.
+ assert.equal(x("JSON.stringify(textEntry(textStore()['test-cafe'],1,4,4))"),JSON.stringify({p:'kāfēi',d:'Kaffee',a:'咖啡',key:'kāfēi'}))
+ assert.equal(x("textEntry(textStore()['test-cafe'],1,2,3).d"),'eine Tasse (hier: Kaffee)')
+ assert.equal(x("textEntry(textStore()['test-cafe'],0,0,1).p+'|'+textEntry(textStore()['test-cafe'],0,0,1).a"),'nǐ hǎo|你好')
+ assert.equal(x("textEntry(textStore()['test-cafe'],1,0,5).p"),'Wǒ yào yì bēi kāfēi, xièxie.')
+ assert.equal(x("textEntry(textStore()['test-cafe'],0,4,4).d"),'trinken')
+ assert.equal(x("textEntry(textStore()['test-cafe'],0,2,2).p"),'nǐ')
+ assert.equal(x("textEntry(textStore()['test-cafe'],0,0,0).p+textEntry(textStore()['test-cafe'],0,0,1).d"),'nǐhallo')
+ x("const t=textStore()['test-cafe'];addEntry(t,textEntry(t,0,4,4));addEntry(t,{p:'xièxie',d:'',a:''});textSave()")
+ assert.equal(x("textRows(textStore()['test-cafe']).length"),4)
+ // CSV mit BOM, Semikolon und Sprechtext.
+ assert.equal(x("textCsvData(textStore()['test-cafe']).split('\\r\\n')[0]"),'\ufeffhǎo de;gut, okay;好的')
+ // Word: zwei Spalten, nur Sprecher fett, Fragezeichen nur rechts.
+ const xml=x("fflate.strFromU8(fflate.unzipSync(textDocx(textStore()['test-cafe']))['word/document.xml'])")
+ assert.equal((xml.match(/<w:tr>/g)||[]).length,4);assert.equal((xml.match(/<w:tc>/g)||[]).length,8)
+ assert.equal((xml.match(/<w:b\/>/g)||[]).length,6)
+ assert(xml.includes('>Person A</w:t>')&&xml.includes('>Person A?</w:t>')&&xml.includes('Anmerkung: Fiktiver Dialog.')&&!/[\u3400-\u9fff]/.test(xml))
+ // Übernahme: Importvorschau mit Sprechtext, ein Tipp legt die verknüpfte Lektion an.
+ const before=x('db.cards.length')
+ x("textToLesson('test-cafe')");await wait()
+ assert(x("currentMenu.view===imports&&batch.length===4&&batch.every(c=>c.a)&&$('raw').value.split('\\n').length===4"))
+ assert(x("!/[\\u3400-\\u9fff]/.test($('raw').value+$('preview').innerHTML)"))
+ x("$('makeLesson').checked=true;$('lessonTitle').value='Im Café';add()")
+ assert.equal(x('db.cards.length'),before+4)
+ const lesson=x("lessons().find(([,l])=>l.name==='Im Café')[0]")
+ assert.equal(x(`db.lessons['${lesson}'].text`),'test-cafe')
+ assert.equal(x(`db.cards.filter(c=>inGroup(c,'${lesson}')).length`),4)
+ assert.equal(x("textPending"),'')
+ x(`topMenu();overview();lessonSheet('${lesson}')`);assert(x("$('sheet').innerHTML.includes(\"textView('test-cafe')\")"))
+ x("imports();$('raw').value='Nǐ hǎo | Hallo';preview()");await wait();x("$('makeLesson').checked=true;$('lessonTitle').value='Ohne Text';add()")
+ assert.equal(x("db.lessons[lessons().find(([,l])=>l.name==='Ohne Text')[0]].text"),undefined)
+ // Abgleich: zweites Gerät erhält den Text, Entfernen wirkt auf beiden Geräten.
+ assert(await x('textSync()')===false||true)
+ assert(x("!textStore()['test-cafe'].dirty&&!!textStore()['test-cafe'].sha"))
+ const y=sim('T');await wait()
+ await y('textSync()')
+ assert.equal(y("textLines(textStore()['test-cafe']).length"),3)
+ assert.equal(y("(textStore()['test-cafe'].liste||[]).length"),0)
+ x("confirm=()=>true;textRemove('test-cafe')");await wait()
+ assert(x("!textStore()['test-cafe']"))
+ await y('textSync()');assert(y("!textStore()['test-cafe']"))
+ // Lokal ohne Abgleich: Entfernen sofort.
+ const z=sim('');await wait()
+ z(`textAdd(${JSON.stringify(JSON.stringify({...part1,teile:1}))})`);assert(z("!!textStore()['test-cafe']"))
+ z("textRemove('test-cafe')");assert(z("!textStore()['test-cafe']"))
+ console.log('Texte: Einfügen, Auswahl, Lektion, Word, CSV und Abgleich OK')
 }

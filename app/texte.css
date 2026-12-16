@@ -1,0 +1,10 @@
+.txHead h1{overflow-wrap:anywhere;margin-bottom:6px}.txTools{gap:8px;margin:6px 0 8px}.txTools button,.txJump{padding:10px 14px;font-size:15px}.txJump{text-decoration:none;font-weight:600;border-radius:13px}.txHelp summary{font-size:14px;color:#426b65}
+.txTable{padding:6px 14px}.txRow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 76px;gap:12px;padding:10px 4px;border-bottom:1px solid #e4eae7;align-items:start;border-radius:10px;scroll-margin:120px}.txRow:last-child{border-bottom:0}
+.txPin,.txDe{overflow-wrap:anywhere;line-height:1.55}.txPin{color:#173936;font-size:17px}.txDe{color:#41615c;font-size:15px}.txPin b,.txDe b{color:#08685e}
+.txRow .w{cursor:pointer;border-radius:5px;padding:1px 1px}.txRow .w:hover{background:#e2f3ee}.txRow .w.on{background:#ffe2a8;color:#5d3a07}.txRow.now{background:#e9f7f1}
+.txAct{display:flex;gap:2px}.txAct button{padding:6px;min-height:34px;font-size:15px;color:#0c5a51}
+.hideDe .txDe{filter:blur(6px);cursor:pointer;user-select:none}.hideDe .txRow.show .txDe{filter:none;user-select:auto}
+#txPick{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));width:min(560px,calc(100% - 24px));z-index:30;background:white;border:1px solid #cfe1db;border-radius:18px;box-shadow:0 10px 32px #10302b33;padding:14px 16px}#txPick b{font-size:19px;display:block;padding-right:44px;overflow-wrap:anywhere}#txPick small{display:block;margin-bottom:8px}#txPick .row{gap:8px}#txPick button{padding:10px 14px}.txClose{position:absolute;right:10px;top:10px;width:36px!important;height:36px!important;min-width:36px!important}
+.txItem input[type=checkbox]{width:22px;height:22px;margin:0;flex:none;accent-color:#08685e}.txItem input:not([type]){margin:4px 0 0;padding:8px 10px;font-size:15px}.txItem b{font-size:17px}#txList .row{margin-top:14px}
+@media(max-width:1090px){#txPick{bottom:calc(84px + env(safe-area-inset-bottom))}}
+@media(max-width:600px){.txAct{flex-direction:column}.txTable{padding:4px 8px}.txRow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 30px;gap:8px;padding:9px 2px}.txPin{font-size:16px}.txDe{font-size:14px}.txAct button{padding:4px;min-height:30px}}

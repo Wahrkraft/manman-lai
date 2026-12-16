@@ -5,8 +5,8 @@ let shown={}
 const more=(key,count)=>count>(shown[key]||pageSize)?`<button class="wide moreRows" onclick="shown['${key}']=(shown['${key}']||${pageSize})+${pageSize};${key==='words'?'search(libQuery)':key==='dict'?"findWord($('wordQuery').value)":'audit()'}">Weitere ${Math.min(pageSize,count-(shown[key]||pageSize))} von ${count-(shown[key]||pageSize)} anzeigen</button>`:''
 const limit=(key,list)=>list.slice(0,shown[key]||pageSize)
 function wordNav(active){
- const tabs=[['Lektionen','topMenu();overview()'],['Wörter','topMenu();showLibrary()'],['Wörterbuch','topMenu();dictionary()']]
- return `<div class="libHead"><h1>Wortschatz</h1><details class="pop"><summary class="round" aria-label="Hinzufügen">${icon('plus')}</summary><div class="popMenu"><button onclick="oneOpen()">Wort oder Satz anlegen</button><button onclick="imports()">Liste importieren</button></div></details><details class="pop"><summary class="round" aria-label="Weitere Werkzeuge">•••</summary><div class="popMenu"><button onclick="audit()">Wortschatz prüfen</button><button onclick="showLibrary('','often')">Mehrfach importiert</button><button onclick="vault()">Sicherung und Export</button></div></details></div>
+ const tabs=[['Lektionen','topMenu();overview()'],['Wörter','topMenu();showLibrary()'],['Wörterbuch','topMenu();dictionary()'],['Texte','topMenu();texts()']]
+ return `<div class="libHead"><h1>Wortschatz</h1><details class="pop"><summary class="round" aria-label="Hinzufügen">${icon('plus')}</summary><div class="popMenu"><button onclick="oneOpen()">Wort oder Satz anlegen</button><button onclick="imports()">Liste importieren</button><button onclick="topMenu();texts()">Text einfügen</button></div></details><details class="pop"><summary class="round" aria-label="Weitere Werkzeuge">•••</summary><div class="popMenu"><button onclick="audit()">Wortschatz prüfen</button><button onclick="showLibrary('','often')">Mehrfach importiert</button><button onclick="vault()">Sicherung und Export</button></div></details></div>
  <div class="seg" role="tablist">${tabs.map(([t,go],j)=>`<button role="tab" aria-selected="${j===active}" ${j===active?'class="on"':''} onclick="${go}">${t}</button>`).join('')}</div>`
 }
 // Vorgezogen: Die Karte kommt vor allen neuen Karten und Auffrischungen, nur fällige Wiederholungen gehen vor.
@@ -67,7 +67,7 @@ function lessonSheet(k){
  <p>${list.length} Karten · ${list.filter(c=>c.a&&active(c)).length} mit Audio · ${n} bearbeitet${list.some(deferred)?` · ${list.filter(deferred).length} zurückgestellt`:''}</p>${importSummary(l)}
  <button class="primary wide" onclick="lessonTrain('${k}')">Trainieren</button>
  <button class="wide ${on?'active':''}" onclick="pullLesson('${k}')">${on?'Vorziehen aufheben':'Lektion vorziehen'}</button>
- <div class="sheetGrid"><button onclick="showLibrary('${k}')">Wörter ansehen</button><button onclick="scope='${k}';tag='';trainingHub()">Fehlerrunde</button>${l?`<button onclick="lessonStart('${k}',1)">Dialog vorbereiten</button><button onclick="lessonStart('${k}',0)">Nächste Stunde planen</button>`:''}</div>
+ <div class="sheetGrid"><button onclick="showLibrary('${k}')">Wörter ansehen</button><button onclick="scope='${k}';tag='';trainingHub()">Fehlerrunde</button>${l?`<button onclick="lessonStart('${k}',1)">Dialog vorbereiten</button><button onclick="lessonStart('${k}',0)">Nächste Stunde planen</button>`:''}${l?.text&&textStore()[l.text]&&!textStore()[l.text].removed?`<button onclick="textView('${l.text}')">Text lesen</button>`:''}</div>
  ${l?`<button class="plain wide" onclick="manageLesson('${k}')">Umbenennen oder entfernen</button>`:''}</section>`
 }
 function closeSheet(){const box=$('sheet');if(box){box.hidden=true;box.innerHTML=''}}

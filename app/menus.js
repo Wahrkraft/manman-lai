@@ -7,7 +7,7 @@ const menuNames=new Map([[home,'Heute'],[selectionHome,'Tagestraining'],[practic
   [preferences,'Einstellungen'],[stats,'Fortschritt'],[openTutor,'Tutor'],[planner,'Unterricht planen'],
   [audit,'Wortschatz prüfen'],[dictionary,'Wörterbuch'],[examples,'Beispiele'],[imports,'Import'],
   [studioMenu,'Sprechtraining'],[trainingHub,'Meine Baustellen'],[audioSettings,'Audiomodus'],
-  [voluntary,'Freie Runde']])
+  [voluntary,'Freie Runde'],[texts,'Texte'],[textView,'Text']])
 const menuName=view=>menuNames.get(view)
 function rememberMenu(m){
  const value=id=>$(id)?.value||''

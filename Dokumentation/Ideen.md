@@ -49,3 +49,12 @@ Vokabeln nach Bestätigung aus der laufenden Runde nehmen und frühestens am Fol
 ## Erledigt in Version 31 bis 34
 
 Ruhigeres Layout: Übungen im Vollbild, kompakter Wortschatz mit Vorziehen, neue Startseite und Übungsseite, Einstellungen mit Unterseiten und Fortschritt mit Umschalter.
+
+## Erledigt in Version 36
+
+Transkripte aus Claude als Texte lesen, hören, Wörter und Sätze auswählen und direkt als Lektion übernehmen, mit Word- und CSV-Export.
+
+## Nächste Schritte für Texte
+
+- KI-Audio (Kokoro) für ganze Texte, mit einer eigenen Stimme je Person.
+- Von einer Karte zurück zum Satz im Text springen.
