@@ -38,3 +38,57 @@ body.focus #msg:empty{display:none}
 .runActions .rate small{font-weight:500;font-size:13px}
 .rate .r0{background:#fde3dd;color:#99351e}.rate .r1{background:#fcefd6;color:#81520b}.rate .r2{background:#e3efeb;color:#173936}.rate .r3{background:#d4ede5;color:#065c52}
 .focusRun .deferNote{text-align:center;color:#425853}
+/* Wortschatz */
+.libHead{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.libHead h1{margin:0 auto 0 0}
+.pop{position:relative}
+.pop summary{list-style:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#e5efeb;color:#0c5a51;cursor:pointer;font-size:12px;letter-spacing:1px}
+.pop summary::-webkit-details-marker{display:none}
+.pop summary svg{width:22px;height:22px}
+.popMenu{position:absolute;right:0;top:54px;z-index:20;background:white;border:1px solid #dbe8e3;border-radius:16px;padding:8px;box-shadow:0 12px 30px #10302b26;display:grid;gap:6px;min-width:230px}
+.popMenu button{justify-content:flex-start;width:100%;background:#f3f7f5}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:#e3eeea;border-radius:14px;padding:4px;gap:4px;margin-bottom:14px}
+.seg button{background:transparent;padding:9px 6px;border-radius:11px;font-weight:650;color:#46716a;min-height:42px}
+.seg button.on{background:white;color:#163f3a;box-shadow:0 1px 4px #10302b22}
+.filterPanel{margin:10px 0 4px}
+.filterPanel summary{cursor:pointer;font-weight:650;color:#075b50;padding:6px 0}
+#summary{font-size:14px;color:#55706b;margin:6px 0 10px}
+.wordList{padding:6px 16px}
+.wordList>.strip{padding:8px 0}
+.wordList .vocab{display:flex;align-items:flex-start;gap:10px;border-bottom:1px solid #e6eeeb;padding:10px 0}
+.wordList .vocab:last-of-type{border-bottom:0}
+.wordList .vocab details{flex:1;min-width:0}
+.wordList .vocab summary{list-style:none;cursor:pointer;display:block;padding:0;color:inherit;font-size:16px}
+.wordList .vocab summary::-webkit-details-marker{display:none}
+.wordList .vocab summary b{display:block;font-size:17px;overflow-wrap:anywhere}
+.wordList .vocab summary span{display:block;color:#3c5c57;overflow-wrap:anywhere}
+.wordList .vocab summary small{display:block;color:#08685e;font-size:13px;font-weight:600}
+.wordList .vocab summary small:empty{display:none}
+.wordList .vocab.isPulled summary b::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff956e;margin-left:8px;vertical-align:middle}
+.wordTools{padding-top:8px}
+.wordTools small{color:#55706b}
+.wordTools .row{flex-wrap:wrap;gap:6px;margin:8px 0}
+.wordTools .row button{font-size:14px;padding:9px 11px}
+button.active{background:#08685e;color:white}
+.moreRows{margin:10px 0 6px}
+.lessonList{padding:4px 8px}
+.lessonRow{display:flex;width:100%;gap:12px;align-items:center;justify-content:space-between;background:transparent;border-radius:12px;padding:12px 8px;text-align:left;border-bottom:1px solid #e6eeeb}
+.lessonRow:last-child{border-bottom:0}
+.lessonRow:hover{background:#f2f7f5}
+.lessonRow>span{flex:1;min-width:0;display:grid;gap:3px}
+.lessonRow b{font-size:17px;overflow-wrap:anywhere}
+.lessonRow small{color:#55706b;font-weight:500}
+.lessonRow em{font-style:normal;color:#b4561f;font-weight:650}
+.lessonRow strong{color:#08685e;font-size:15px}
+i.bar{display:block;height:6px;border-radius:6px;background:#e2ece8;overflow:hidden;margin-top:3px}
+i.bar i{display:block;height:100%;background:#128775;border-radius:6px}
+#sheet[hidden]{display:none}
+.sheetShade{position:fixed;inset:0;background:#0b1f1c66;z-index:30}
+.sheetBox{position:fixed;z-index:31;left:50%;transform:translateX(-50%);bottom:0;width:min(560px,100%);max-height:88vh;overflow:auto;background:white;border-radius:24px 24px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px #0b1f1c33}
+.sheetBox h2{margin:0 52px 4px 0;overflow-wrap:anywhere}
+.sheetBox p{color:#55706b;margin:0 0 8px}
+.sheetBox .wide{margin-top:10px}
+.sheetClose{position:absolute;right:16px;top:16px}
+.sheetGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.sheetGrid button{padding:12px 8px;font-size:15px}
+@media(min-width:1091px){.sheetBox{bottom:auto;top:50%;transform:translate(-50%,-50%);border-radius:24px;left:calc(50% + 123px)}}

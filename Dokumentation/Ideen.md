@@ -45,3 +45,7 @@ Beschriftete Zurückpfeile führen zum aufrufenden Menü. Wortsuche, Filter und 
 ## Erledigt in Version 27
 
 Vokabeln nach Bestätigung aus der laufenden Runde nehmen und frühestens am Folgetag mit niedrigster Priorität anbieten.
+
+## Erledigt in Version 31 bis 34
+
+Ruhigeres Layout: Übungen im Vollbild, kompakter Wortschatz mit Vorziehen, neue Startseite und Übungsseite, Einstellungen mit Unterseiten und Fortschritt mit Umschalter.

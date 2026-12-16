@@ -2,7 +2,7 @@
 const fs=require('fs'),path=require('path'),read=f=>fs.readFileSync(path.join(__dirname,f),'utf8')
 const out=path.join(__dirname,'dist')
 const lines=JSON.parse(read('kokoro/lines.json'))
-const modules=['layout','care','tone','personal','PLAYBACK','menus','design','vault','single','studio','coach','memory','planner','tutor','daily','lessons','convert','importer','word','stats','audio','github','sync']
+const modules=['layout','care','tone','personal','PLAYBACK','menus','design','vault','single','studio','coach','memory','planner','tutor','daily','lessons','wortschatz','convert','importer','word','stats','audio','github','sync']
 const playback=read('recordings.js').replace('KOKORO_LINES',()=>JSON.stringify(lines))
 const styles=['care','single','studio','planner','daily','lessons','stats','design','layout'].map(n=>read(n+'.css')).join('')
 const script='/*'+read('FSRS-LICENSE.txt')+'*/\n'+read('fsrs.js')+'\n;/*'+read('ZIP-LICENSE.txt')+'*/\n'+read('zip.js')+'\n;'+modules.map(n=>n==='PLAYBACK'?playback:read(n+'.js')).join('\n')+'\ninit()\n</script>'

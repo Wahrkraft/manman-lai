@@ -170,14 +170,6 @@ function toggleFlag(i,k){
  else if($('badge'+i))$('badge'+i).textContent=badgesFor(c)
 }
 function badgesFor(c){return [...Object.keys(labels).filter(k=>flagged(c,k)).map(k=>k==='pause'&&deferred(c)?'Zurückgestellt · zuletzt üben':labels[k]),...(freq(c)?[freq(c)+'× importiert']:[])].join(' · ')}
-function search(q){
- libQuery=q
- let found=db.cards.map((c,i)=>({c,i})).filter(({c})=>inGroup(c,libGroup)&&matchesTag(c,libTag)&&norm(pair(c)).includes(norm(q)))
- if(libTag==='often')found.sort((a,b)=>freq(b.c)-freq(a.c))
- $('results').innerHTML=`<div class="strip"><b>${found.length} Treffer</b>${!q&&found.length&&!['pause','known'].includes(libTag)?'<button onclick="selectTraining(libGroup,libTag)">Auswahl trainieren</button>':''}</div>`+found.map(({c,i})=>`<div class="vocab"><div class="entry"><div><b class="pinText">${esc(c.p)}</b><br>${esc(c.d)}<br><small>${abilities(c).slice(0,3).map((v,j)=>v?['Gesprochen','Gehört','Gelesen'][j]:'').filter(Boolean).join(' · ')}</small> <small id="badge${i}">${badgesFor(c)}</small></div>${c.a?'<button onclick="speak('+i+')" aria-label="Anhören">'+icon('sound')+'</button>':''}<button onclick="change(${i})">Ändern</button></div><details><summary>Beispiele, Lernverlauf und Markierungen</summary><div class="row relatedActions"><button class="plain" onclick="examples(${i})">Beispiele</button><button class="plain" onclick="memoryView(${i})">Lernverlauf</button><button onclick="oneOpen(${i})">＋ Satz ergänzen</button></div><div class="row" id="flags${i}">${Object.keys(labels).map(k=>markControl(c,i,k)).join('')}</div>
- <small>${esc(groups().filter(([k])=>k&&inGroup(c,k)).map(x=>x[1]).join(' · ')||'Keine Lektion')}</small>
- <div class="row"><button onclick="assignGroup(${i})">Lektion hinzufügen</button></div></details></div>`).join('')
-}
 function assignGroup(i){
  let c=db.cards[i],all=lessons().filter(([g])=>!inGroup(c,g))
  page(assignGroup,1,`<section class="panel"><h2>${esc(c.p)}</h2><p>${esc(c.d)}</p><label>Zuordnung<select class="lessonChoice" id="assign" onchange="$('newName').hidden=!!this.value">${options([['','Neues Thema anlegen'],...all.map(([k,l])=>[k,l.name])],'')}</select></label><input id="newName" maxlength="80" placeholder="Zum Beispiel Restaurant" aria-label="Themenname"><div class="row"><button class="primary" onclick="commitAssignment(${i})">Hinzufügen</button><button onclick="menuBack()">Abbrechen</button></div></section>`)
@@ -192,18 +184,6 @@ function newGroup(name,imported){
  let id=crypto.randomUUID();db.lessons??={};db.lessons[id]={name,date:Date.now(),t:Date.now(),imported};return id
 }
 function attach(c,id){c.groups=[...new Set([...(c.groups||[]),id])].sort()}
-function overview(){
- let cards=groups().slice(2).concat([['base','Bisherige Karten']])
- page(overview,1,`<div class="strip"><h1>Lektionen</h1><button onclick="showLibrary()">Alle Vokabeln</button></div><p>Eine Karte behält in allen Lektionen denselben Lernstand. Der Balken zeigt, wie viele Karten du schon selbst bewertet oder als beherrscht markiert hast.</p>
- <div class="row"><button class="primary" onclick="imports()">Liste importieren</button><button onclick="showLibrary('','often')">Mehrfach importiert</button></div>
- ${cards.map(([k,title])=>{
- let list=db.cards.filter(c=>inGroup(c,k)),n=list.filter(c=>c.s.some(Boolean)||flagged(c,'known')).length,l=db.lessons?.[k]
- return `<section class="panel lesson"><small>${l?(l.imported?'Import':'Thema')+' · '+new Date(l.date).toLocaleDateString('de-DE'):'Vor Einführung der Lektionen'}</small><h2>${esc(title)}</h2>${importSummary(l)}
- ${meter('Bearbeitet',n+' / '+list.length,n,list.length)}<p>${list.filter(active).length} aktiv · ${list.filter(c=>c.a&&active(c)).length} mit Audio${list.some(deferred)?` · ${list.filter(deferred).length} zurückgestellt`:''}</p>
- ${l?lessonActions(k):''}<div class="row"><button class="primary" onclick="selectTraining('${k}')">Trainieren</button><button onclick="showLibrary('${k}')">Ansehen</button>${l?`<button class="plain" onclick="manageLesson('${k}')">Bearbeiten</button>`:''}</div></section>`
- }).join('')}
- <p>Zuerst übst du fällige Wiederholungen, danach die neuesten Importe und Einzelkarten. Innerhalb eines Imports wird gemischt. Im Wortschatz zurückgestellte oder als beherrscht markierte Karten pausieren bis zur Freigabe. In der Übung zurückgestellte Karten kommen frühestens morgen und erst nach den übrigen Aufgaben zurück.</p>`)
-}
 function manageLesson(id){
  page(manageLesson,1,`<section class="panel"><h2>Lektion bearbeiten</h2><label>Name<input id="rename" maxlength="80" value="${esc(db.lessons[id].name)}"></label><div class="row"><button class="primary" onclick="modifyLesson('${id}')">Speichern</button><button onclick="menuBack()">Abbrechen</button><button onclick="modifyLesson('${id}',true)">Lektion entfernen</button></div><p>Beim Entfernen bleiben die Karten und ihre Lernstände im Wortschatz.</p></section>`)
 }
