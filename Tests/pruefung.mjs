@@ -432,3 +432,12 @@ console.log('Zurückstellen in der Nachrunde und manuelles Aufheben OK')
  assert(!/class="choice">(GitHub-Konto|Repository|Schlüssel)/.test(f("$('app').innerHTML")))
  console.log('Abgleich-Felder OK')
 }
+
+// App-Symbol und Manifest werden mit ausgeliefert.
+{
+ const html=fs.readFileSync('dist/index.html','utf8')
+ for(const f of ['icons/icon-180.png','icons/icon-192.png','icons/icon-512.png','icons/icon-32.png','icons/icon.svg','manifest.webmanifest']){assert(fs.existsSync('dist/'+f),f);}
+ assert(html.includes('rel="apple-touch-icon" href="icons/icon-180.png"')&&html.includes('rel="manifest"'))
+ assert.equal(JSON.parse(fs.readFileSync('dist/manifest.webmanifest','utf8')).icons.length,3)
+ console.log('App-Symbol und Manifest OK')
+}
