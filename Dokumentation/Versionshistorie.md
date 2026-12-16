@@ -4,6 +4,14 @@ Bis Version 27 als ChatGPT-Site (Projekt-ID appgprj_6b1d755cad408191af3582150fd3
 
 Stand 14.12.2026. Versionsnummern und Commits stammen aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Das Quellcodearchiv enthält nur die oben genannte aktuelle Fassung.
 
+## Version 33 · Ruhiges Layout, Schritt 3: Startseite und Üben · 16.12.2026
+
+- Startseite: Landschaftsbild ohne Überschrift „Dein Tagestraining“, „Nǐ hǎo!“ bzw. „Hěn hǎo!“ mit Zähler (z. B. 69/20). Darunter „Schwere nochmal“: bis zu 10 Karten, die in den letzten 7 Tagen mit Nochmal oder Schwer bewertet wurden, ohne Bewertung (zuletzt verfehlte zuerst). Tagesziel und nächste Runde nur, bis das Ziel erreicht ist.
+- Neuer Kasten „Dein Stapel“: Satz zum heutigen Stand, fällige Aufgaben der nächsten 7 Tage als Säulen, Tage in Folge, Karten der letzten 7 Tage, sichere Karten (alle Richtungen ab 3 Wochen Abstand) und Anteil begonnener Karten. Darunter „Unterricht planen“.
+- Entfallen auf der Startseite: Letzter Import, Kartenauswahl, Audiomodus-Kachel, Knöpfe Fehler und Töne sowie Lektionen.
+- Übungsseite als gruppierte Liste: Karten (mit Zahl fälliger Aufgaben), Freihändig, Aussprache, Schwachstellen, Mit dem Tutor. Keine Auswahl von Lektion und Kategorie mehr; die Reihenfolge steuert „Vorziehen“ im Wortschatz. Lektionen trainierst du über Wortschatz → Lektion → Trainieren.
+- node Tests/start.cjs bestanden, Test für Schwere nochmal, Startseite und Übungsseite ergänzt.
+
 ## Version 32 · Ruhiges Layout, Schritt 2: Wortschatz · 16.12.2026
 
 - Wortschatz mit Umschalter Lektionen, Wörter, Wörterbuch. Plus-Menü (Wort anlegen, Liste importieren) und Menü ••• (Prüfen, Mehrfach importiert, Sicherung und Export).

@@ -481,3 +481,19 @@ console.log('Zurückstellen in der Nachrunde und manuelles Aufheben OK')
  w('topMenu();overview()');assert(w("$('app').innerHTML.includes('lessonRow')&&!$('app').innerHTML.includes('menuBack')"))
  console.log('Wortschatz: Vorziehen und Seiten OK')
 }
+
+// Startseite und Übungsseite: Schwere nochmal, Stapel, gruppierte Übungen ohne Kartenauswahl.
+{
+ const s=sim('');await wait()
+ assert.equal(s('hardTasks().length'),0)
+ s('bucket().events.push([skillId(db.cards[2]),0,0]);bucket().events.push([skillId(db.cards[4]),2,1]);bucket().events.push([skillId(db.cards[5]),2,3])')
+ assert.equal(s('hardTasks().map(x=>x.i).sort().join()'),'2,4')
+ assert(s('hardTasks().every(x=>x.preview)'))
+ s('scope="x";topMenu();home()');let html=s("$('app').innerHTML")
+ assert(html.includes('Schwere nochmal')&&html.includes('Dein Stapel')&&html.includes('Unterricht planen')&&!html.includes('Kartenauswahl')&&!html.includes('Letzter Import'))
+ assert.equal(s('scope'),'')
+ s('hardStart()');assert(s("queue.length===2&&queue.every(q=>q.preview)&&$('app').innerHTML.includes('Ohne Bewertung')"))
+ s('topMenu();practice()');html=s("$('app').innerHTML")
+ assert(html.includes('Sprechtraining')&&html.includes('Schwachstellen')&&html.includes('Audiomodus')&&!html.includes('groupSelect'))
+ console.log('Startseite und Übungsseite OK')
+}
