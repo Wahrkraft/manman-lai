@@ -4,6 +4,15 @@ Bis Version 27 als ChatGPT-Site (Projekt-ID appgprj_6b1d755cad408191af3582150fd3
 
 Stand 14.12.2026. Versionsnummern und Commits stammen aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Das Quellcodearchiv enthält nur die oben genannte aktuelle Fassung.
 
+## Version 32 · Ruhiges Layout, Schritt 2: Wortschatz · 16.12.2026
+
+- Wortschatz mit Umschalter Lektionen, Wörter, Wörterbuch. Plus-Menü (Wort anlegen, Liste importieren) und Menü ••• (Prüfen, Mehrfach importiert, Sicherung und Export).
+- Wörter als kompakte Zeilen, 50 pro Seite mit „Weitere anzeigen“. Ein Tipp auf das Wort öffnet Ändern, Beispiele, Lernverlauf, Markierungen und Lektion. Wörterbuch und Kartenpaare in „Prüfen“ ebenfalls seitenweise.
+- Lektionen als Zeilen mit Fortschrittsbalken. Ein Tipp öffnet ein Blatt mit Trainieren, Lektion vorziehen, Wörter ansehen, Fehlerrunde, Dialog vorbereiten, Nächste Stunde planen sowie Umbenennen oder Entfernen.
+- Neu: „Vorziehen“ für einzelne Wörter und ganze Lektionen. Vorgezogene Karten kommen direkt nach den fälligen Wiederholungen dran (vorhandenes Feld `revisitAt`, Datenformat unverändert); „Vorziehen aufheben“ macht es rückgängig.
+- „Trainieren“ einer Lektion startet sofort eine gemischte Runde aus dieser Lektion.
+- node Tests/start.cjs bestanden, Test für Vorziehen und Seitenanzeige ergänzt.
+
 ## Version 31 · Ruhiges Layout, Schritt 1 · 16.12.2026
 
 - Übungskarten im Vollbild: Kopfzeile, Zurück-Knopf und Tab-Leiste sind während einer Runde ausgeblendet. Oben ✕, Fortschritt und Menü ••• (Für Tutor merken, Zurückstellen). „Lösung zeigen“ und die vier Bewertungen stehen unten im Daumenbereich, ohne Scrollen. Tonübung im selben Rahmen.

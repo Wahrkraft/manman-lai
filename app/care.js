@@ -91,7 +91,7 @@ function audit(){
  let x=issues()
  page(audit,1,`<div class="study">${accountBar('Wortschatz prüfen')}<p>Hinweise sind Vorschläge. Gleiche Aussprache kann verschiedene Bedeutungen haben. Unbetonte Silben brauchen kein Tonzeichen.</p>
  <section class="panel"><h3>${x.pairs.length} mögliche Kartenpaare</h3>
- ${x.pairs.map(([i,j,kind])=>`<div class="pairReview"><small>${kind}</small>${[i,j].map(n=>'<p><b>'+esc(db.cards[n].p)+'</b> · '+esc(db.cards[n].d)+'</p>').join('')}<button onclick="pairReview(${i},${j})">Vergleichen</button></div>`).join('')}</section>
+ ${limit('pairs',x.pairs).map(([i,j,kind])=>`<div class="pairReview"><small>${kind}</small>${[i,j].map(n=>'<p><b>'+esc(db.cards[n].p)+'</b> · '+esc(db.cards[n].d)+'</p>').join('')}<button onclick="pairReview(${i},${j})">Vergleichen</button></div>`).join('')}${more('pairs',x.pairs.length)}</section>
  ${[['tones','Tonzeichen prüfen'],['audio','Ohne Aussprache'],['stale','Seit 30 Tagen nicht bewertet']].map(([key,title])=>`<details class="panel"><summary>${title} · ${x[key].length}</summary>
  ${key==='audio'&&x.audio.length?'<button class="wide" onclick="imports();fillMissing()">Audio ergänzen</button>':''}
  ${x[key].map(i=>'<div class="entry"><div><b>'+esc(db.cards[i].p)+'</b><br>'+esc(db.cards[i].d)+'</div><button onclick="'+(key==='stale'?'memoryView':'change')+'('+i+')">'+(key==='stale'?'Verlauf':'Ändern')+'</button></div>').join('')}</details>`).join('')}</div>`)
@@ -117,13 +117,13 @@ function joinCards(i,j){
  save();audit()
 }
 function dictionary(q=''){
- page(dictionary,1,`<div class="study">${accountBar('Mein Wörterbuch')}<input type="search" id="wordQuery" value="${esc(q)}" placeholder="Pinyin oder Deutsch eingeben" oninput="findWord(this.value)" aria-label="Wort suchen">
+ page(dictionary,1,`${wordNav(2)}<div class="study"><input type="search" id="wordQuery" value="${esc(q)}" placeholder="Pinyin oder Deutsch eingeben" oninput="shown.dict=0;findWord(this.value)" aria-label="Wort suchen">
  <p>Wähle ein Wort, um dazu passende Sätze aus deinem Wortschatz zu finden. Die Suche funktioniert auch ohne Tonzeichen.</p><div id="wordHits"></div></div>`)
  findWord(q)
 }
 function findWord(q){
  let term=norm(q.trim()),hits=db.cards.map((c,i)=>({c,i})).filter(({c})=>norm(pair(c)).includes(term)).sort((a,b)=>a.c.p.length-b.c.p.length)
- $('wordHits').innerHTML=hits.map(({c,i})=>`<div class="entry"><div><b>${esc(c.p)}</b><br>${esc(c.d)}</div><button onclick="examples(${i})">Beispiele</button></div>`).join('')||'Kein Treffer.'
+ $('wordHits').innerHTML=limit('dict',hits).map(({c,i})=>`<div class="entry"><div><b>${esc(c.p)}</b><br>${esc(c.d)}</div><button onclick="examples(${i})">Beispiele</button></div>`).join('')+more('dict',hits.length)||'Kein Treffer.'
 }
 function matchesFor(i){
  let word=db.cards[i],token=' '+cleanTerm(word.p)+' '

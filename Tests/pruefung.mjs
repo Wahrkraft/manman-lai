@@ -465,3 +465,19 @@ console.log('Zurückstellen in der Nachrunde und manuelles Aufheben OK')
  v("statusText('GitHub-Schlüssel ungültig · Einstellungen prüfen')");assert.equal(v("$('sync').className"),'state-err')
  console.log('Ruhiges Layout: Übung und Status OK')
 }
+
+// Wortschatz: Vorziehen von Wörtern und Lektionen, seitenweise Liste.
+{
+ const w=sim('');await wait()
+ w('pullCard(11)')
+ assert.equal(w('order(0)[0].i'),11);assert(w('revisit(db.cards[11])'))
+ w('pullCard(11)');assert(!w('revisit(db.cards[11])'))
+ w("db.lessons={};const k=newGroup('Testlektion',false);attach(db.cards[3],k);attach(db.cards[7],k);pullLesson(k)")
+ assert.equal(w('order(0).slice(0,2).map(x=>x.i).sort((a,b)=>a-b).join()'),'3,7')
+ w("for(let n=0;n<120;n++)db.cards.push(make(['Cèshì '+n+'.','Test '+n]));topMenu();showLibrary()")
+ assert.equal(w("($('results').innerHTML.match(/class=\"vocab/g)||[]).length"),50)
+ assert(w("$('results').innerHTML.includes('Weitere 50 von 82 anzeigen')"))
+ w("shown.words=100;search(libQuery)");assert.equal(w("($('results').innerHTML.match(/class=\"vocab/g)||[]).length"),100)
+ w('topMenu();overview()');assert(w("$('app').innerHTML.includes('lessonRow')&&!$('app').innerHTML.includes('menuBack')"))
+ console.log('Wortschatz: Vorziehen und Seiten OK')
+}
