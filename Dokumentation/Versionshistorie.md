@@ -4,6 +4,12 @@ Bis Version 27 als ChatGPT-Site (Projekt-ID appgprj_6b1d755cad408191af3582150fd3
 
 Stand 14.12.2026. Versionsnummern und Commits stammen aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Das Quellcodearchiv enthält nur die oben genannte aktuelle Fassung.
 
+## Version 29 · App-Symbol · 16.12.2026
+
+- Schnecken-Symbol für Home-Bildschirm (iPhone, iPad), installierte App am PC und Browser-Tab; Web-App-Manifest ergänzt.
+- node Tests/start.cjs bestanden, Test für Symbol und Manifest ergänzt.
+- Offen: Darstellung auf dem iPhone nach Neuanlegen der Verknüpfung.
+
 ## Version 28 · Umzug auf GitHub · 16.12.2026
 
 - App läuft als statische Seite auf GitHub Pages statt als ChatGPT-Site.
