@@ -4,6 +4,12 @@ Bis Version 27 als ChatGPT-Site (Projekt-ID appgprj_6b1d755cad408191af3582150fd3
 
 Stand 14.12.2026. Versionsnummern und Commits stammen aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Das Quellcodearchiv enthält nur die oben genannte aktuelle Fassung.
 
+## Version 38 · Stapel: Wiederholungen farblich getrennt · 17.12.2026
+
+- „Dein Stapel“ zeigt in jeder Säule zwei Farben: dunkelgrün echte Wiederholungen, hellorange die erste Wiederholung frisch gelernter Karten (bisher nur eine Bewertung in dieser Richtung). Der Satz darüber nennt beide Zahlen, eine Legende erklärt die Farben.
+- „Nächste 10 wiederholen“ nimmt echte Wiederholungen zuerst, danach die ersten Wiederholungen. Das Tagestraining bleibt unverändert.
+- node Tests/start.cjs bestanden, Test ergänzt.
+
 ## Version 37 · Texte: KI-Stimmen je Person und Sprung von der Karte zum Satz · 17.12.2026
 
 - Jede Person eines Textes bekommt eine feste Kokoro-Stimme (weiblich A und C, männlich B und D; ohne Angabe A, C, B, D der Reihe nach). Der Textblock kann dafür `sprecher: {Name: "w" | "m"}` enthalten; der Skill ist ergänzt.
