@@ -4,6 +4,12 @@ Bis Version 27 als ChatGPT-Site (Projekt-ID appgprj_6b1d755cad408191af3582150fd3
 
 Stand 14.12.2026. Versionsnummern und Commits stammen aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Das Quellcodearchiv enthält nur die oben genannte aktuelle Fassung.
 
+## Version 39 · Texte: Suche im Text · 17.12.2026
+
+- Über dem Text steht ein Suchfeld für Pinyin und Deutsch. Pinyin findet auch ohne Tonzeichen und Leerzeichen („nihao“ findet „Nǐ hǎo“), Deutsch ohne Groß-/Kleinschreibung und Umlautpunkte. Treffer werden markiert, „1 von n“ zeigt die Stelle; ‹ › oder Enter (Umschalt+Enter zurück) springen weiter, ▶ spielt die Zeile der Fundstelle. Das Suchfeld bleibt beim Scrollen oben stehen.
+- node Tests/start.cjs bestanden, Test für Suche, Zähler und Sprung ergänzt. Browserprüfung am PC und in iPhone-Breite.
+- Offen: Gerätetest auf iPhone, iPad und Windows.
+
 ## Version 38 · Stapel: Wiederholungen farblich getrennt · 17.12.2026
 
 - „Dein Stapel“ zeigt in jeder Säule zwei Farben: dunkelgrün echte Wiederholungen, hellorange die erste Wiederholung frisch gelernter Karten (bisher nur eine Bewertung in dieser Richtung). Der Satz darüber nennt beide Zahlen, eine Legende erklärt die Farben.

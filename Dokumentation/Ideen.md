@@ -54,6 +54,10 @@ Ruhigeres Layout: Übungen im Vollbild, kompakter Wortschatz mit Vorziehen, neue
 
 Transkripte aus Claude als Texte lesen, hören, Wörter und Sätze auswählen und direkt als Lektion übernehmen, mit Word- und CSV-Export.
 
+## Erledigt in Version 39
+
+Suche im Text (Pinyin auch ohne Tonzeichen, Deutsch) mit Sprung zu den Fundstellen und Anhören.
+
 ## Erledigt in Version 37
 
 KI-Audio (Kokoro) für ganze Texte mit eigener Stimme je Person. Von einer Karte zurück zum Satz im Text springen.

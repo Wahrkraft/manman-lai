@@ -8,3 +8,7 @@
 .txItem input[type=checkbox]{width:22px;height:22px;margin:0;flex:none;accent-color:#08685e}.txItem input:not([type]){margin:4px 0 0;padding:8px 10px;font-size:15px}.txItem b{font-size:17px}#txList .row{margin-top:14px}
 @media(max-width:1090px){#txPick{bottom:calc(84px + env(safe-area-inset-bottom))}}
 @media(max-width:600px){.txAct{flex-direction:column}.txTable{padding:4px 8px}.txRow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 30px;gap:8px;padding:9px 2px}.txPin{font-size:16px}.txDe{font-size:14px}.txAct button{padding:4px;min-height:30px}}
+.txFind{position:sticky;top:8px;z-index:5;display:flex;align-items:center;gap:4px;background:white;border:1px solid #cfe1db;border-radius:14px;padding:4px 6px 4px 4px;margin:4px 0 2px;box-shadow:0 4px 14px #10302b14}.txFind input{flex:1;min-width:0;border:0;padding:9px 10px;font-size:16px;background:transparent}.txFind input:focus{outline:none}.txFind:focus-within{border-color:#08685e}.txFind button{padding:6px 10px;min-height:36px;font-size:17px;color:#0c5a51}#txCount{font-size:13px;color:#426b65;white-space:nowrap}
+.txRow.hit{background:#fff8e6}.txRow.cur{background:#ffeec2;box-shadow:inset 4px 0 0 #e0a000}.txRow .w.hit{background:#ffd877;color:#4a2e00}.txDe mark{background:#ffd877;color:#4a2e00;border-radius:4px;padding:0 1px}
+@media(max-width:600px){.txFind button{padding:6px 7px}#txCount{font-size:12px}}
+.txRow .w.hit.on{background:#ffe2a8;color:#5d3a07}
