@@ -84,7 +84,7 @@ async function importAudio(input){
 }
 async function storeAudioPack(data){
   if(data?.type!=='manman-audio-1'||!Array.isArray(data.items)||!data.items.length)throw Error()
-  const allowed=new Set(db.cards.map(c=>c.a).filter(Boolean))
+  const allowed=new Set([...db.cards.map(c=>c.a),...textAudioLines()].filter(Boolean))
   const rows=new Map()
   for(const entry of data.items){
    if(!Array.isArray(entry)||entry.length!==3)throw Error()

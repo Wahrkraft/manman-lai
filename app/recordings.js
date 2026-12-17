@@ -57,7 +57,8 @@ function unlockClips(){
  }catch{}
 }
 function playSpeech(u,zh=true){
- const choice=zh&&aiChoice()
+ // Texte geben eine feste KI-Stimme je Person vor (u.aiCode), sonst gilt die Auswahl in den Einstellungen.
+ const choice=zh&&(u.aiCode?['ai:'+u.aiCode]:aiChoice())
  const line=recordingFor(u.text)
  const note=$('msg')
  if(note?.dataset?.speech){note.textContent='';delete note.dataset.speech}
@@ -77,7 +78,7 @@ function playSpeech(u,zh=true){
   if(!systemAvailable()){u.onerror?.({error:'unavailable'});return}
   try{synth.speak(u)}catch{u.onerror?.({error:'unavailable'})}
  }
- if(!choice||!recorded(u.text)||typeof Audio!=='function')return fallback()
+ if(!choice||!recorded(u.text,choice[0])||typeof Audio!=='function')return fallback()
  stopClip()
  const codes=codesFor(u.text)
  const code=choice[0]==='ai:mix'?codes[mixIndex++%codes.length]:choice[0].slice(-1)

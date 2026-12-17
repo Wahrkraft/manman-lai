@@ -529,7 +529,7 @@ console.log('Zurückstellen in der Nachrunde und manuelles Aufheben OK')
   zeilen:[['Lǐ Míng','Nǐ hǎo! Nǐ yào hē shénme?','Hallo! Was möchtest du trinken?','你好！你要喝什么？'],
    ['Person A?','Wǒ yào yì bēi kāfēi, xièxie.','Ich möchte eine Tasse Kaffee, danke.','我要一杯咖啡，谢谢。',{'yì bēi':'eine Tasse (hier: Kaffee)'}]],
   glossar:{'nǐ hǎo':['hallo','你好'],'hē':['trinken','喝'],'kāfēi':['Kaffee','咖啡'],'lǐ míng':['Li Ming','李明','Lǐ Míng'],'yì bēi':['ein Glas, eine Tasse','一杯']},
-  auswahl:['kāfēi','#1','gibt es nicht'],anmerkung:'Fiktiver Dialog.'}
+  auswahl:['kāfēi','#1','gibt es nicht'],anmerkung:'Fiktiver Dialog.',sprecher:{'Lǐ Míng':'m','Person A?':'w'}}
  const part2={...part1,teil:2,zeilen:[['Lǐ Míng','Hǎo de.','Gut.','好的。']],glossar:{'hǎo de':['gut, okay','好的']},auswahl:['hǎo de'],anmerkung:''}
  const x=sim('T');await wait()
  assert.equal(x("jsonBlocks('Hier: ```json\\n{\"a\":\"}{\"}\\n``` und {\"b\":1}').length"),2)
@@ -578,6 +578,19 @@ console.log('Zurückstellen in der Nachrunde und manuelles Aufheben OK')
  x(`topMenu();overview();lessonSheet('${lesson}')`);assert(x("$('sheet').innerHTML.includes(\"textView('test-cafe')\")"))
  x("imports();$('raw').value='Nǐ hǎo | Hallo';preview()");await wait();x("$('makeLesson').checked=true;$('lessonTitle').value='Ohne Text';add()")
  assert.equal(x("db.lessons[lessons().find(([,l])=>l.name==='Ohne Text')[0]].text"),undefined)
+ // KI-Stimmen: feste Stimme je Person (männlich B, weiblich A), Auftrag nur für fehlende Aufnahmen.
+ assert.equal(x("textCodes(textStore()['test-cafe']).join('')"),'BAB')
+ assert.equal(x("JSON.stringify(textAudioItems(textStore()['test-cafe']).map(x=>x.voices))"),'["B","A","B"]')
+ x("personalKeys.add('B'+textLines(textStore()['test-cafe'])[0].h)")
+ assert.equal(x("textAudioItems(textStore()['test-cafe']).length"),2)
+ assert(x("textAudioLines().includes('好的。')"))
+ x("textView('test-cafe')");assert(x("$('app').innerHTML.includes('1 von 3 Zeilen mit KI-Aufnahme')&&$('app').innerHTML.includes('Lǐ Míng · Kokoro B')&&$('app').innerHTML.includes('KI-Stimmen anfordern')"))
+ await x("textAudioSend('test-cafe',{})");assert(x("$('packNote').textContent.startsWith('2 Zeilen an GitHub gesendet')"))
+ // Von der Karte zurück zum Satz im Text.
+ assert.equal(x("JSON.stringify(textFind(db.cards.find(c=>c.p==='kāfēi')))"),'["test-cafe",1]')
+ assert.equal(x("textFind(db.cards.find(c=>c.p==='Nǐ hǎo'))"),null)
+ x("topMenu();showLibrary()");assert(x("$('results').innerHTML.includes('Im Text zeigen')"))
+ x("textJump(db.cards.findIndex(c=>c.p==='kāfēi'))");assert(x("currentMenu.view===textView&&currentMenu.arg==='test-cafe'"))
  // Abgleich: zweites Gerät erhält den Text, Entfernen wirkt auf beiden Geräten.
  assert(await x('textSync()')===false||true)
  assert(x("!textStore()['test-cafe'].dirty&&!!textStore()['test-cafe'].sha"))

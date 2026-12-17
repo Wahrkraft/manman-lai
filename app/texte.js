@@ -61,7 +61,9 @@ function checkPart(o){
  }
  const auswahl=Array.isArray(o.auswahl)?o.auswahl.filter(x=>typeof x==='string').map(x=>/^#\d+$/.test(x.trim())?x.trim():glossKey(x)).filter(Boolean):[]
  const text=s=>typeof s==='string'&&!han.test(s)?s.trim().slice(0,4000):''
- return {id,titel,quelle:text(o.quelle).slice(0,300),anmerkung:text(o.anmerkung),teil,teile,zeilen,glossar,auswahl}
+ const sprecher={}
+ if(o.sprecher&&typeof o.sprecher==='object')for(const [k,v] of Object.entries(o.sprecher))if(['w','m'].includes(v)&&!han.test(k))sprecher[k.replace(/\?+$/,'').trim().slice(0,40)]=v
+ return {id,titel,quelle:text(o.quelle).slice(0,300),anmerkung:text(o.anmerkung),teil,teile,zeilen,glossar,auswahl,sprecher}
 }
 function textLines(t){
  const out=[]
@@ -119,6 +121,7 @@ function addPart(part){
  if(!t)t=all[part.id]={id:part.id,titel:part.titel,quelle:part.quelle,anmerkung:'',teile:{},gesamt:part.teile,t:Date.now(),liste:[]}
  t.teile[part.teil]={zeilen:part.zeilen,glossar:part.glossar,auswahl:part.auswahl,anmerkung:part.anmerkung}
  t.gesamt=Math.max(t.gesamt,part.teile,part.teil);t.titel=part.titel;if(part.quelle)t.quelle=part.quelle
+ t.sprecher={...t.sprecher,...part.sprecher}
  t.t=Date.now();t.dirty=true
  suggest(t,part)
  return t
@@ -159,7 +162,7 @@ function speakerLabel(s,right){
  if(!s)return ''
  return '<b>'+esc(right?s:s.replace(/\?+$/,''))+'</b> · '
 }
-function textView(id){
+function textView(id,focus=-1){
  const t=textStore()[id]
  if(!t||t.removed)return texts()
  textSel=null;textPlay=null
@@ -173,11 +176,13 @@ function textView(id){
  <section class="panel txTable" id="txTable" onclick="textTap(event)">${lines.map((L,i)=>`<div class="txRow" data-i="${i}"><div class="txPin">${speakerLabel(L.s,false)}${textTokens(L.p).map((x,j)=>x.ok?`<span class="w" data-w="${j}">${esc(x.w)}</span>`:esc(x.w)).join(' ')}</div><div class="txDe">${speakerLabel(L.s,true)}${esc(L.d)}</div><div class="txAct">${L.h?`<button class="plain" aria-label="Zeile ${i+1} anhören" data-act="play">▶</button>`:''}<button class="plain" aria-label="Satz ${i+1} zur Lernliste" data-act="add">＋</button></div></div>`).join('')}</section>
  ${notes.length?`<section class="panel"><h3>Anmerkung</h3>${notes.map(n=>`<p>${esc(n)}</p>`).join('')}</section>`:''}
  <section class="panel" id="txList"></section>
+ ${textAudioPanel(t)}
  <section class="panel"><h3>Dateien</h3><div class="row"><button onclick="textWord('${id}')">Transkript als Word</button><button onclick="textCsv('${id}')">Lernliste als CSV</button></div>
  ${l?`<button class="wide" onclick="topMenu();overview();lessonSheet('${l[0]}')">Lektion „${esc(l[1].name)}“ öffnen</button>`:''}
  <button class="plain wide" onclick="textRemove('${id}')">Text entfernen</button></section>
  <div id="txPick" hidden></div>`)
  textList(id)
+ if(focus>=0){const row=$('txTable')?.querySelector?.(`[data-i="${focus}"]`);if(row){row.classList.add('now');row.scrollIntoView?.({block:'center'})}}
 }
 function textList(id){
  const t=textStore()[id],box=$('txList');if(!box||!t)return
@@ -267,6 +272,8 @@ function textSpeak(id,i,all){
  voice=null;stopSpeech()
  const u=voice=utterance(L.h);setLanguage(u,true);u.rate=Number(prefs.speed)
  u.pitch=[1,.8,1.2,.9,1.1,.85,1.15][textSpeakers(lines)[i]%7]
+ const code=textCodes(t)[i]
+ if(textRecorded(L.h,code))u.aiCode=code
  textPlay={id,i,all};textMark(i)
  u.onend=()=>{
   if(voice!==u)return
@@ -331,7 +338,7 @@ function textRemove(id){
  textSave();topMenu();texts()
 }
 // Abgleich über texte/<id>.json im Daten-Repository. Teile beider Seiten werden zusammengeführt.
-function remoteForm(t){return {manman:'text',v:1,id:t.id,titel:t.titel,quelle:t.quelle||'',gesamt:t.gesamt,teile:t.teile}}
+function remoteForm(t){return {manman:'text',v:1,id:t.id,titel:t.titel,quelle:t.quelle||'',gesamt:t.gesamt,teile:t.teile,sprecher:t.sprecher||{}}}
 function fromRemote(o,old,sha){
  if(!o||o.manman!=='text'||!/^[a-z0-9-]{1,60}$/.test(o.id||'')||!o.teile||typeof o.teile!=='object')return old
  const t=old&&!old.removed?old:{id:o.id,liste:[],t:Date.now()}
@@ -339,6 +346,7 @@ function fromRemote(o,old,sha){
  for(const [n,part] of Object.entries(o.teile))if(/^\d+$/.test(n)&&Array.isArray(part?.zeilen))teile[n]=part
  t.teile={...teile,...(old?.dirty?old.teile:{})}
  t.titel=String(o.titel||t.titel||'Text').slice(0,80);t.quelle=String(o.quelle||'');t.gesamt=Math.max(Number(o.gesamt)||1,old?.gesamt||1)
+ t.sprecher={...(o.sprecher&&typeof o.sprecher==='object'?o.sprecher:{}),...(old?.dirty?old.sprecher:{})}
  t.sha=sha;delete t.removed
  return t
 }
@@ -374,3 +382,70 @@ async function textSync(){
  if(changed){textSave();if(currentMenu?.view===texts&&!$('txRaw')?.value)texts()}
  return changed
 }
+
+// KI-Stimmen (Kokoro A–D): jede Person bekommt eine feste Stimme. Weiblich A und C, männlich B und D.
+function textCodes(t){
+ const lines=textLines(t),names=[],codes={},count={w:0,m:0,x:0},pick={w:'AC',m:'BD',x:'ACBD'}
+ let last=''
+ return lines.map(L=>{
+  const s=(L.s||last).replace(/\?+$/,'');last=s
+  if(!(s in codes)){const g=t.sprecher?.[s]||'x';codes[s]=pick[g][count[g]++%pick[g].length];names.push(s)}
+  return codes[s]
+ })
+}
+function textRecorded(h,code){return !!h&&(recordingFor(h)!==undefined||personalKeys.has(code+h))}
+function textAudioLines(){
+ const out=[]
+ for(const t of Object.values(textStore()))if(!t.removed)for(const L of textLines(t))if(L.h)out.push(L.h)
+ return out
+}
+function textAudioItems(t){
+ const codes=textCodes(t),items=new Map()
+ textLines(t).forEach((L,i)=>{
+  if(!L.h||textRecorded(L.h,codes[i]))return
+  const item=items.get(L.h)||{a:L.h,p:L.p,voices:''}
+  if(!item.voices.includes(codes[i]))item.voices+=codes[i]
+  items.set(L.h,item)
+ })
+ return [...items.values()]
+}
+function textAudioPanel(t){
+ const lines=textLines(t).filter(L=>L.h),codes=textCodes(t),done=textLines(t).filter((L,i)=>L.h&&textRecorded(L.h,codes[i])).length
+ const names=[...new Map(textLines(t).map((L,i)=>[(L.s||'').replace(/\?+$/,''),codes[i]])).entries()].filter(([s])=>s)
+ const voice=k=>aiVoices.find(([v])=>v==='ai:'+k)?.[1]||k
+ return `<section class="panel"><h3>KI-Stimmen</h3><p>${done} von ${lines.length} Zeilen mit KI-Aufnahme. Ohne Aufnahme spricht die Stimme des Geräts.</p>
+ <details><summary>Stimmen der Personen</summary><p>${names.map(([s,k])=>esc(s)+' · '+esc(voice(k))).join('<br>')}</p></details>
+ ${done<lines.length?(ghConfig()?`<button class="wide" onclick="textAudioSend('${t.id}',this)">KI-Stimmen anfordern</button>`:`<button class="wide" onclick="textAudioFile('${t.id}')">Audioauftrag als Datei speichern</button>`):''}
+ ${ghConfig()?`<button class="wide" onclick="pullPacks(this).then(()=>textAudioRefresh('${t.id}'))">Neue Aufnahmen laden</button>`:`<label class="file wide">Audiopaket laden<input type="file" hidden accept=".json" onchange="importAudio(this).then(()=>textAudioRefresh('${t.id}'))"></label>`}
+ <p id="packNote" role="status"></p></section>`
+}
+function textAudioRefresh(id){if(currentMenu?.view===textView&&currentMenu.arg===id){const note=$('packNote').textContent;textView(id);$('packNote').textContent=note}}
+async function textAudioSend(id,btn){
+ const t=textStore()[id],note=$('packNote');if(!t)return
+ const items=textAudioItems(t)
+ if(!items.length){note.textContent='Alle Zeilen haben bereits eine KI-Aufnahme.';return}
+ btn.disabled=true;note.textContent='Auftrag wird gesendet …'
+ try{
+  await ghPut('audio/auftraege/Text-'+id+'-'+Date.now()+'.json',stringify({type:'manman-request-1',items}),'Audioauftrag · '+t.titel+' · '+items.length+' Zeilen')
+  note.textContent=items.length+' Zeilen an GitHub gesendet. Die Aufnahmen sind in etwa 5 bis 20 Minuten bereit. Dann „Neue Aufnahmen laden“ tippen.'
+ }catch{note.textContent='Senden nicht möglich. Prüfe Verbindung und Schlüssel.'}
+ finally{btn.disabled=false}
+}
+function textAudioFile(id){
+ const t=textStore()[id];if(!t)return
+ const items=textAudioItems(t)
+ if(items.length)fileOut(stringify({type:'manman-request-1',items}),'application/json','Text-'+id+'.json')
+ $('packNote').textContent=items.length?items.length+' Zeilen für Windows vorbereitet.':'Alle Zeilen haben bereits eine KI-Aufnahme.'
+}
+// Von einer Karte zurück zum Satz: Texte der Lektionen dieser Karte, erste Zeile mit diesem Pinyin.
+function textFind(c){
+ const key=glossKey(c.p);if(!key)return null
+ for(const g of c.groups||[]){
+  const id=db.lessons?.[g]?.text,t=id&&textStore()[id]
+  if(!t||t.removed)continue
+  const i=textLines(t).findIndex(L=>L.p===c.p||(' '+glossKey(L.p)+' ').includes(' '+key+' '))
+  if(i>=0)return [id,i]
+ }
+ return null
+}
+function textJump(i){const hit=textFind(db.cards[i]);if(hit)textView(...hit)}
