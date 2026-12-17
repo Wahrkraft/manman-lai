@@ -607,3 +607,13 @@ console.log('Zurückstellen in der Nachrunde und manuelles Aufheben OK')
  z("textRemove('test-cafe')");assert(z("!textStore()['test-cafe']"))
  console.log('Texte: Einfügen, Auswahl, Lektion, Word, CSV und Abgleich OK')
 }
+
+// Stapel trennt echte Wiederholungen von ersten Wiederholungen frisch gelernter Karten und nimmt echte zuerst.
+{
+ const d=sim('');await wait()
+ d("const old=Date.now()-86400000;db.cards[0].s[0]={r:2,days:1,due:old,t:old,f:[1,5,1,0,2,0]};db.cards[1].s[0]={r:2,days:3,due:old+5,t:old,f:[3,5,3,0,2,0]};topMenu();home()")
+ assert.equal(d('weekSplit().real[0]+"/"+weekSplit().fresh[0]'),'1/1')
+ assert(d("$('app').innerHTML.includes('Frisch gelernt, erste Wiederholung')"))
+ assert.equal(d('dueTasks().map(q=>q.i).join()'),'1,0')
+ console.log('Stapel: Wiederholungen und erste Wiederholungen OK')
+}
