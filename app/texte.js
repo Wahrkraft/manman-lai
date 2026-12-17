@@ -2,7 +2,7 @@
 // und als Lektion übernehmen. Texte liegen getrennt vom Lernstand (localStorage „manman-texte“)
 // und werden im Daten-Repository unter texte/<id>.json abgeglichen. Die Lernliste bleibt auf dem Gerät.
 const textKey='manman-texte'
-let textCache=null,textBusy=false,textPending='',textSel=null,textPlay=null
+let textCache=null,textBusy=false,textPending='',textSel=null,textPlay=null,textQ=null
 function textStore(){
  if(!textCache){try{textCache=JSON.parse(localStorage.getItem(textKey)||'{}')||{}}catch{textCache={}}}
  return textCache
@@ -165,14 +165,16 @@ function speakerLabel(s,right){
 function textView(id,focus=-1){
  const t=textStore()[id]
  if(!t||t.removed)return texts()
- textSel=null;textPlay=null
+ textSel=null;textPlay=null;textQ=null
  const lines=textLines(t),miss=textMissing(t),l=textLesson(id)
  const notes=[t.anmerkung,...Object.keys(t.teile).sort((a,b)=>a-b).map(n=>t.teile[n].anmerkung)].filter(Boolean)
  page([textView,id],1,`<div class="txHead"><h1>${esc(t.titel)}</h1>
  <p>${lines.length} Zeilen${t.quelle?' · '+esc(t.quelle):''}</p>
  ${miss.length?`<p class="notice">Es fehlt noch Teil ${miss.join(', ')} von ${t.gesamt}. Füge ihn unter Texte ein.</p>`:''}
  <div class="row txTools"><button class="primary" id="txPlayAll" onclick="textPlayAll('${id}')">${icon('play')} Alles abspielen</button><button onclick="textHide()" id="txHideBtn">Deutsch verdecken</button><a class="plain txJump" href="#txList">Zur Lernliste</a></div>
+
  <details class="txHelp"><summary>So wählst du aus</summary><p>Tippe ein Wort an, um seine Bedeutung zu sehen. Tippe danach ein zweites Wort derselben Zeile an, dann wird alles dazwischen zur Wendung. Mit ＋ übernimmst du den ganzen Satz. Mit ▶ hörst du die Zeile.</p></details></div>
+ <div class="txFind" role="search"><input id="txQ" type="search" placeholder="Im Text suchen (Pinyin oder Deutsch)" aria-label="Im Text suchen" autocomplete="off" autocapitalize="off" spellcheck="false" oninput="textSearch('${id}',this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();textHit(event.shiftKey?-1:1)}"><span id="txCount" aria-live="polite"></span><button class="plain" aria-label="Vorheriger Treffer" onclick="textHit(-1)">‹</button><button class="plain" aria-label="Nächster Treffer" onclick="textHit(1)">›</button><button class="plain" aria-label="Fundstelle anhören" onclick="textHitPlay()">▶</button></div>
  <section class="panel txTable" id="txTable" onclick="textTap(event)">${lines.map((L,i)=>`<div class="txRow" data-i="${i}"><div class="txPin">${speakerLabel(L.s,false)}${textTokens(L.p).map((x,j)=>x.ok?`<span class="w" data-w="${j}">${esc(x.w)}</span>`:esc(x.w)).join(' ')}</div><div class="txDe">${speakerLabel(L.s,true)}${esc(L.d)}</div><div class="txAct">${L.h?`<button class="plain" aria-label="Zeile ${i+1} anhören" data-act="play">▶</button>`:''}<button class="plain" aria-label="Satz ${i+1} zur Lernliste" data-act="add">＋</button></div></div>`).join('')}</section>
  ${notes.length?`<section class="panel"><h3>Anmerkung</h3>${notes.map(n=>`<p>${esc(n)}</p>`).join('')}</section>`:''}
  <section class="panel" id="txList"></section>
@@ -449,3 +451,69 @@ function textFind(c){
  return null
 }
 function textJump(i){const hit=textFind(db.cards[i]);if(hit)textView(...hit)}
+
+// Suche im Text: Pinyin ohne Tonzeichen und Leerzeichen, Deutsch ohne Groß-/Kleinschreibung.
+function textFold(c){return c.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('de').replace(/ß/g,'ss')}
+// Liefert die gefaltete Zeichenkette und zu jedem Zeichen die Position im Original.
+function textFoldMap(s,dropSpace){
+ let out='';const at=[]
+ for(let i=0;i<s.length;i++){
+  const f=textFold(s[i]).replace(dropSpace?/[^\p{L}\p{N}]/gu:/\s+/g,dropSpace?'':' ')
+  for(const ch of f){out+=ch;at.push(i)}
+ }
+ return {out,at}
+}
+function textRanges(s,q,pin){
+ const f=textFoldMap(s,pin),n=textFoldMap(q,pin).out.trim(),r=[]
+ if(!n)return r
+ for(let k=f.out.indexOf(n);k>=0;k=f.out.indexOf(n,k+n.length))r.push([f.at[k],f.at[k+n.length-1]+1])
+ return r
+}
+function textHits(t,q){
+ const hits=[]
+ textLines(t).forEach((L,i)=>{const p=textRanges(L.p,q,true),d=textRanges(L.d,q,false);if(p.length||d.length)hits.push({i,p,d})})
+ return hits
+}
+function textMarkup(s,r){
+ let out='',k=0
+ for(const [a,b] of r){if(a<k)continue;out+=esc(s.slice(k,a))+'<mark>'+esc(s.slice(a,b))+'</mark>';k=b}
+ return out+esc(s.slice(k))
+}
+function textQa(el,sel){return el?.querySelectorAll?.(sel)||[]}
+function textSearch(id,q){
+ const t=textStore()[id],box=$('txTable');if(!t||!box)return
+ const lines=textLines(t)
+ for(const r of textQa(box,'.txRow.hit')){
+  r.classList.remove('hit','cur')
+  const L=lines[r.dataset.i],de=r.querySelector?.('.txDe');if(L&&de?.querySelector('mark'))de.innerHTML=speakerLabel(L.s,true)+esc(L.d)
+ }
+ for(const x of textQa(box,'.w.hit'))x.classList.remove('hit')
+ textQ=textFoldMap(q||'',true).out.length>=2?{id,q,hits:textHits(t,q),k:-1}:null
+ if(textQ)for(const h of textQ.hits){
+  const row=box.querySelector?.(`[data-i="${h.i}"]`),L=lines[h.i];if(!row)continue
+  row.classList.add('hit')
+  if(h.d.length)row.querySelector('.txDe').innerHTML=speakerLabel(L.s,true)+textMarkup(L.d,h.d)
+  if(h.p.length){
+   let pos=0;const words=L.p.split(/(\s+)/)
+   const spans=[];for(const w of words){if(/\S/.test(w))spans.push([pos,pos+w.length]);pos+=w.length}
+   const toks=textTokens(L.p)
+   toks.forEach((x,j)=>{if(x.ok&&h.p.some(([a,b])=>a<spans[j][1]&&b>spans[j][0]))row.querySelector(`.w[data-w="${j}"]`)?.classList.add('hit')})
+  }
+ }
+ textHit(1)
+}
+function textHit(dir){
+ const c=$('txCount');if(!textQ||textQ.id!==currentMenu?.arg){if(c)c.textContent='';return}
+ const box=$('txTable'),n=textQ.hits.length
+ for(const r of textQa(box,'.txRow.cur'))r.classList.remove('cur')
+ if(!n){c.textContent='Kein Treffer';return}
+ textQ.k=(textQ.k+dir+n)%n
+ c.textContent=(textQ.k+1)+' von '+n
+ const row=box.querySelector?.(`[data-i="${textQ.hits[textQ.k].i}"]`)
+ if(row){row.classList.add('cur');row.scrollIntoView?.({block:'center',behavior:'smooth'})}
+}
+function textHitPlay(){
+ const id=currentMenu?.arg
+ if(!textQ?.hits?.length||textQ.id!==id){$('msg').textContent='Suche zuerst ein Wort im Text.';return}
+ textSpeak(id,textQ.hits[Math.max(0,textQ.k)].i,false)
+}
