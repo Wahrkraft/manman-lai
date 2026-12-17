@@ -228,8 +228,14 @@ assert.equal(plan('cs.length'),12)
 assert(plan('JSON.stringify(cs[8].s)===initialState'))
 assert.equal(plan('ids(mixed().slice(0,6))'),'0,1,2,8,4,3')
 assert.equal(plan('ids(dailyPlan().tasks.slice(0,6))'),'0,1,2,8,4,3')
-assert.equal(plan('ids(variedRound([0,1],5,true))'),'0,1,8,4,3')
-for(const mode of [0,1,2])assert.equal(plan('ids(list('+mode+').slice(0,4))'),mode+',8,4,3')
+assert.equal(plan('ids(variedRound([0,1],5,true))'),'0,1,8,2,4') // andere Richtung eines gelernten Worts (2) vor nie gezeigten Karten
+// Andere Richtungen gelernter Wörter (0, 1, 2 außer der fälligen) kommen vor den nie gezeigten Karten 4 und 3.
+for(const mode of [0,1,2]){
+ const order=plan('ids(list('+mode+').slice(0,6))').split(',')
+ assert.deepEqual(order.slice(0,2),[String(mode),'8'])
+ assert.deepEqual(order.slice(2,4).sort(),['0','1','2'].filter(x=>x!==String(mode)))
+ assert.deepEqual(order.slice(4,6),['4','3'])
+}
 plan("const pendingCopy=structuredClone(db);recordRating({i:8,m:0},2)")
 assert(plan("!revisit(cs[8])&&cs[8].s[0].f[2]===2&&!list(0).some(q=>q.i===8)"))
 assert(plan("!revisit(merge(pendingCopy,db).cards[8])&&!revisit(merge(db,pendingCopy).cards[8])"))
@@ -246,8 +252,9 @@ assert(plan("cs.length===11&&revisit(cs[8])&&cs[8].s[1].t===future.t+100"))
 plan("finishRevisit(cs[8]);importList([cs[3],cs[7]]);scope=cs[8].groups[0]")
 assert(plan("list(0).length===0"))
 plan("scope='';const keepRandom=Math.random;let coin=0;Math.random=()=>++coin/20")
-assert.equal(plan("ids(list(0).slice(0,4))"),'0,3,7,4')
-assert.equal(plan("coin=0;Math.random=()=>1- ++coin/20;ids(list(0).slice(0,4))"),'0,7,3,4')
+// Andere Richtungen gelernter Wörter (1, 2) vor dem neuesten Import (3, 7), darin gemischt, dann ältere neue Karten.
+assert.equal(plan("ids(list(0).slice(0,6))").replace(/^0,(1,2|2,1),/,'0,x,'),'0,x,3,7,4')
+assert.equal(plan("coin=0;Math.random=()=>1- ++coin/20;ids(list(0).slice(0,6))").replace(/^0,(1,2|2,1),/,'0,x,'),'0,x,7,3,4')
 plan(`
 Math.random=keepRandom
 db=upgrade({cards:Array.from({length:31},(_,i)=>make(['Nǐ hǎo','Beispiel '+i,'你好'])),log:{}})
@@ -259,8 +266,9 @@ for(let round=0;round<3;round++){
  assert(plan('dailyPlan().tasks.every(q=>q.kind===0)&&mixed().every(q=>q.m===0&&q.i<30)'))
  plan('for(let q of list(0).slice(0,10))recordRating(q,2)')
 }
-assert.equal(plan('dailyPlan().tasks[0].i'),30)
-assert.equal(plan('mixed()[0].i'),30)
+// Danach erst die übrigen Richtungen der gelernten Karten, die nie gezeigte Karte 30 ganz am Ende.
+assert(plan('dailyPlan().tasks.every(q=>q.kind===4&&q.i<30)&&mixed()[0].i<30'))
+assert(plan('orderedCards([0,1,2]).at(-1).i===30&&orderedCards([0,1,2]).at(-1).kind===3'))
 console.log('Reihenfolge, Import, Dubletten, Abgleich und 30 Wiederholungen OK')
 
 plan(`
@@ -631,4 +639,25 @@ console.log('Zurückstellen in der Nachrunde und manuelles Aufheben OK')
  assert(d("$('app').innerHTML.includes('Frisch gelernt, erste Wiederholung')"))
  assert.equal(d('dueTasks().map(q=>q.i).join()'),'1,0')
  console.log('Stapel: Wiederholungen und erste Wiederholungen OK')
+}
+
+// Tageslimit für neue Wörter: Standard 10, einstellbar, ohne Limit möglich; nur im Tagestraining.
+{
+ const d=sim('');await wait()
+ assert.equal(d('newLimit()'),10)
+ assert(d('newAllowance()<=10'))
+ d("db.goal={...targets(),fresh:2,t:Date.now()}")
+ assert.equal(d('newLimit()'),2)
+ assert(d("new Set(dailyPlan().tasks.filter(q=>q.kind===3).map(q=>q.i)).size<=2"))
+ assert(d("goalText().includes('2 neu')"))
+ d("db.goal={...targets(),fresh:null,t:Date.now()}")
+ assert.equal(d('newLimit()===Infinity'),true)
+ assert(d("goalText().includes('neu ohne Limit')"))
+ d("db.goal={...targets(),fresh:0,t:Date.now()}")
+ assert(d("dailyPlan().tasks.every(q=>q.kind!==3)"))
+ d("editGoal()");assert(d("$('app').innerHTML.includes('freshGoal')"))
+ // Heute erstmals gelernte Wörter verbrauchen das Kontingent.
+ d("db.goal={...targets(),fresh:2,t:Date.now()};db.sessions={};const k=today()+':x';db.sessions[k]={events:[[skillId(db.cards[2]),0,2,0],[skillId(db.cards[3]),0,2,0]]};db.cards[2].s[0]={r:2,days:0,due:Date.now(),t:Date.now(),f:[1,5,1,0,1,0]};db.cards[3].s[0]={r:2,days:0,due:Date.now(),t:Date.now(),f:[1,5,1,0,1,0]}")
+ assert.equal(d('newToday()+"/"+newAllowance()'),'2/0')
+ console.log('Tageslimit neue Wörter OK')
 }

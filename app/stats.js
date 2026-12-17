@@ -105,12 +105,14 @@ function editGoal(){
  <label class="choice">Ziel<select id="kind" onchange="goalFields()"><option value="cards">Karten</option><option value="time">Lernzeit</option><option value="both">Beides</option></select></label>
  <label id="cardField">Karten am Tag<input required id="countGoal" type="number" inputmode="numeric" min="1" max="999" value="${Number(g.cards)}"></label>
  <label id="timeField">Minuten am Tag<input required id="timeGoal" type="number" inputmode="numeric" min="1" max="720" value="${Number(g.minutes)}"></label>
+ <label class="choice">Neue Wörter pro Tag<select id="freshGoal">${options([['','Kein Limit'],...[3,5,10,15,20,30].map(n=>[String(n),n+' Wörter'])],g.fresh===null?'':String(newLimit()))}</select></label>
+ <p>Das Limit gilt nur für das Tagestraining: Nie gezeigte Karten kommen erst nach allen Wiederholungen und höchstens so viele am Tag. Vorgezogene Karten, freie Runden und Lektionen sind ausgenommen.</p>
  <p>Bei „Beides“ erreichst du das Tagesziel, sobald beide Balken voll sind. Für deine Serie genügt eine bewertete oder vollständig gehörte Karte.</p>
  <div class="row"><button class="primary">Speichern</button><button type="button" onclick="menuBack()">Abbrechen</button></div></form></div>`)
  $('kind').value=g.type;goalFields()
 }
 function goalFields(){for(let [f,k,v] of [['cardField','countGoal','time'],['timeField','timeGoal','cards']])$(f).hidden=$(k).disabled=$('kind').value===v}
-function setGoal(){db.goal={type:$('kind').value,cards:+$('countGoal').value||10,minutes:+$('timeGoal').value||10,t:Date.now()};save();if(currentMenu?.view===editGoal&&menuTrail.length)returnMenu();else stats()}
+function setGoal(){const f=$('freshGoal')?.value;db.goal={type:$('kind').value,cards:+$('countGoal').value||10,minutes:+$('timeGoal').value||10,fresh:f===''?null:f==null?targets().fresh:+f,t:Date.now()};save();if(currentMenu?.view===editGoal&&menuTrail.length)returnMenu();else stats()}
 function finishRun(){
  if(!run)return ''
  tick(false);let r=run;lastHard=r.bad.map(q=>({...q,key:pair(db.cards[q.i])}));run=null;save()

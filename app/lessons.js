@@ -128,7 +128,8 @@ function orderedCards(modes,free=false,audioOnly=false){
   items.push({i,modes:again||free?available:unseen,kind,time,rank:Math.random()})
  })
  if(!items.length)return later.sort((a,b)=>a.time-b.time||a.rank-b.rank)
- const tier=x=>x.kind===0?0:x.kind===2?2:1
+ // Fällig, dann vorgezogen und aufgefrischt, dann andere Richtungen gelernter Wörter, dann nie gezeigte Karten, zuletzt freie.
+ const tier=x=>[0,1,4,3,2][x.kind]
  return spaceReviews(items.sort((a,b)=>tier(a)-tier(b)||a.time-b.time||a.rank-b.rank))
 }
 function order(m,free=false){

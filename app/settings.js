@@ -1,6 +1,6 @@
 // Einstellungen als kurze Liste mit Unterseiten.
 function prefRow(go,title,value='',warn=false){return `<button class="pickRow" onclick="${go}"><span><b>${title}</b></span>${value!==''?`<em${warn?' class="warn"':''}>${esc(String(value))}</em>`:''}<i aria-hidden="true">›</i></button>`}
-function goalText(){const g=targets();return g.type==='time'?g.minutes+' min':g.type==='cards'?g.cards+' Karten':g.cards+' Karten · '+g.minutes+' min'}
+function goalText(){const g=targets(),n=newLimit();return (g.type==='time'?g.minutes+' min':g.type==='cards'?g.cards+' Karten':g.cards+' Karten · '+g.minutes+' min')+' · '+(n===Infinity?'neu ohne Limit':n+' neu')}
 function preferences(){
  const ai=aiChoice(),v=mandarin(),size=({large:'Größer',pinyin:'Pinyin extra groß'})[deviceOption('size')]||'Standard',gh=ghConfig(),{percent}=syncSize()
  page(preferences,'settings',`<div class="study"><h1>Einstellungen</h1>
