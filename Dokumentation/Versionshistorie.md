@@ -4,6 +4,14 @@ Bis Version 27 als ChatGPT-Site (Projekt-ID appgprj_6b1d755cad408191af3582150fd3
 
 Stand 14.12.2026. Versionsnummern und Commits stammen aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Das Quellcodearchiv enthält nur die oben genannte aktuelle Fassung.
 
+## Version 37 · Texte: KI-Stimmen je Person und Sprung von der Karte zum Satz · 17.12.2026
+
+- Jede Person eines Textes bekommt eine feste Kokoro-Stimme (weiblich A und C, männlich B und D; ohne Angabe A, C, B, D der Reihe nach). Der Textblock kann dafür `sprecher: {Name: "w" | "m"}` enthalten; der Skill ist ergänzt.
+- Im Text: Kasten „KI-Stimmen“ mit Stand (x von y Zeilen), Stimmenzuordnung, „KI-Stimmen anfordern“ (Auftrag an GitHub, nur fehlende Zeilen) bzw. Auftrag als Datei für Windows, „Neue Aufnahmen laden“. Wiedergabe nutzt die Aufnahme der Person und fällt sonst auf die Gerätestimme zurück. Audiopakete nehmen jetzt auch Sprechtexte aus Texten an.
+- Wortschatz › Wörter: „Im Text zeigen“ bei Karten aus Text-Lektionen springt zur ersten passenden Zeile und hebt sie hervor.
+- node Tests/start.cjs bestanden, Test für Stimmenzuordnung, Audioauftrag und Sprung ergänzt. Browserprüfung in iPhone-Breite.
+- Offen: Kokoro hat nur zwei weibliche Stimmen; bei mehr als zwei Frauen wiederholen sich Stimmen. Gerätetest auf iPhone, iPad und Windows.
+
 ## Version 36 · Texte: Transkripte lesen, hören und als Lektion übernehmen · 16.12.2026
 
 - Neuer Bereich Wortschatz › Texte. Ein Textblock aus Claude (JSON, Skill „mandarin-transkript-manman“) wird eingefügt oder als Datei geöffnet. Lange Gespräche kommen in Teilen und werden zusammengesetzt; fehlende Teile werden angezeigt.

@@ -71,11 +71,13 @@ So wörtlich wie möglich, solange Sinn und natürlicher Ausdruck erhalten bleib
     "hěn hǎo": ["sehr gut", "很好"]
   },
   "auswahl": ["nǐ shì nǎ guó rén", "#3"],
+  "sprecher": {"Sùqīng": "w", "Person A": "m"},
   "anmerkung": "Englische Einwürfe sind links sinngemäß auf Mandarin wiedergegeben."
 }
 ```
 
 - Zeile: `[Sprecher, Pinyin, Deutsch, Hanzi der Zeile, optional Kontextbedeutungen]`. Die Hanzi sind nur Sprechtext für die Stimme; sie dürfen nirgends sichtbar in Pinyin, Deutsch oder Titel stehen. Sie entsprechen genau dem linken Pinyin: Ersetzungen links (OK → hǎo, Bella → Bèilā, 4 → sì) auch in den Hanzi übernehmen (好, 贝拉, 四).
+- `sprecher`: für jede Person `"w"` oder `"m"` (ohne Fragezeichen im Namen), wenn aus Text, Namen oder Anrede erkennbar. Die App gibt danach jeder Person eine eigene KI-Stimme (weiblich A/C, männlich B/D). Unbekanntes weglassen.
 - `id`: kurz, nur a–z, 0–9 und Bindestrich, für alle Teile gleich. `titel`: kurzer deutscher Titel ohne Hanzi.
 - **Lange Texte** (mehr als etwa 70 Zeilen) in Teile an natürlichen Abschnittsgrenzen gliedern: gleiche `id` und `titel`, `teil` fortlaufend, `teile` = Gesamtzahl. Jeden Teil als eigenen Codeblock ausgeben, beginnend mit Teil 1. Wenn die Antwort zu lang würde, nach einem Teil stoppen und anbieten, mit dem nächsten fortzufahren.
 - Gültiges JSON: doppelte Anführungszeichen, keine Kommentare, keine abschließenden Kommas. Anführungszeichen im Text als „ “ oder \" schreiben.
