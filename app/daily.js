@@ -15,6 +15,8 @@ function dailyPlan(m=metrics()){
  let modeAttempts=[0,0,0],modeMiss=[0,0,0]
  for(let [date,x] of Object.entries(m.days))if(date>=since)for(let [,j,r] of x.events)if(r>=0){modeAttempts[j]++;if(r<2)modeMiss[j]++}
  let items=orderedCards(canSpeak()?[0,1,2]:[0,2])
+ const freshLeft=newAllowance()
+ if(freshLeft<Infinity){let n=0;items=items.filter(x=>x.kind!==3||n++<freshLeft)}
  let countDue=items.filter(x=>x.kind===0).length
  let tasks=[],counts=planNames.map(()=>0),directions=[0,0,0]
  const modeWeight=[1,.94,.36].map((v,j)=>v*(1+modeMiss[j]/(modeAttempts[j]+3)))
@@ -74,3 +76,13 @@ function refreshToday(){
 }
 setInterval(refreshToday,30000)
 document.addEventListener('visibilitychange',refreshToday)
+// Tageslimit für nie gezeigte Karten im Tagestraining. Gezählt werden Karten, die heute zum ersten Mal bewertet wurden.
+function newLimit(){const f=targets().fresh;return f===null?Infinity:Number.isInteger(f)&&f>=0?f:10}
+function newToday(){
+ const first=new Map(),day=today()
+ for(const [key,x] of Object.entries(db.sessions||{})){const d=key.slice(0,10);for(const [id,,r] of x.events)if(r>=0&&(!first.has(id)||d<first.get(id)))first.set(id,d)}
+ let n=0
+ for(const c of db.cards)if(first.get(skillId(c))===day&&c.s.every(s=>!s||Array.isArray(s.f)&&s.f[2]<=2))n++
+ return n
+}
+function newAllowance(){const l=newLimit();return l===Infinity?l:Math.max(0,l-newToday())}

@@ -4,6 +4,13 @@ Bis Version 27 als ChatGPT-Site (Projekt-ID appgprj_6b1d755cad408191af3582150fd3
 
 Stand 14.12.2026. Versionsnummern und Commits stammen aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Das Quellcodearchiv enthält nur die oben genannte aktuelle Fassung.
 
+## Version 40 · Tagestraining: neue Reihenfolge und Tageslimit für neue Wörter · 17.12.2026
+
+- Neue Reihenfolge im Tagestraining: zuerst fällige Wiederholungen, dann vorgezogene und aufgefrischte Karten, dann die übrigen Richtungen bereits gelernter Wörter, danach nie gezeigte Karten (innerhalb eines Imports gemischt), zuletzt freie Karten. Frisch importierte Wörter kommen damit erst, wenn alles Gelernte dran war.
+- Tageslimit für neue Wörter: Standard 10 pro Tag, unter Einstellungen › Tagesziel einstellbar (3 bis 30 oder „Kein Limit“). Gezählt werden Wörter, die heute zum ersten Mal bewertet wurden. Das Limit gilt nur für das Tagestraining; vorgezogene Karten, Freie Runde und Lektionstraining sind ausgenommen. Große Importe werden so nach und nach eingespeist.
+- node Tests/start.cjs bestanden, Erwartungen zur Reihenfolge angepasst, Test für Tageslimit ergänzt.
+- Offen: Gerätetest auf iPhone, iPad und Windows.
+
 ## Version 39 · Texte: Suche im Text · 17.12.2026
 
 - Über dem Text steht ein Suchfeld für Pinyin und Deutsch. Pinyin findet auch ohne Tonzeichen und Leerzeichen („nihao“ findet „Nǐ hǎo“), Deutsch ohne Groß-/Kleinschreibung und Umlautpunkte. Treffer werden markiert, „1 von n“ zeigt die Stelle; ‹ › oder Enter (Umschalt+Enter zurück) springen weiter, ▶ spielt die Zeile der Fundstelle. Das Suchfeld bleibt beim Scrollen oben stehen.
