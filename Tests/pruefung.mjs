@@ -687,6 +687,12 @@ console.log('Zurückstellen in der Nachrunde und manuelles Aufheben OK')
  d("dueStart();while(queue.length&&queue[0].i===1)rate(3)")
  assert.equal(d('weekSplit().real[0]'),0)
  assert.equal(d('weekSplit().later'),later+1)
+ // Gerätestimmen kommen verzögert: Stapel wird dann neu gezeichnet, sonst nicht.
+ d("topMenu();home();globalThis.redraws=0;const originalRedraw=redrawToday;redrawToday=()=>{redraws++;originalRedraw()}")
+ d('audioSettled()');assert.equal(d('redraws'),0)
+ d("const originalVoices=mandarinVoices;mandarinVoices=()=>[{lang:'zh-CN',localService:true}];audioSettled()");assert.equal(d('redraws'),1)
+ d('audioSettled()');assert.equal(d('redraws'),1)
+ d('mandarinVoices=originalVoices;redrawToday=originalRedraw')
  console.log('Stapel: Wiederholungen und erste Wiederholungen OK')
 }
 
