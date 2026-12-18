@@ -24,7 +24,7 @@ function dailyPlan(m=metrics()){
  let hist=m.trouble.get(skillId(db.cards[i]))
  function score(j){
  let s=db.cards[i].s[j]
- return modeWeight[j]/(directions[j]+1)+(hist?.miss[j]||0)/(1+(hist?.n||0))+(s?Math.min(1,(now-s.due)/86400000/5)+(s.days===0?1:0):0)
+ return modeWeight[j]/(directions[j]+1)+(hist?.miss[j]||0)/(1+(hist?.n||0))+(s?Math.min(1,(now-dueAt(s))/86400000/5)+(s.days===0?1:0):0)
  }
  let j=modes.reduce((a,b)=>score(b)>score(a)?b:a)
  tasks.push({i,m:j,kind});counts[kind]++;directions[j]++
@@ -69,7 +69,7 @@ function watchPlan(){
  midnight.setHours(24,0,0,0)
  let now=Date.now()
  planRefreshAt=midnight.getTime()
- for(let c of db.cards)if(chosen(c))for(let state of c.s)if(state&&state.due>now)planRefreshAt=Math.min(planRefreshAt,state.due)
+ for(let c of db.cards)if(chosen(c))for(let state of c.s)if(state&&dueAt(state)>now)planRefreshAt=Math.min(planRefreshAt,dueAt(state))
 }
 function refreshToday(){
  audioSettled()

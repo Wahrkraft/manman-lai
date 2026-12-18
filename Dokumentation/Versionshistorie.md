@@ -4,12 +4,13 @@ Bis Version 27 als ChatGPT-Site (Projekt-ID appgprj_6b1d755cad408191af3582150fd3
 
 Stand 14.12.2026. Versionsnummern und Commits stammen aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Das Quellcodearchiv enthält nur die oben genannte aktuelle Fassung.
 
-## Version 45 · Fällige Karten ab Tagesbeginn · 18.12.2026
+## Version 45 · Fällig ab 6:00 Uhr, Tagesbilanz mit Fortschritt · 18.12.2026
 
-- Karten mit einem Abstand von mindestens einem Tag sind jetzt ab Tagesbeginn fällig, nicht erst zur Uhrzeit der letzten Bewertung. Alles, was der Stapel unter „Heute“ zählt, ist damit auch sofort übbar (Tagestraining und „Nächste 10 wiederholen“). Lernschritte im Minutenbereich (Nochmal, Schwer bei frisch gelernten Karten) bleiben uhrzeitgenau. Gespeicherte Termine bleiben unverändert.
-- „Heute geübt“: Die Säulen „Neu“ heißen jetzt „Erstmals“, weil sie auch die erste Abfrage einer weiteren Richtung eines bekannten Worts zählen. Die Kopfzeile nennt zusätzlich die neuen Wörter des Tages und das Tageslimit (z. B. „0 neue Wörter von 10“). Ein Hinweis erklärt die Zählweise.
-- Anlass: Im echten Lernstand standen 54 Aufgaben unter „Heute“, davon waren 38 erst im Lauf des Tages fällig und wurden bis dahin nicht angeboten.
-- node Tests/start.cjs bestanden, Test ergänzt.
+- Karten mit einem Abstand von mindestens einem Tag sind ab 6:00 Uhr des Zieltags fällig, gleich zu welcher Uhrzeit sie bewertet wurden („+1 Tag“ = morgen ab 6:00). Damit ist morgens klar, wie viel heute ansteht, und alles unter „Heute“ ist sofort übbar. Lernschritte im Minutenbereich (Nochmal, Schwer bei frisch gelernten Karten) bleiben minutengenau. Gespeicherte Termine bleiben unverändert; die App liest sie nur so (`dueAt`).
+- Anlass: Im echten Lernstand standen 54 Aufgaben unter „Heute“, davon wurden 38 erst im Lauf des Tages fällig und bis dahin in keiner Runde angeboten.
+- Stapel: „Heute noch N fällig“. Nach erreichtem Tagesziel zeigt der Knopf „Freie Runde · noch N fällig“; die Freie Runde nimmt Fälliges zuerst.
+- „Heute geübt“: Säulen „Erstmals“ statt „Neu“ (auch die erste Abfrage einer weiteren Richtung eines bekannten Worts), Kopfzeile mit neuen Wörtern und Tageslimit, Hinweis zur Zählweise. Neue Fortschrittszeile „Heute fällige Wiederholungen: X erledigt · Y offen“ mit Balken; sie ersetzt „Wo die Aufgaben jetzt stehen“.
+- node Tests/start.cjs bestanden, Tests angepasst und ergänzt. Mit dem echten Lernstand nachgerechnet (46 offen, alle 46 sofort übbar). Browserprüfung in iPhone-Breite.
 - Offen: Gerätetest auf iPhone, iPad und Windows.
 
 ## Version 44 · Heute: Tagesbilanz „Heute geübt“ · 18.12.2026

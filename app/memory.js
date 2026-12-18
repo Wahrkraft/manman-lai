@@ -24,7 +24,7 @@ function memoryView(i){
  if(!s)return '<section class="panel"><h3>'+names[j]+'</h3>Keine Bewertung</section>'
  let rate=scheduler.get_retrievability(memoryCard(s,now),now,false)
  return `<section class="panel"><h2>${names[j]}</h2>${meter('Erinnerung geschätzt',pct(rate,1),rate,1)}
- <p>Letzte Bewertung · ${date(s.t??(s.due-(s.days*86400000||600000)))}<br>Nächster Termin · ${active(c)?date(s.due):'pausiert'}</p>
+ <p>Letzte Bewertung · ${date(s.t??(s.due-(s.days*86400000||600000)))}<br>Nächster Termin · ${active(c)?date(dueAt(s)):'pausiert'}</p>
  <small>${a.length?a.length+' erfasste Bewertungen · '+pct(a.filter(e=>e[2]>1).length,a.length)+' sicher':'Keine ältere Detailstatistik'}${!s.f?' · Startschätzung aus dem bisherigen Abstand':''}</small></section>`
  }).join('')}
  <p>FSRS-6 plant jede Richtung einzeln mit einem Zielwert von 90 % für die Erinnerung. Die Schätzung ist keine gemessene Erfolgsquote.</p>

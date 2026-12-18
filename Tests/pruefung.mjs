@@ -706,7 +706,7 @@ console.log('Zurückstellen in der Nachrunde und manuelles Aufheben OK')
  assert.equal(r.n,4);assert.equal(r.tasks,3)
  // Spalten: Wiederholt bleibt heute, Wiederholt verschoben, Neu bleibt heute, Neu verschoben; je [Nochmal, Schwer, Gewusst, Leicht].
  assert.equal(JSON.stringify(r.cols),JSON.stringify([[0,0,0,0],[0,1,1,1],[1,0,0,0],[0,0,0,0]]))
- assert.equal(r.where.join(),'0,1,2')
+ assert.equal(r.done+'/'+r.open,'2/0')
  // Karte mit älterem Lernstand, aber ohne frühere Ereignisse (Zeit vor dem Protokoll): zählt als wiederholt.
  d("const o2=Date.now()-5*86400000;db.cards[4].s[0]={r:2,days:5,due:o2,t:o2,f:[5,5,3,0,2,0]};customRound([4]);rate(2)")
  assert.equal(d("todayReport().cols[1][2]"),2)
@@ -718,13 +718,18 @@ console.log('Zurückstellen in der Nachrunde und manuelles Aufheben OK')
  console.log('Tagesbilanz Heute geübt OK')
 }
 
-// Tagesintervalle sind ab Tagesbeginn fällig, Lernschritte im Minutenbereich nicht.
+// Tagesintervalle sind ab 6:00 Uhr des Zieltags fällig, Lernschritte im Minutenbereich nicht.
 {
  const d=sim('');await wait()
- d("const later=Math.min(dayEnd()-60000,Date.now()+3600000);for(const c of db.cards)c.s=[null,null,null];db.cards[0].s[0]={r:2,days:2,due:later,t:Date.now()-2*86400000,f:[2,5,3,0,2,0]};db.cards[1].s[0]={r:0,days:0,due:later,t:Date.now(),f:[0.4,6,1,1,1,0]}")
- assert.equal(d("orderedCards([0]).filter(x=>x.kind===0).map(x=>x.i).join()"),'0')
- assert.equal(d("dueTasks().map(q=>q.i).join()"),'0')
- console.log('Fälligkeit ab Tagesbeginn OK')
+ assert.equal(d("dueAt({days:2,due:new Date(2026,0,5,22,10).getTime()})"),new Date(2026,0,5,6).getTime())
+ assert.equal(d("dueAt({days:1,due:new Date(2026,0,5,3,0).getTime()})"),new Date(2026,0,5,6).getTime())
+ assert.equal(d("dueAt({days:0,due:12345})"),12345)
+ // Heute 23:00 fällig: ab 6:00 übbar, Lernschritt im Minutenbereich erst zur Uhrzeit.
+ d("const late=new Date();late.setHours(23,0,0,0);for(const c of db.cards)c.s=[null,null,null];db.cards[0].s[0]={r:2,days:2,due:+late,t:Date.now()-2*86400000,f:[2,5,3,0,2,0]};db.cards[1].s[0]={r:0,days:0,due:+late,t:Date.now(),f:[0.4,6,1,1,1,0]}")
+ const six=new Date();six.setHours(6,0,0,0)
+ const nowLate=Date.now()>=+new Date(new Date().setHours(23,0,0,0))
+ assert.equal(d("orderedCards([0]).filter(x=>x.kind===0).map(x=>x.i).join()"),nowLate?'0,1':Date.now()>=+six?'0':'')
+ console.log('Fälligkeit ab 6 Uhr OK')
 }
 
 // Tageslimit für neue Wörter: Standard 10, einstellbar, ohne Limit möglich; nur im Tagestraining.
