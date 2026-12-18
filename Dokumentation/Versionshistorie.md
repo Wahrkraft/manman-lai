@@ -7,6 +7,7 @@ Stand 14.12.2026. Versionsnummern und Commits stammen aus Sites. Die Kurzbeschre
 ## Version 45 · Fällige Karten ab Tagesbeginn · 18.12.2026
 
 - Karten mit einem Abstand von mindestens einem Tag sind jetzt ab Tagesbeginn fällig, nicht erst zur Uhrzeit der letzten Bewertung. Alles, was der Stapel unter „Heute“ zählt, ist damit auch sofort übbar (Tagestraining und „Nächste 10 wiederholen“). Lernschritte im Minutenbereich (Nochmal, Schwer bei frisch gelernten Karten) bleiben uhrzeitgenau. Gespeicherte Termine bleiben unverändert.
+- „Heute geübt“: Die Säulen „Neu“ heißen jetzt „Erstmals“, weil sie auch die erste Abfrage einer weiteren Richtung eines bekannten Worts zählen. Die Kopfzeile nennt zusätzlich die neuen Wörter des Tages und das Tageslimit (z. B. „0 neue Wörter von 10“). Ein Hinweis erklärt die Zählweise.
 - Anlass: Im echten Lernstand standen 54 Aufgaben unter „Heute“, davon waren 38 erst im Lauf des Tages fällig und wurden bis dahin nicht angeboten.
 - node Tests/start.cjs bestanden, Test ergänzt.
 - Offen: Gerätetest auf iPhone, iPad und Windows.

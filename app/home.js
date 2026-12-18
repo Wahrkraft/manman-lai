@@ -131,11 +131,13 @@ function todayReport(){
 function reportPanel(m){
  const r=todayReport();if(!r.n)return ''
  const sums=r.cols.map(c=>c.reduce((a,b)=>a+b,0)),max=Math.max(1,...sums)
- const names=['Wiederholt<br>bleibt heute','Wiederholt<br>verschoben','Neu<br>bleibt heute','Neu<br>verschoben']
+ const names=['Wiederholt<br>bleibt heute','Wiederholt<br>verschoben','Erstmals<br>bleibt heute','Erstmals<br>verschoben']
  const col=(c,j)=>`<div${j===2?' class="sep"':''}><b>${sums[j]}</b><span class="col" style="height:${Math.max(4,Math.round(sums[j]*100/max))}%">${[3,2,1,0].map(k=>c[k]?`<i class="r${k}" style="flex:${c[k]}"></i>`:'').join('')}</span><small>${names[j]}</small></div>`
  const t=Math.round((m.now.time||0)/60000)
- return `<section class="panel report"><h2>Heute geübt</h2><p>${r.n} ${r.n===1?'Bewertung':'Bewertungen'} · ${r.tasks} ${r.tasks===1?'Aufgabe':'Aufgaben'}${t?' · '+t+' min':''}</p>
+ const fresh=newToday(),limit=newLimit()
+ return `<section class="panel report"><h2>Heute geübt</h2><p>${r.n} ${r.n===1?'Bewertung':'Bewertungen'} · ${r.tasks} ${r.tasks===1?'Aufgabe':'Aufgaben'}${t?' · '+t+' min':''} · ${fresh} ${fresh===1?'neues Wort':'neue Wörter'}${limit<Infinity?' von '+limit:''}</p>
  <div class="reportCols" aria-label="Bewertungen heute nach Ergebnis">${r.cols.map(col).join('')}</div>
  <div class="stackKey"><span><i class="r0"></i>Nochmal</span><span><i class="r1"></i>Schwer</span><span><i class="r2"></i>Gewusst</span><span><i class="r3"></i>Leicht</span></div>
+ <small class="reportNote">Gezählt werden Bewertungen je Aufgabe (Wort und Richtung). „Erstmals“ heißt: diese Richtung zum ersten Mal, auch bei einem bekannten Wort. Neue Wörter zählen fürs Tageslimit.</small>
  <div class="reportWhere">Wo die ${r.tasks} ${r.tasks===1?'Aufgabe jetzt steht':'Aufgaben jetzt stehen'}: <b>${r.where[0]}</b> heute noch fällig · <b>${r.where[1]}</b> in den nächsten 7 Tagen · <b>${r.where[2]}</b> später</div></section>`
 }

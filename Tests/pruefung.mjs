@@ -714,7 +714,7 @@ console.log('Zurückstellen in der Nachrunde und manuelles Aufheben OK')
  // Ältere Ereignisse ohne Ergebnis: Schwer bei heute neuer Aufgabe bleibt heute.
  d("bucket().events.push([skillId(db.cards[3]),0,1,0],[skillId(db.cards[3]),0,1,0])")
  assert.equal(d("JSON.stringify(todayReport().cols[2])+JSON.stringify(todayReport().cols[0])"),'[1,1,0,0][0,1,0,0]')
- d('topMenu();home()');assert(d("$('app').innerHTML.includes('Heute geübt')&&$('app').innerHTML.indexOf('Heute geübt')<$('app').innerHTML.indexOf('Schwere nochmal')"))
+ d('topMenu();home()');assert(d("$('app').innerHTML.includes('Heute geübt')&&$('app').innerHTML.indexOf('Heute geübt')<$('app').innerHTML.indexOf('Schwere nochmal')&&$('app').innerHTML.includes('Erstmals<br>verschoben')&&/neue Wörter von 10/.test($('app').innerHTML)"))
  console.log('Tagesbilanz Heute geübt OK')
 }
 
