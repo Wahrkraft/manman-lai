@@ -105,13 +105,15 @@ function finishRevisit(c){if(revisit(c))c.finishedAt=c.revisitAt}
 // Fällige Richtungen einzeln planen. Neue Karten und Auffrischungen
 // erhalten pro Runde genau eine Aufgabe, auch im gemischten Training.
 function orderedCards(modes,free=false,audioOnly=false){
- let now=Date.now(),items=[],later=[],day=today(),audible=audioFilter()
+ let now=Date.now(),end=dayEnd(),items=[],later=[],day=today(),audible=audioFilter()
  db.cards.forEach((c,i)=>{
   const waiting=reserve(c,day)
   if((!chosen(c)&&!waiting)||audioOnly&&!audible(c))return
   let available=modes.filter(m=>m!==1||audible(c))
   if(!available.length)return
-  let ready=available.filter(m=>c.s[m]&&c.s[m].due<=now)
+  // Tagesintervalle (days ≥ 1) sind ab Tagesbeginn fällig, damit alles im Stapel „Heute“ auch heute übbar ist.
+  // Lernschritte im Minutenbereich (days 0) bleiben uhrzeitgenau.
+  let ready=available.filter(m=>{const s=c.s[m];return s&&(s.due<=now||s.days>=1&&s.due<end)})
   if(waiting){
    later.push({i,modes:ready.length?ready:available,kind:5,time:c.pause.t,rank:Math.random()})
    return

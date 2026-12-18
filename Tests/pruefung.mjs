@@ -718,6 +718,15 @@ console.log('Zurückstellen in der Nachrunde und manuelles Aufheben OK')
  console.log('Tagesbilanz Heute geübt OK')
 }
 
+// Tagesintervalle sind ab Tagesbeginn fällig, Lernschritte im Minutenbereich nicht.
+{
+ const d=sim('');await wait()
+ d("const later=Math.min(dayEnd()-60000,Date.now()+3600000);for(const c of db.cards)c.s=[null,null,null];db.cards[0].s[0]={r:2,days:2,due:later,t:Date.now()-2*86400000,f:[2,5,3,0,2,0]};db.cards[1].s[0]={r:0,days:0,due:later,t:Date.now(),f:[0.4,6,1,1,1,0]}")
+ assert.equal(d("orderedCards([0]).filter(x=>x.kind===0).map(x=>x.i).join()"),'0')
+ assert.equal(d("dueTasks().map(q=>q.i).join()"),'0')
+ console.log('Fälligkeit ab Tagesbeginn OK')
+}
+
 // Tageslimit für neue Wörter: Standard 10, einstellbar, ohne Limit möglich; nur im Tagestraining.
 {
  const d=sim('');await wait()

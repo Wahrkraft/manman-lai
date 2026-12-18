@@ -4,6 +4,13 @@ Bis Version 27 als ChatGPT-Site (Projekt-ID appgprj_6b1d755cad408191af3582150fd3
 
 Stand 14.12.2026. Versionsnummern und Commits stammen aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Das Quellcodearchiv enthält nur die oben genannte aktuelle Fassung.
 
+## Version 45 · Fällige Karten ab Tagesbeginn · 18.12.2026
+
+- Karten mit einem Abstand von mindestens einem Tag sind jetzt ab Tagesbeginn fällig, nicht erst zur Uhrzeit der letzten Bewertung. Alles, was der Stapel unter „Heute“ zählt, ist damit auch sofort übbar (Tagestraining und „Nächste 10 wiederholen“). Lernschritte im Minutenbereich (Nochmal, Schwer bei frisch gelernten Karten) bleiben uhrzeitgenau. Gespeicherte Termine bleiben unverändert.
+- Anlass: Im echten Lernstand standen 54 Aufgaben unter „Heute“, davon waren 38 erst im Lauf des Tages fällig und wurden bis dahin nicht angeboten.
+- node Tests/start.cjs bestanden, Test ergänzt.
+- Offen: Gerätetest auf iPhone, iPad und Windows.
+
 ## Version 44 · Heute: Tagesbilanz „Heute geübt“ · 18.12.2026
 
 - Neue Tafel „Heute geübt“ unter dem Tagestraining, über „Schwere nochmal“, sobald heute bewertet wurde (alle Geräte). Vier Säulen je Aufgabe (Karte und Richtung, wie im Stapel): Wiederholt · bleibt heute, Wiederholt · verschoben, Neu · bleibt heute, Neu · verschoben. Die Farben zeigen den Knopf (Nochmal, Schwer, Gewusst, Leicht). Darunter: wo die heute geübten Aufgaben jetzt stehen (heute noch fällig, nächste 7 Tage, später).
