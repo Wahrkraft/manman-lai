@@ -1,0 +1,10 @@
+#exSheet[hidden]{display:none}
+.exOpen{margin:14px auto 0;display:inline-flex;align-items:center;gap:8px}.exOpen svg{width:20px;height:20px}
+.exBox h2{margin:4px 0 2px}.exBox h3{margin:16px 0 4px;font-size:16px;color:#10584f}
+button.exBack{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:0 0 8px;padding:8px 14px 8px 10px;background:#e2f1eb;color:#10584f;border:1px solid #cde4da;border-radius:14px;font-size:16px;font-weight:650;box-shadow:none}
+button.exBack svg{width:22px;height:22px;flex:none}button.exBack:focus-visible{outline:3px solid #146860;outline-offset:3px}
+.exRow{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #e4eae7}.exRow:last-of-type{border-bottom:0}
+.exRow>div{min-width:0}.exRow b{display:block;font-size:18px;overflow-wrap:anywhere}.exRow p{margin:2px 0 0}.exRow small{color:#7a8f8a}.exRow .round{flex:none}
+.exRow mark{background:#ffd877;color:#4a2e00;border-radius:4px;padding:0 2px}
+.exNote{display:block;margin-top:14px;color:#55706b}
+@media(min-width:1091px){body.focus .exBox{left:50%}}

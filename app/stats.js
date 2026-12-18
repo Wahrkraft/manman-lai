@@ -41,7 +41,7 @@ function tick(resume=true){
 }
 function stopRun(){if(run){tick(false);run=null;save()}}
 document.addEventListener('visibilitychange',()=>{
- if(!run||run.audio||studio)return
+ if(!run||run.audio||studio||exClock)return
  if(document.hidden){tick(false);save()}else tick()
 })
 addEventListener('pagehide',()=>{if(run){tick(false);save()}})

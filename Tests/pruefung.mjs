@@ -631,6 +631,49 @@ console.log('Zurückstellen in der Nachrunde und manuelles Aufheben OK')
  console.log('Texte: Einfügen, Auswahl, Suche, Lektion, Word, CSV und Abgleich OK')
 }
 
+// Beispiele in der Übung: Treffer über das chinesische Wort, Blatt über der Karte, Übung bleibt erhalten.
+{
+ const e=sim('');await wait()
+ const story={manman:'text',v:1,id:'test-markt',titel:'Auf dem Markt',teil:1,teile:1,
+  zeilen:[['A','Wǒ xiǎng mǎi píngguǒ.','Ich möchte Äpfel kaufen.','我想买苹果。'],
+   ['B','Píngguǒ hěn tián, nǐ yào jǐ ge?','Die Äpfel sind sehr süß, wie viele willst du?','苹果很甜，你要几个？'],
+   ['A','Wǒ shì xuésheng.','Ich bin Student.','我是学生。'],
+   ['B','Zhè shì shénme shì?','Was ist das für eine Sache?','这是什么事？'],
+   ['A','Píngguǒ','Apfel','苹果']],glossar:{}}
+ e(`textAdd(${JSON.stringify(JSON.stringify(story))})`)
+ e(`db.cards.push(make(['píngguǒ','Apfel','苹果']),make(['Wǒ chī píngguǒ.','Ich esse einen Apfel.','我吃苹果。']),make(['shì','Sache','事']),make(['shì','sein','是']),make(['Mǎi bu mǎi?','Kaufen oder nicht?','']),make(['mǎi','kaufen','']));save()`)
+ const idx=p=>e(`db.cards.findIndex(c=>c.p==='${p}')`)
+ const apple=idx('píngguǒ')
+ // Richtung egal: gesucht wird über die Schriftzeichen. Die Zeile, die nur das Wort selbst ist, zählt nicht.
+ assert.equal(e(`exampleHits(${apple}).texts.map(x=>x.i).join()`),'0,1')
+ assert.equal(e(`exampleHits(${apple}).cards.map(j=>db.cards[j].p).join('|')`),'Wǒ chī píngguǒ.')
+ // Gleiches Pinyin, anderes Zeichen: „shì“ (Sache) findet nicht „shì“ (sein).
+ const thing=e("db.cards.findIndex(c=>c.p==='shì'&&c.d==='Sache')")
+ assert.equal(e(`exampleHits(${thing}).texts.map(x=>x.i).join()`),'3')
+ assert.equal(e(`exampleHits(${thing}).cards.length`),0)
+ // Ohne Schriftzeichen: Pinyin mit Tonzeichen als Ersatz.
+ assert.equal(e(`exampleHits(${idx('mǎi')}).cards.map(j=>db.cards[j].p).join('|')`),'Mǎi bu mǎi?')
+ assert.equal(e(`exampleHits(${idx('mǎi')}).texts.map(x=>x.i).join()`),'0')
+ assert.equal(e("exMarkup('Píngguǒ hěn tián, nǐ yào jǐ ge?','píngguǒ')"),'<mark>Píngguǒ</mark> hěn tián, nǐ yào jǐ ge?')
+ assert.equal(e("exMarkup('„Píngguǒ!“ <b>','píngguǒ')"),'„<mark>Píngguǒ</mark>!“ &lt;b&gt;')
+ assert.equal(e("exMarkup('Wǒ chī píng guǒ.','píngguǒ')"),'Wǒ chī <mark>píng guǒ</mark>.')
+ // In der Übung: Knopf erst nach der Lösung, Blatt öffnet und schließt ohne Seitenwechsel.
+ e(`customRound([${apple},${thing}]);$('exSheet').hidden=true`)
+ assert(!e("$('app').innerHTML.includes('exampleSheet(')"))
+ e('card(true)')
+ assert(e(`$('app').innerHTML.includes('exampleSheet(${apple})')`))
+ const before=e('JSON.stringify([queue,seen,miss,db.cards['+apple+'].s,total])')
+ e(`exampleSheet(${apple})`)
+ assert(e("$('exSheet').hidden===false&&$('exSheet').innerHTML.includes('Zurück zur Übung')&&$('exSheet').innerHTML.includes('In deinen Texten · 2')"))
+ assert(!e("/[\\u3400-\\u9fff]/.test($('exSheet').innerHTML)"),'Keine Hanzi sichtbar')
+ assert(e("exClock&&!!run&&currentMenu.view===card"))
+ e('exampleClose()')
+ assert(e("$('exSheet').hidden===true&&!exClock&&!!run&&currentMenu.view===card"))
+ assert.equal(e('JSON.stringify([queue,seen,miss,db.cards['+apple+'].s,total])'),before)
+ e('rate(2)');assert.equal(e('queue[0].i'),thing)
+ console.log('Beispiele in der Übung OK')
+}
+
 // Stapel trennt echte Wiederholungen von ersten Wiederholungen frisch gelernter Karten und nimmt echte zuerst.
 {
  const d=sim('');await wait()
