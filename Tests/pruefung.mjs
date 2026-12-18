@@ -696,6 +696,28 @@ console.log('Zurückstellen in der Nachrunde und manuelles Aufheben OK')
  console.log('Stapel: Wiederholungen und erste Wiederholungen OK')
 }
 
+// Tagesbilanz „Heute geübt“: neu oder wiederholt, bleibt heute oder verschoben, wo die Aufgaben jetzt stehen.
+{
+ const d=sim('');await wait()
+ d("db.sessions={};const old=Date.now()-3*86400000;const k=dayAt(-3)+':x';db.sessions[k]={v:1,time:0,audio:0,replays:0,early:0,events:[[skillId(db.cards[1]),0,2,0],[skillId(db.cards[2]),0,2,0]]};for(const j of [1,2])db.cards[j].s[0]={r:2,days:3,due:old,t:old-86400000,f:[3,5,2,0,2,0]};for(const c of db.cards)c.s[1]=c.s[2]=c.s[1]&&null")
+ assert.equal(d("reportPanel(metrics())"),'')
+ d("customRound([0,0,1,2]);rate(0);rate(2);rate(3);rate(1)")
+ const r=JSON.parse(d('JSON.stringify(todayReport())'))
+ assert.equal(r.n,4);assert.equal(r.tasks,3)
+ // Spalten: Wiederholt bleibt heute, Wiederholt verschoben, Neu bleibt heute, Neu verschoben; je [Nochmal, Schwer, Gewusst, Leicht].
+ assert.equal(JSON.stringify(r.cols),JSON.stringify([[0,0,0,0],[0,1,1,1],[1,0,0,0],[0,0,0,0]]))
+ assert.equal(r.where.join(),'0,1,2')
+ // Karte mit älterem Lernstand, aber ohne frühere Ereignisse (Zeit vor dem Protokoll): zählt als wiederholt.
+ d("const o2=Date.now()-5*86400000;db.cards[4].s[0]={r:2,days:5,due:o2,t:o2,f:[5,5,3,0,2,0]};customRound([4]);rate(2)")
+ assert.equal(d("todayReport().cols[1][2]"),2)
+ assert(d("bucket().events.every(e=>e[4]===0||e[4]===1)"))
+ // Ältere Ereignisse ohne Ergebnis: Schwer bei heute neuer Aufgabe bleibt heute.
+ d("bucket().events.push([skillId(db.cards[3]),0,1,0],[skillId(db.cards[3]),0,1,0])")
+ assert.equal(d("JSON.stringify(todayReport().cols[2])+JSON.stringify(todayReport().cols[0])"),'[1,1,0,0][0,1,0,0]')
+ d('topMenu();home()');assert(d("$('app').innerHTML.includes('Heute geübt')&&$('app').innerHTML.indexOf('Heute geübt')<$('app').innerHTML.indexOf('Schwere nochmal')"))
+ console.log('Tagesbilanz Heute geübt OK')
+}
+
 // Tageslimit für neue Wörter: Standard 10, einstellbar, ohne Limit möglich; nur im Tagestraining.
 {
  const d=sim('');await wait()

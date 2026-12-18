@@ -81,7 +81,7 @@ function dashboard(p,count,m){
  </div></section>`
  const parts=planPanel(p,count,true)
  return storagePanel(true)+`<div class="strip dayline"><b>${date}</b></div>`+hero+
-  `<button class="wide hardAgain" onclick="hardStart()" ${hard?'':'disabled'}>${icon('wave')}<span>Schwere nochmal<small>${hard?hard+(hard===1?' Karte':' Karten')+' aus den letzten 7 Tagen · ohne Bewertung':'Keine schweren Karten in den letzten 7 Tagen'}</small></span></button>`+
+  reportPanel(m)+`<button class="wide hardAgain" onclick="hardStart()" ${hard?'':'disabled'}>${icon('wave')}<span>Schwere nochmal<small>${hard?hard+(hard===1?' Karte':' Karten')+' aus den letzten 7 Tagen · ohne Bewertung':'Keine schweren Karten in den letzten 7 Tagen'}</small></span></button>`+
   (p.hit?'':`<div class="dashboard">${goalPanel(m)}${n?parts[1]:''}</div>`)+
   homeStats(p,m)+
   `<button class="wide audioLink speechEntry" onclick="planner()">${icon('mic')}<span>Unterricht planen<small>Mit dem ChatGPT-Tutor sprechen</small></span>${icon('play')}</button>`
@@ -98,4 +98,44 @@ function practice(){
   group('Schwachstellen',[row('hardStart()','Schwere nochmal','Nochmal und Schwer der letzten 7 Tage · ohne Bewertung',hard||'',!hard),row('weakStart()','Fehlerrunde','Unsichere Karten der letzten 4 Wochen · ohne Bewertung',weak?Math.min(10,weak):'',!weak),row('trainingHub()','Meine Baustellen','Fehlerrunde, Töne und Erklärungen')])+
   group('Mit dem Tutor',[row('planner()','Unterricht planen','Auftrag für den ChatGPT-Sprachmodus'),row('openTutor()','Tutor-Liste','Vorgemerkte Wörter und Sätze',tutorCards().length||'')])+
   '<details class="panel"><summary>So übst du</summary><p>Sprich laut, decke die Lösung auf und schätze dich selbst ein. Zuerst kommen fällige Wiederholungen, dann vorgezogene und die neuesten Karten. Jede Richtung hat ihren eigenen Wiederholungsplan. Mit „Nochmal“ kommt die Karte am Ende der Runde erneut dran. Welche Wörter zuerst drankommen, legst du im Wortschatz mit „Vorziehen“ fest.</p></details>')
+}
+// Tagesbilanz „Heute geübt“: alle Bewertungen von heute (alle Geräte), je Aufgabe (Karte und Richtung).
+// Neu = für diese Aufgabe gab es an früheren Tagen keine Bewertung und der Lernstand ist heute entstanden; nur die erste Bewertung heute zählt als neu.
+// Ergebnis aus dem Ereignis (e[4]); ältere Ereignisse ohne Ergebnis: Nochmal bleibt heute, Schwer nur bei heute neuen Aufgaben.
+function dayEnd(){const d=new Date();d.setHours(24,0,0,0);return d.getTime()}
+function todayReport(){
+ const day=today(),alias=aliasMap(),id=x=>alias.get(x)??x,before=new Set(),events=[]
+ for(const [key,x] of Object.entries(db.sessions||{})){
+  const d=key.slice(0,10)
+  for(const e of x.events||[]){if(e[2]<0)continue;const k=id(e[0])+'|'+e[1];if(d<day)before.add(k);else if(d===day)events.push([k,e])}
+ }
+ const cols=[0,1,2,3].map(()=>[0,0,0,0]),fresh=new Set(),tasks=new Set(),count=new Map()
+ const cards=new Map(db.cards.map(c=>[String(skillId(c)),c])),state=k=>{const [cid,m]=k.split('|');return cards.get(cid)?.s[+m]}
+ for(const [k] of events)count.set(k,(count.get(k)||0)+1)
+ // Ohne frühere Ereignisse zählt die Aufgabe nur als neu, wenn der Lernstand nicht mehr Wiederholungen kennt als heute (f[2]).
+ const wasNew=k=>!before.has(k)&&!(Array.isArray(state(k)?.f)&&state(k).f[2]>count.get(k))
+ for(const [k,e] of events){
+  const isNew=!tasks.has(k)&&wasNew(k)
+  if(isNew)fresh.add(k)
+  tasks.add(k)
+  const stays=e[4]!=null?e[4]===0:e[2]===0||e[2]===1&&fresh.has(k)
+  cols[(isNew?2:0)+(stays?0:1)][e[2]]++
+ }
+ const end=dayEnd(),week=end+6*86400000,where=[0,0,0]
+ for(const k of tasks){
+  const s=state(k)
+  if(s)where[s.due<end?0:s.due<week?1:2]++
+ }
+ return {n:events.length,tasks:tasks.size,cols,where}
+}
+function reportPanel(m){
+ const r=todayReport();if(!r.n)return ''
+ const sums=r.cols.map(c=>c.reduce((a,b)=>a+b,0)),max=Math.max(1,...sums)
+ const names=['Wiederholt<br>bleibt heute','Wiederholt<br>verschoben','Neu<br>bleibt heute','Neu<br>verschoben']
+ const col=(c,j)=>`<div${j===2?' class="sep"':''}><b>${sums[j]}</b><span class="col" style="height:${Math.max(4,Math.round(sums[j]*100/max))}%">${[3,2,1,0].map(k=>c[k]?`<i class="r${k}" style="flex:${c[k]}"></i>`:'').join('')}</span><small>${names[j]}</small></div>`
+ const t=Math.round((m.now.time||0)/60000)
+ return `<section class="panel report"><h2>Heute geübt</h2><p>${r.n} ${r.n===1?'Bewertung':'Bewertungen'} · ${r.tasks} ${r.tasks===1?'Aufgabe':'Aufgaben'}${t?' · '+t+' min':''}</p>
+ <div class="reportCols" aria-label="Bewertungen heute nach Ergebnis">${r.cols.map(col).join('')}</div>
+ <div class="stackKey"><span><i class="r0"></i>Nochmal</span><span><i class="r1"></i>Schwer</span><span><i class="r2"></i>Gewusst</span><span><i class="r3"></i>Leicht</span></div>
+ <div class="reportWhere">Wo die ${r.tasks} ${r.tasks===1?'Aufgabe jetzt steht':'Aufgaben jetzt stehen'}: <b>${r.where[0]}</b> heute noch fällig · <b>${r.where[1]}</b> in den nächsten 7 Tagen · <b>${r.where[2]}</b> später</div></section>`
 }

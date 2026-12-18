@@ -69,3 +69,7 @@ Beim Wörterlernen über „Beispiele“ Sätze aus den Texten und andere Karten
 ## Erledigt in Version 42
 
 Im Stapel sehen, wohin gewusste Karten wandern: Säule „Später“ für alles, was erst nach einer Woche fällig wird.
+
+## Erledigt in Version 44
+
+Tagesbilanz auf der Startseite: was heute wiederholt und neu gelernt wurde, was heute bleibt und was verschoben wurde.
