@@ -4,6 +4,14 @@ Bis Version 27 als ChatGPT-Site (Projekt-ID appgprj_6b1d755cad408191af3582150fd3
 
 Stand 14.12.2026. Versionsnummern und Commits stammen aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Das Quellcodearchiv enthält nur die oben genannte aktuelle Fassung.
 
+## Version 41 · Übung: Beispiele zur Karte · 18.12.2026
+
+- Nach „Lösung zeigen“ steht auf der Übungskarte der Knopf „Beispiele“, sofern es Treffer gibt. Er öffnet ein Blatt über der Karte mit Sätzen aus deinen Texten („In deinen Texten“) und anderen Karten mit demselben Wort („In deinem Wortschatz“, ausgewählte „Meine Beispiele“ zuerst). Das Wort ist markiert, ▶ spielt den Satz (bei Texten mit der KI-Stimme der Person, falls vorhanden). Je Bereich 5 Treffer, kürzeste zuerst, „Weitere anzeigen“ lädt nach.
+- Gesucht wird über das chinesische Wort (Hanzi im internen Sprechtext), unabhängig von der Übungsrichtung. Gleich klingende Wörter mit anderem Zeichen erscheinen nicht. Ohne Sprechtext dient Pinyin mit Tonzeichen als Ersatz.
+- „Zurück zur Übung“ (oder Antippen daneben, Esc) schließt das Blatt. Karte, aufgedeckte Lösung und Reihenfolge bleiben unverändert. Die Bewertung wird nicht beeinflusst; die Übungsuhr pausiert, solange das Blatt offen ist.
+- node Tests/start.cjs bestanden, Test für Treffer, Gleichklang, Ersatzsuche, Markierung und Rückkehr in die Übung ergänzt. Browserprüfung in iPhone-Breite.
+- Offen: Gerätetest auf iPhone, iPad und Windows.
+
 ## Version 40 · Tagestraining: neue Reihenfolge und Tageslimit für neue Wörter · 17.12.2026
 
 - Neue Reihenfolge im Tagestraining: zuerst fällige Wiederholungen, dann vorgezogene und aufgefrischte Karten, dann die übrigen Richtungen bereits gelernter Wörter, danach nie gezeigte Karten (innerhalb eines Imports gemischt), zuletzt freie Karten. Frisch importierte Wörter kommen damit erst, wenn alles Gelernte dran war.

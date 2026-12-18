@@ -61,3 +61,7 @@ Suche im Text (Pinyin auch ohne Tonzeichen, Deutsch) mit Sprung zu den Fundstell
 ## Erledigt in Version 37
 
 KI-Audio (Kokoro) für ganze Texte mit eigener Stimme je Person. Von einer Karte zurück zum Satz im Text springen.
+
+## Erledigt in Version 41
+
+Beim Wörterlernen über „Beispiele“ Sätze aus den Texten und andere Karten mit demselben chinesischen Wort ansehen und mit dem Zurückpfeil in der Übung weitermachen.
