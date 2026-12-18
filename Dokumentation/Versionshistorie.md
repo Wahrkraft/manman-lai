@@ -4,6 +4,13 @@ Bis Version 27 als ChatGPT-Site (Projekt-ID appgprj_6b1d755cad408191af3582150fd3
 
 Stand 14.12.2026. Versionsnummern und Commits stammen aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Das Quellcodearchiv enthält nur die oben genannte aktuelle Fassung.
 
+## Version 43 · Stapel: richtige Zahlen gleich nach dem Start · 18.12.2026
+
+- Fehler behoben: Direkt nach dem Öffnen zeigte „Dein Stapel“ zu niedrige Zahlen, während der Nutzung höhere (gemeldet mit Bildschirmfotos: Heute 31 statt 53). Ursache: Mit KI-Stimme zählt die Richtung „Hören“ alle Karten erst, wenn die Mandarin-Stimmen des Geräts geladen sind. Auf dem iPhone geschieht das erst kurz nach dem Start; bis dahin zählten nur Karten mit KI-Aufnahme, und „Heute“ wurde danach nicht neu gezeichnet. Richtig sind die höheren Zahlen, denn das Tagestraining fragt „Hören“ dann auch für diese Karten ab.
+- „Heute“ wird jetzt neu gezeichnet, sobald sich die verfügbaren Stimmen ändern (Ereignis `voiceschanged`, Prüfung 0,7, 2 und 5 Sekunden nach dem Start und beim Zurückkehren in die App). Die Scrollposition bleibt.
+- node Tests/start.cjs bestanden, Test für das Neuzeichnen ergänzt.
+- Offen: Gerätetest auf iPhone, iPad und Windows.
+
 ## Version 42 · Stapel: Säule „Später“ · 18.12.2026
 
 - „Dein Stapel“ hat rechts eine achte, graue Säule „Später“. Sie zählt alle Aufgaben, die erst in mehr als 7 Tagen fällig werden. Gut gewusste Karten springen nach „Gewusst“ oder „Leicht“ oft 8 bis 21 Tage weiter; bisher verschwanden sie aus „Heute“, ohne in einer anderen Säule aufzutauchen.

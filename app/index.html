@@ -51,7 +51,7 @@ function setLanguage(u,zh){
  u.lang=v?.lang?.replaceAll('_','-')||(zh?'zh-CN':'de-DE')
  if(v)u.voice=v
 }
-if(synth){availableVoices();synth.onvoiceschanged=()=>{refreshVoices();if($('audioNote'))audioCheck();if($('voice'))$('voice').textContent=voiceText()}}
+if(synth){availableVoices();synth.onvoiceschanged=()=>{refreshVoices();if($('audioNote'))audioCheck();if($('voice'))$('voice').textContent=voiceText();audioSettled()}}
 function voiceText(){
  if(!canSpeak())return 'Sprachausgabe nicht verfügbar. Öffne den Link direkt in Safari.'
  if(aiChoice())return aiChoice()[1]

@@ -72,6 +72,7 @@ function watchPlan(){
  for(let c of db.cards)if(chosen(c))for(let state of c.s)if(state&&state.due>now)planRefreshAt=Math.min(planRefreshAt,state.due)
 }
 function refreshToday(){
+ audioSettled()
  if(scene==='home'&&!document.hidden&&Date.now()>=planRefreshAt)redrawToday()
 }
 setInterval(refreshToday,30000)

@@ -30,6 +30,7 @@ const firstReview=s=>Array.isArray(s?.f)&&s.f[2]<=1
 // Fällige Aufgaben der nächsten 7 Tage, getrennt nach echten Wiederholungen und ersten Wiederholungen.
 // later: Aufgaben, die erst nach diesen 7 Tagen fällig werden (gut gewusste Karten springen oft dorthin).
 function weekSplit(now=new Date()){
+ audioSeen=audioSignature()
  const ends=Array.from({length:7},(_,i)=>new Date(now.getFullYear(),now.getMonth(),now.getDate()+i+1).getTime())
  const real=ends.map(()=>0),fresh=ends.map(()=>0),ok=audioFilter()
  let later=0

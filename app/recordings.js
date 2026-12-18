@@ -2,6 +2,16 @@ function audioFilter(){
  const ai=aiChoice(),local=systemAvailable()&&(!ai||deviceOption('allowRemote')==='yes'||mandarinVoices().some(v=>v.localService===true))
  return c=>!!c.a&&(local||!!ai&&typeof Audio==='function'&&recorded(c.a))
 }
+// Gerätestimmen kommen besonders auf dem iPhone erst nach dem Start. Bis dahin zählt „Hören“ nur Karten
+// mit KI-Aufnahme. Ändert sich die Stimmenlage, wird „Heute“ neu gezeichnet, damit Stapel und Plan stimmen.
+let audioSeen=''
+function audioSignature(){const v=mandarinVoices();return [aiChoice()?.[0]||'',deviceOption('allowRemote'),v.length,v.filter(x=>x.localService===true).length].join(':')}
+function audioSettled(){
+ const s=audioSignature();if(s===audioSeen)return
+ const first=!audioSeen;audioSeen=s
+ if(!first&&scene==='home'&&!document.hidden){const y=globalThis.scrollY||0;redrawToday();scrollTo(0,y)}
+}
+for(const ms of [700,2000,5000])setTimeout(audioSettled,ms)
 function soundStatus(){
  const ok=audioFilter(),cards=db.cards.filter(chosen)
  const blocked=cards.filter(c=>c.a&&!ok(c)).length,missing=cards.filter(c=>!c.a).length
