@@ -681,6 +681,12 @@ console.log('Zurückstellen in der Nachrunde und manuelles Aufheben OK')
  assert.equal(d('weekSplit().real[0]+"/"+weekSplit().fresh[0]'),'1/1')
  assert(d("$('app').innerHTML.includes('Frisch gelernt, erste Wiederholung')"))
  assert.equal(d('dueTasks().map(q=>q.i).join()'),'1,0')
+ // Säule „Später“: gut gewusste Karten wandern aus Heute über die sichtbare Woche hinaus.
+ assert(d("$('app').innerHTML.includes('>Später</small>')"))
+ const later=d('weekSplit().later')
+ d("dueStart();while(queue.length&&queue[0].i===1)rate(3)")
+ assert.equal(d('weekSplit().real[0]'),0)
+ assert.equal(d('weekSplit().later'),later+1)
  console.log('Stapel: Wiederholungen und erste Wiederholungen OK')
 }
 
