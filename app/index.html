@@ -97,7 +97,7 @@ ${m==1?`<button class="primary listen" aria-label="Erneut anhören" onclick="spe
 ${!open?'<p class="runHint">Antworte laut und prüfe dich selbst.</p>':`<hr><div class="big answer ${m===2?'':'pinText'}">${esc(m==2?c.d:c.p)}</div>${m==1?'<h3>'+esc(c.d)+'</h3>':''}${audio}${exampleButton(i)}`}</section><div class="runActions">${!open?'<button class="primary wide" onclick="card(true)">Lösung zeigen</button>':again||preview?'<button class="primary wide" onclick="next()">Weiter</button>':`<p>Wie gut konntest du antworten?</p><div class="row rate">${['Nochmal','Schwer','Gewusst','Leicht'].map((v,r)=>'<button class="r'+r+'" onclick="rate('+r+')">'+v+'<small>'+interval(c,m,r)[1]+'</small></button>').join('')}</div>`}</div><div id="exSheet" hidden></div></div>`)
 if(m==1&&!open||open&&m==0&&audioFilter()(c))speak(i)}
 
-function recordRating(q,r){mark(q,r);let c=db.cards[q.i];releaseDeferred(c);c.s[q.m]=schedule(c,q.m,r);finishRevisit(c);db.counts[device]??={};db.counts[device][today()]=(db.counts[device][today()]||0)+1;db.log[today()]=(db.log[today()]||0)+1;save()}
+function recordRating(q,r){let e=mark(q,r),c=db.cards[q.i];releaseDeferred(c);c.s[q.m]=schedule(c,q.m,r);e[4]=c.s[q.m].due<dayEnd()?0:1;finishRevisit(c);db.counts[device]??={};db.counts[device][today()]=(db.counts[device][today()]||0)+1;db.log[today()]=(db.log[today()]||0)+1;save()}
 function rate(r){recordRating(queue[0],r);if(!r)miss.push(queue[0]);seen++;next()}
 function next(){let completed=queue.shift()
  if(completed.preview&&!queue.length)return completed.weak?trainingHub():voluntary(mode)

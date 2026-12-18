@@ -4,6 +4,14 @@ Bis Version 27 als ChatGPT-Site (Projekt-ID appgprj_6b1d755cad408191af3582150fd3
 
 Stand 14.12.2026. Versionsnummern und Commits stammen aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Das Quellcodearchiv enthält nur die oben genannte aktuelle Fassung.
 
+## Version 44 · Heute: Tagesbilanz „Heute geübt“ · 18.12.2026
+
+- Neue Tafel „Heute geübt“ unter dem Tagestraining, über „Schwere nochmal“, sobald heute bewertet wurde (alle Geräte). Vier Säulen je Aufgabe (Karte und Richtung, wie im Stapel): Wiederholt · bleibt heute, Wiederholt · verschoben, Neu · bleibt heute, Neu · verschoben. Die Farben zeigen den Knopf (Nochmal, Schwer, Gewusst, Leicht). Darunter: wo die heute geübten Aufgaben jetzt stehen (heute noch fällig, nächste 7 Tage, später).
+- „Bleibt heute“ oder „verschoben“ richtet sich nach dem tatsächlichen nächsten Termin, nicht nach dem Knopf („Schwer“ bleibt nur bei frisch gelernten Karten am selben Tag). Dafür speichert jede Bewertung ein fünftes Feld im Ereignis (0 = heute erneut fällig, 1 = später). Ältere Ereignisse ohne dieses Feld: Nochmal bleibt heute, Schwer nur bei heute neuen Aufgaben. Das Datenformat bleibt importierbar.
+- „Neu“ heißt: keine Bewertung an früheren Tagen und ein heute entstandener Lernstand. Nur die erste Bewertung heute zählt als neu. Runden ohne Bewertung zählen nicht.
+- node Tests/start.cjs bestanden, Test für Einteilung, Altereignisse und Position ergänzt. Browserprüfung in iPhone-Breite.
+- Offen: Gerätetest auf iPhone, iPad und Windows.
+
 ## Version 43 · Stapel: richtige Zahlen gleich nach dem Start · 18.12.2026
 
 - Fehler behoben: Direkt nach dem Öffnen zeigte „Dein Stapel“ zu niedrige Zahlen, während der Nutzung höhere (gemeldet mit Bildschirmfotos: Heute 31 statt 53). Ursache: Mit KI-Stimme zählt die Richtung „Hören“ alle Karten erst, wenn die Mandarin-Stimmen des Geräts geladen sind. Auf dem iPhone geschieht das erst kurz nach dem Start; bis dahin zählten nur Karten mit KI-Aufnahme, und „Heute“ wurde danach nicht neu gezeichnet. Richtig sind die höheren Zahlen, denn das Tagestraining fragt „Hören“ dann auch für diese Karten ab.

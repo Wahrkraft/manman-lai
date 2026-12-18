@@ -57,13 +57,16 @@ function heard(q){
  q.heard=[today(),x.events.length]
  x.events.push([skillId(db.cards[q.i]),q.m,-1,1]);run.heard++;save()
 }
+// Ereignis: [Karten-ID, Richtung, Bewertung, Audiomodus, Ergebnis]. Das Ergebnis (0 = heute erneut fällig,
+// 1 = auf einen späteren Tag verschoben) setzt recordRating nach der Planung. Ältere Ereignisse haben es nicht.
 function mark(q,r){
  if(!run)startRun(!!player)
  tick();run.ratings[r]++
  if(r<2)run.bad.push({i:q.i,m:q.m})
  if(q.heard){
- let [day,j]=q.heard;bucket(day).events[j][2]=r
- }else bucket().events.push([skillId(db.cards[q.i]),q.m,r,+run.audio])
+ let [day,j]=q.heard,e=bucket(day).events[j];e[2]=r;return e
+ }
+ const e=[skillId(db.cards[q.i]),q.m,r,+run.audio];bucket().events.push(e);return e
 }
 function metrics(){let alias=aliasMap();
  let days={},ratings=[],trouble=new Map(),audio=0,time=0,replays=0,early=0
