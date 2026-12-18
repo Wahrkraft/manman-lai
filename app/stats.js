@@ -3,7 +3,7 @@ function nextWeek(now=new Date()){
  const counts=ends.map(()=>0),ok=audioFilter()
  for(const c of db.cards)if(active(c))c.s.forEach((s,m)=>{
   if(!s||m===1&&!ok(c))return
-  const i=ends.findIndex(t=>s.due<t)
+  const i=ends.findIndex(t=>dueAt(s)<t)
   if(i>=0)counts[i]++
  })
  return counts

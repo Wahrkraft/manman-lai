@@ -36,7 +36,7 @@ function weekSplit(now=new Date()){
  let later=0
  for(const c of db.cards)if(active(c))c.s.forEach((s,m)=>{
   if(!s||m===1&&!ok(c))return
-  const i=ends.findIndex(t=>s.due<t)
+  const i=ends.findIndex(t=>dueAt(s)<t)
   if(i>=0)(firstReview(s)?fresh:real)[i]++
   else later++
  })
@@ -59,7 +59,7 @@ function homeStats(p,m){
  const solid=act.filter(c=>c.s.some(Boolean)&&c.s.every(s=>!s||s.days>=21)).length
  const lastWeek=Array.from({length:7},(_,j)=>m.days[dayAt(j-6)]?.n||0).reduce((a,b)=>a+b,0)
  const due=week[0],max=Math.max(1,...week)
- const line=due?`Heute fällig: ${real[0]} ${real[0]===1?'Wiederholung':'Wiederholungen'}${fresh[0]?` und ${fresh[0]} frisch gelernte ${fresh[0]===1?'Aufgabe':'Aufgaben'} zum ersten Mal`:''}. Danach ist dein Stapel für heute leer.`:m.streak>1?`${m.streak} Tage in Folge geübt. Morgen wird es Tag ${m.streak+1}.`:begun<act.length?`Alles wiederholt. Zeit für neue Wörter: ${act.length-begun} warten noch auf dich.`:'Alles wiederholt. Dein ganzer Wortschatz ist in Bewegung.'
+ const line=due?`Heute noch ${due} fällig${fresh[0]?`, davon ${fresh[0]} frisch gelernt`:''}. Danach ist dein Stapel für heute leer.`:m.streak>1?`${m.streak} Tage in Folge geübt. Morgen wird es Tag ${m.streak+1}.`:begun<act.length?`Alles wiederholt. Zeit für neue Wörter: ${act.length-begun} warten noch auf dich.`:'Alles wiederholt. Dein ganzer Wortschatz ist in Bewegung.'
  const label=j=>j===0?'Heute':j===1?'Morgen':new Date(dayAt(j)+'T12:00:00').toLocaleDateString('de-DE',{weekday:'short'}).replace('.','')
  const col=j=>`<b>${week[j]}</b><span class="col" style="height:${Math.max(4,Math.round(week[j]*100/max))}%"><i class="fresh" style="flex:${fresh[j]}"></i><i class="real" style="flex:${real[j]}"></i></span><small>${label(j)}</small>`
  return `<section class="panel stack"><h2>Dein Stapel</h2><p class="stackLine">${line}</p>
@@ -77,7 +77,7 @@ function dashboard(p,count,m){
  const intro=!count?'Es sind keine Karten aktiv.':p.hit?'Tagesziel erreicht! Du kannst freiwillig weiterüben.':!n?'Gerade ist alles erledigt.':'Noch '+planLeft(p)+' bis zum Tagesziel.'
  const hero=`<section class="hero">${$('land').innerHTML}<div><h1>${p.hit?'Hěn hǎo!':'Nǐ hǎo!'}</h1><div class="goalCount${p.hit?' hit':''}">${goal}</div>
  <p>${intro}</p>
- ${n?`<button class="primary" onclick="startDaily()">${icon('play')} ${n===1?'1 Karte':n+' Karten'} üben · ca. ${planDuration(n*p.pace)}</button>`:count?'<button class="primary" onclick="start(-1)">Freie Runde</button>':'<button class="primary" onclick="showLibrary()">Wortschatz öffnen</button>'}
+ ${n?`<button class="primary" onclick="startDaily()">${icon('play')} ${n===1?'1 Karte':n+' Karten'} üben · ca. ${planDuration(n*p.pace)}</button>`:count?`<button class="primary" onclick="start(-1)">Freie Runde${(d=>d?' · noch '+d+' fällig':'')(weekSplit().real[0]+weekSplit().fresh[0])}</button>`:'<button class="primary" onclick="showLibrary()">Wortschatz öffnen</button>'}
  </div></section>`
  const parts=planPanel(p,count,true)
  return storagePanel(true)+`<div class="strip dayline"><b>${date}</b></div>`+hero+
@@ -121,21 +121,22 @@ function todayReport(){
   const stays=e[4]!=null?e[4]===0:e[2]===0||e[2]===1&&fresh.has(k)
   cols[(isNew?2:0)+(stays?0:1)][e[2]]++
  }
- const end=dayEnd(),week=end+6*86400000,where=[0,0,0]
- for(const k of tasks){
-  const s=state(k)
-  if(s)where[s.due<end?0:s.due<week?1:2]++
- }
- return {n:events.length,tasks:tasks.size,cols,where}
+ // Erledigt: heute bewertete Wiederholungen (nicht erstmals), die jetzt auf einem späteren Tag liegen.
+ const end=dayEnd();let done=0
+ for(const k of tasks){const s=state(k);if(s&&!fresh.has(k)&&dueAt(s)>=end)done++}
+ const {real,fresh:first}=weekSplit()
+ return {n:events.length,tasks:tasks.size,cols,done,open:real[0]+first[0]}
 }
 function reportPanel(m){
  const r=todayReport();if(!r.n)return ''
  const sums=r.cols.map(c=>c.reduce((a,b)=>a+b,0)),max=Math.max(1,...sums)
- const names=['Wiederholt<br>bleibt heute','Wiederholt<br>verschoben','Neu<br>bleibt heute','Neu<br>verschoben']
+ const names=['Wiederholt<br>bleibt heute','Wiederholt<br>verschoben','Erstmals<br>bleibt heute','Erstmals<br>verschoben']
  const col=(c,j)=>`<div${j===2?' class="sep"':''}><b>${sums[j]}</b><span class="col" style="height:${Math.max(4,Math.round(sums[j]*100/max))}%">${[3,2,1,0].map(k=>c[k]?`<i class="r${k}" style="flex:${c[k]}"></i>`:'').join('')}</span><small>${names[j]}</small></div>`
  const t=Math.round((m.now.time||0)/60000)
- return `<section class="panel report"><h2>Heute geübt</h2><p>${r.n} ${r.n===1?'Bewertung':'Bewertungen'} · ${r.tasks} ${r.tasks===1?'Aufgabe':'Aufgaben'}${t?' · '+t+' min':''}</p>
+ const fresh=newToday(),limit=newLimit()
+ return `<section class="panel report"><h2>Heute geübt</h2><p>${r.n} ${r.n===1?'Bewertung':'Bewertungen'} · ${r.tasks} ${r.tasks===1?'Aufgabe':'Aufgaben'}${t?' · '+t+' min':''} · ${fresh} ${fresh===1?'neues Wort':'neue Wörter'}${limit<Infinity?' von '+limit:''}</p>
  <div class="reportCols" aria-label="Bewertungen heute nach Ergebnis">${r.cols.map(col).join('')}</div>
  <div class="stackKey"><span><i class="r0"></i>Nochmal</span><span><i class="r1"></i>Schwer</span><span><i class="r2"></i>Gewusst</span><span><i class="r3"></i>Leicht</span></div>
- <div class="reportWhere">Wo die ${r.tasks} ${r.tasks===1?'Aufgabe jetzt steht':'Aufgaben jetzt stehen'}: <b>${r.where[0]}</b> heute noch fällig · <b>${r.where[1]}</b> in den nächsten 7 Tagen · <b>${r.where[2]}</b> später</div></section>`
+ <small class="reportNote">Gezählt werden Bewertungen je Aufgabe (Wort und Richtung). „Erstmals“ heißt: diese Richtung zum ersten Mal, auch bei einem bekannten Wort. Neue Wörter zählen fürs Tageslimit.</small>
+ <div class="reportWhere"><div class="strip"><span>Heute fällige Wiederholungen</span><span><b>${r.done}</b> erledigt · <b>${r.open}</b> offen</span></div><i class="bar"><i style="width:${r.done+r.open?Math.round(r.done*100/(r.done+r.open)):0}%"></i></i></div></section>`
 }

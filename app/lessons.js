@@ -102,6 +102,14 @@ function prioritize(c,stamp){
 function revisit(c){return (c.revisitAt||0)>(c.finishedAt||0)}
 function finishRevisit(c){if(revisit(c))c.finishedAt=c.revisitAt}
 
+// Tagesintervalle (days ≥ 1) sind ab 6:00 Uhr des Zieltags fällig, gleich zu welcher Uhrzeit bewertet wurde.
+// Lernschritte im Minutenbereich (days 0) bleiben minutengenau. Gespeicherte Termine bleiben unverändert.
+const dayStartHour=6
+function dueAt(s){
+ if(!s)return Infinity
+ if(!(s.days>=1))return s.due
+ const d=new Date(s.due);d.setHours(dayStartHour,0,0,0);return d.getTime()
+}
 // Fällige Richtungen einzeln planen. Neue Karten und Auffrischungen
 // erhalten pro Runde genau eine Aufgabe, auch im gemischten Training.
 function orderedCards(modes,free=false,audioOnly=false){
@@ -111,7 +119,7 @@ function orderedCards(modes,free=false,audioOnly=false){
   if((!chosen(c)&&!waiting)||audioOnly&&!audible(c))return
   let available=modes.filter(m=>m!==1||audible(c))
   if(!available.length)return
-  let ready=available.filter(m=>c.s[m]&&c.s[m].due<=now)
+  let ready=available.filter(m=>c.s[m]&&dueAt(c.s[m])<=now)
   if(waiting){
    later.push({i,modes:ready.length?ready:available,kind:5,time:c.pause.t,rank:Math.random()})
    return
@@ -124,7 +132,7 @@ function orderedCards(modes,free=false,audioOnly=false){
   let again=revisit(c)
   if(!again&&!unseen.length&&!free)return
   let kind=again?1:!unseen.length?2:c.s.some(Boolean)?4:3
-  let time=again?-c.revisitAt:kind===2?Math.min(...available.map(m=>c.s[m].due)):-introducedAt(c)
+  let time=again?-c.revisitAt:kind===2?Math.min(...available.map(m=>dueAt(c.s[m]))):-introducedAt(c)
   items.push({i,modes:again||free?available:unseen,kind,time,rank:Math.random()})
  })
  if(!items.length)return later.sort((a,b)=>a.time-b.time||a.rank-b.rank)
