@@ -28,15 +28,18 @@ function hardStart(){
 // Erste Wiederholung eines frisch gelernten Worts (FSRS: bisher nur eine Bewertung in dieser Richtung).
 const firstReview=s=>Array.isArray(s?.f)&&s.f[2]<=1
 // Fällige Aufgaben der nächsten 7 Tage, getrennt nach echten Wiederholungen und ersten Wiederholungen.
+// later: Aufgaben, die erst nach diesen 7 Tagen fällig werden (gut gewusste Karten springen oft dorthin).
 function weekSplit(now=new Date()){
  const ends=Array.from({length:7},(_,i)=>new Date(now.getFullYear(),now.getMonth(),now.getDate()+i+1).getTime())
  const real=ends.map(()=>0),fresh=ends.map(()=>0),ok=audioFilter()
+ let later=0
  for(const c of db.cards)if(active(c))c.s.forEach((s,m)=>{
   if(!s||m===1&&!ok(c))return
   const i=ends.findIndex(t=>s.due<t)
   if(i>=0)(firstReview(s)?fresh:real)[i]++
+  else later++
  })
- return {real,fresh}
+ return {real,fresh,later}
 }
 // Tipp auf den Stapel: bis zu 10 fällige Aufgaben mit Bewertung, echte Wiederholungen zuerst.
 function dueTasks(limit=10){
@@ -51,7 +54,7 @@ function dueStart(){
  unlockClips();mode=-1;queue=tasks;total=tasks.length;miss=[];seen=0;again=false;startRun();card()
 }
 function homeStats(p,m){
- const {real,fresh}=weekSplit(),week=real.map((n,j)=>n+fresh[j]),act=db.cards.filter(active),begun=act.filter(c=>c.s.some(Boolean)).length
+ const {real,fresh,later}=weekSplit(),week=real.map((n,j)=>n+fresh[j]),act=db.cards.filter(active),begun=act.filter(c=>c.s.some(Boolean)).length
  const solid=act.filter(c=>c.s.some(Boolean)&&c.s.every(s=>!s||s.days>=21)).length
  const lastWeek=Array.from({length:7},(_,j)=>m.days[dayAt(j-6)]?.n||0).reduce((a,b)=>a+b,0)
  const due=week[0],max=Math.max(1,...week)
@@ -59,8 +62,8 @@ function homeStats(p,m){
  const label=j=>j===0?'Heute':j===1?'Morgen':new Date(dayAt(j)+'T12:00:00').toLocaleDateString('de-DE',{weekday:'short'}).replace('.','')
  const col=j=>`<b>${week[j]}</b><span class="col" style="height:${Math.max(4,Math.round(week[j]*100/max))}%"><i class="fresh" style="flex:${fresh[j]}"></i><i class="real" style="flex:${real[j]}"></i></span><small>${label(j)}</small>`
  return `<section class="panel stack"><h2>Dein Stapel</h2><p class="stackLine">${line}</p>
- <div class="forecast" aria-label="Fällige Aufgaben der nächsten sieben Tage">${week.map((n,j)=>j===0&&due?`<button class="now" onclick="dueStart()" aria-label="Heute ${real[0]} Wiederholungen und ${fresh[0]} erste Wiederholungen fällig, nächste 10 wiederholen">${col(j)}</button>`:`<div${j===0?' class="now"':''}>${col(j)}</div>`).join('')}</div>
- <div class="stackKey"><span><i class="real"></i>Wiederholung</span><span><i class="fresh"></i>Frisch gelernt, erste Wiederholung</span></div>
+ <div class="forecast" aria-label="Fällige Aufgaben der nächsten sieben Tage">${week.map((n,j)=>j===0&&due?`<button class="now" onclick="dueStart()" aria-label="Heute ${real[0]} Wiederholungen und ${fresh[0]} erste Wiederholungen fällig, nächste 10 wiederholen">${col(j)}</button>`:`<div${j===0?' class="now"':''}>${col(j)}</div>`).join('')}<div class="later" aria-label="${later} Aufgaben erst in mehr als einer Woche fällig"><b>${later}</b><span class="col" style="height:${Math.max(4,Math.min(100,Math.round(later*100/max)))}%"><i class="later" style="flex:1"></i></span><small>Später</small></div></div>
+ <div class="stackKey"><span><i class="real"></i>Wiederholung</span><span><i class="fresh"></i>Frisch gelernt, erste Wiederholung</span><span><i class="later"></i>Später: in mehr als 7 Tagen</span></div>
  ${due?`<button class="primary wide dueGo" onclick="dueStart()">${icon('play')} Nächste ${Math.min(10,due)} wiederholen</button>`:''}
  <div class="stackTiles"><div><b>${m.streak}</b><small>${m.streak===1?'Tag':'Tage'} in Folge</small></div><div><b>${lastWeek}</b><small>Karten in 7 Tagen</small></div><div><b>${solid}</b><small>sicher, 3+ Wochen</small></div></div>
  <div class="begun"><div class="strip"><span>Begonnen</span><b>${begun} von ${act.length}</b></div><i class="bar"><i style="width:${act.length?begun*100/act.length:0}%"></i></i></div></section>`

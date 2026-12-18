@@ -65,3 +65,7 @@ KI-Audio (Kokoro) für ganze Texte mit eigener Stimme je Person. Von einer Karte
 ## Erledigt in Version 41
 
 Beim Wörterlernen über „Beispiele“ Sätze aus den Texten und andere Karten mit demselben chinesischen Wort ansehen und mit dem Zurückpfeil in der Übung weitermachen.
+
+## Erledigt in Version 42
+
+Im Stapel sehen, wohin gewusste Karten wandern: Säule „Später“ für alles, was erst nach einer Woche fällig wird.
