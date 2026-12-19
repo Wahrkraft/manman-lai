@@ -64,7 +64,11 @@ function page(route,n,html){const back=menuPath(route);exampleSerial++;closeStud
 voice=null;stopSpeech()
 document.body?.classList?.toggle('focus',focusViews.includes(route));$('nav').innerHTML=navigation(({today:0,practice:1,0:1,1:2,2:2,tutor:3,3:4,settings:5})[n])
 $('app').innerHTML=(!local?'<div class="notice">Speichern im Browser nicht möglich. Bitte sichere deine Daten vor dem Schließen.</div>':'')+'<div id="msg" role="status"></div>'+back+html;scrollTo(0,0)}
-const today=()=>new Date().toLocaleDateString('sv-SE')
+// Lerntag: beginnt um 5:00 Uhr (Ortszeit des Geräts). Bis 4:59 Uhr zählt alles zum Vortag.
+const dayStartHour=5
+const dayOf=(t=Date.now())=>{const d=new Date(t);if(d.getHours()<dayStartHour)d.setDate(d.getDate()-1);return d.toLocaleDateString('sv-SE')}
+const dayStart=day=>{const [y,m,d]=day.split('-').map(Number);return new Date(y,m-1,d,dayStartHour).getTime()}
+const today=()=>dayOf()
 function list(m,free=false){return order(m,free)}
 function mixed(){return variedRound(canSpeak()?[0,1,2]:[0,2],10)}
 function home(target=home){let summary=run?finishRun():"";if(scene&&scene!=="home")setTimeout(sync,0);

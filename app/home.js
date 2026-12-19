@@ -31,7 +31,7 @@ const firstReview=s=>Array.isArray(s?.f)&&s.f[2]<=1
 // later: Aufgaben, die erst nach diesen 7 Tagen fällig werden (gut gewusste Karten springen oft dorthin).
 function weekSplit(now=new Date()){
  audioSeen=audioSignature()
- const ends=Array.from({length:7},(_,i)=>new Date(now.getFullYear(),now.getMonth(),now.getDate()+i+1).getTime())
+ const ends=Array.from({length:7},(_,i)=>dayStart(dayAt(i+1,dayOf(+now))))
  const real=ends.map(()=>0),fresh=ends.map(()=>0),ok=audioFilter()
  let later=0
  for(const c of db.cards)if(active(c))c.s.forEach((s,m)=>{
@@ -70,7 +70,7 @@ function homeStats(p,m){
  <div class="begun"><div class="strip"><span>Begonnen</span><b>${begun} von ${act.length}</b></div><i class="bar"><i style="width:${act.length?begun*100/act.length:0}%"></i></i></div></section>`
 }
 function dashboard(p,count,m){
- const date=new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})
+ const date=new Date(today()+'T12:00:00').toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})
  const g=targets(),hard=hardTasks().length
  const goal=g.type==='time'?duration(m.now.time).replace(/ \d+ s$/,'')+' / '+g.minutes+' min':m.now.n+'/'+g.cards
  const n=p.tasks.length
@@ -102,7 +102,7 @@ function practice(){
 // Tagesbilanz „Heute geübt“: alle Bewertungen von heute (alle Geräte), je Aufgabe (Karte und Richtung).
 // Neu = für diese Aufgabe gab es an früheren Tagen keine Bewertung und der Lernstand ist heute entstanden; nur die erste Bewertung heute zählt als neu.
 // Ergebnis aus dem Ereignis (e[4]); ältere Ereignisse ohne Ergebnis: Nochmal bleibt heute, Schwer nur bei heute neuen Aufgaben.
-function dayEnd(){const d=new Date();d.setHours(24,0,0,0);return d.getTime()}
+function dayEnd(){return dayStart(dayAt(1))}
 function todayReport(){
  const day=today(),alias=aliasMap(),id=x=>alias.get(x)??x,before=new Set(),events=[]
  for(const [key,x] of Object.entries(db.sessions||{})){

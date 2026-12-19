@@ -753,18 +753,35 @@ console.log('Zurückstellen in der Nachrunde und manuelles Aufheben OK')
  console.log('Tagesbilanz Heute geübt OK')
 }
 
-// Tagesintervalle sind ab 6:00 Uhr des Zieltags fällig, Lernschritte im Minutenbereich nicht.
+// Lerntag beginnt um 5:00 Uhr: bis 4:59 Uhr zählt alles zum Vortag. Tagesintervalle sind ab 5:00 Uhr
+// des Lerntags fällig, in den der Termin fällt; Lernschritte im Minutenbereich bleiben minutengenau.
 {
  const d=sim('');await wait()
- assert.equal(d("dueAt({days:2,due:new Date(2026,0,5,22,10).getTime()})"),new Date(2026,0,5,6).getTime())
- assert.equal(d("dueAt({days:1,due:new Date(2026,0,5,3,0).getTime()})"),new Date(2026,0,5,6).getTime())
+ const T=(...x)=>new Date(...x).getTime()
+ assert.equal(d(`dayOf(${T(2026,0,5,4,59)})`),'2026-01-04')
+ assert.equal(d(`dayOf(${T(2026,0,5,5,0)})`),'2026-01-05')
+ assert.equal(d(`dayOf(${T(2026,0,5,23,59)})`),'2026-01-05')
+ assert.equal(d(`dayOf(${T(2026,0,1,0,30)})`),'2025-12-31')
+ assert.equal(d("dayStart('2026-01-05')"),T(2026,0,5,5))
+ assert.equal(d("today()===dayOf(Date.now())"),true)
+ // Bewertet am Abend oder nach Mitternacht (noch Vortag): +1 Tag = nächster Lerntag ab 5:00 Uhr.
+ assert.equal(d(`dueAt({days:2,due:${T(2026,0,5,22,10)}})`),T(2026,0,5,5))
+ assert.equal(d(`dueAt({days:1,due:${T(2026,0,5,3,0)}})`),T(2026,0,4,5))
+ assert.equal(d(`dueAt({days:1,due:${T(2026,0,5,5,0)}})`),T(2026,0,5,5))
  assert.equal(d("dueAt({days:0,due:12345})"),12345)
- // Heute 23:00 fällig: ab 6:00 übbar, Lernschritt im Minutenbereich erst zur Uhrzeit.
- d("const late=new Date();late.setHours(23,0,0,0);for(const c of db.cards)c.s=[null,null,null];db.cards[0].s[0]={r:2,days:2,due:+late,t:Date.now()-2*86400000,f:[2,5,3,0,2,0]};db.cards[1].s[0]={r:0,days:0,due:+late,t:Date.now(),f:[0.4,6,1,1,1,0]}")
- const six=new Date();six.setHours(6,0,0,0)
- const nowLate=Date.now()>=+new Date(new Date().setHours(23,0,0,0))
- assert.equal(d("orderedCards([0]).filter(x=>x.kind===0).map(x=>x.i).join()"),nowLate?'0,1':Date.now()>=+six?'0':'')
- console.log('Fälligkeit ab 6 Uhr OK')
+ // Stapel: Tagesgrenzen um 5:00 Uhr. Um 0:30 Uhr gehört der 6.1. ab 5:00 noch zu „Morgen“.
+ d(`for(const c of db.cards)c.s=[null,null,null];db.cards[0].s[0]={r:2,days:1,due:${T(2026,0,6,9)},t:${T(2026,0,5,9)},f:[2,5,3,0,2,0]};db.cards[1].s[0]={r:2,days:1,due:${T(2026,0,5,23)},t:${T(2026,0,4,23)},f:[2,5,3,0,2,0]}`)
+ assert.equal(d(`(w=>w.real.map((n,j)=>n+w.fresh[j]).slice(0,3).join())(weekSplit(new Date(${T(2026,0,6,0,30)})))`),'1,1,0')
+ assert.equal(d(`(w=>w.real.map((n,j)=>n+w.fresh[j]).slice(0,3).join())(weekSplit(new Date(${T(2026,0,6,5,0)})))`),'2,0,0')
+ assert.equal(d(`nextWeek(new Date(${T(2026,0,6,0,30)})).slice(0,3).join()`),'1,1,0')
+ // Heute fällig: ab Beginn des Lerntags übbar, Lernschritt im Minutenbereich erst zur Uhrzeit.
+ d("const late=dayStart(today())+18*3600000;for(const c of db.cards)c.s=[null,null,null];db.cards[0].s[0]={r:2,days:2,due:late,t:Date.now()-2*86400000,f:[2,5,3,0,2,0]};db.cards[1].s[0]={r:0,days:0,due:late,t:Date.now(),f:[0.4,6,1,1,1,0]}")
+ const nowLate=d("Date.now()>=dayStart(today())+18*3600000")
+ assert.equal(d("orderedCards([0]).filter(x=>x.kind===0).map(x=>x.i).join()"),nowLate?'0,1':'0')
+ // Neuzeichnen der Startseite zum nächsten Tagesbeginn.
+ d("for(const c of db.cards)c.s=[null,null,null];watchPlan()")
+ assert.equal(d("planRefreshAt===dayStart(dayAt(1))"),true)
+ console.log('Lerntag ab 5 Uhr OK')
 }
 
 // Tageslimit für neue Wörter: Standard 10, einstellbar, ohne Limit möglich; nur im Tagestraining.
