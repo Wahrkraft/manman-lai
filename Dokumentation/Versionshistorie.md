@@ -4,6 +4,14 @@ Bis Version 27 als ChatGPT-Site (Projekt-ID appgprj_6b1d755cad408191af3582150fd3
 
 Stand 14.12.2026. Versionsnummern und Commits stammen aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Das Quellcodearchiv enthält nur die oben genannte aktuelle Fassung.
 
+## Version 48 · Textlektion um einzelne Wörter ergänzen · 19.12.2026
+
+- Anlass: Wer eine aus einem Text erstellte Lektion um ein Wort ergänzen wollte, musste die ganze Lernliste erneut übernehmen. Karten wurden dabei nicht doppelt angelegt, aber es entstand eine zweite Lektion mit demselben Namen, alle Karten zählten als „2× importiert“ (höhere Gewichtung) und gelernte Karten wurden erneut bevorzugt abgefragt.
+- Lernliste: Einträge, die schon in der Lektion des Textes sind, tragen den Hinweis „in der Lektion“. Der Knopf heißt dann „Neue Wörter zur Lektion hinzufügen“ und schickt nur die neuen Einträge in die Importvorschau.
+- Importvorschau: „Zur Lektion ‚…‘ hinzufügen“ ist vorgewählt. Neue Wörter kommen in die vorhandene Lektion und werden bevorzugt geübt; Karten, die schon darin sind, bleiben unverändert. Abgewählt lässt sich wie bisher eine eigene Lektion anlegen. Die Lektionsbilanz zählt die neuen Wörter dazu.
+- node Tests/start.cjs bestanden, Test für Ergänzen, unveränderte Gewichtung und Priorität sowie eigene Lektion ergänzt (fiktive Daten).
+- Offen: Gerätetest auf iPhone, iPad und Windows.
+
 ## Version 47 · Import: gleiches Pinyin erkennen und zusammenführen · 19.12.2026
 
 - Anlass: In „Wortschatz prüfen“ standen viele Kartenpaare. Im echten Lernstand (1.763 Karten) gibt es 150 Pinyin-Wörter mit mehreren Karten, meist durch wiederholte Importe mit leicht anderer Übersetzung („wǒ · ich“ und „wǒ · ich, mich“). Bei 108 Paaren steht im Sprechtext dasselbe Wort, bei 137 ein anderes (dàn · aber und dàn · Ei).

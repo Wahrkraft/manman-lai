@@ -146,6 +146,13 @@ async function textFile(el){
  finally{el.value=''}
 }
 const textLesson=id=>lessons().find(([,l])=>l.text===id)
+// Lektion des Textes, der gerade in der Importvorschau liegt.
+function textTarget(){return textPending&&textStore()[textPending]?textLesson(textPending):undefined}
+// Pinyin-Schlüssel der Karten, die schon in der Lektion dieses Textes sind.
+function textKnown(id){
+ const l=textLesson(id)
+ return new Set(l?db.cards.filter(c=>inGroup(c,l[0])).map(c=>glossKey(c.p)):[])
+}
 function texts(){
  const all=Object.values(textStore()).filter(t=>!t.removed).sort((a,b)=>b.t-a.t)
  page(texts,1,`${wordNav(3)}<section class="panel"><h2>Text einfügen</h2>
@@ -188,11 +195,12 @@ function textView(id,focus=-1){
 }
 function textList(id){
  const t=textStore()[id],box=$('txList');if(!box||!t)return
- const list=t.liste||[],on=list.filter(e=>e.on).length
+ const list=t.liste||[],on=list.filter(e=>e.on).length,inL=textKnown(id),l=textLesson(id)
+ const fresh=textRows(t).filter(e=>!inL.has(entryKey(e))).length
  box.innerHTML=`<h2>Lernliste · ${on} ausgewählt</h2>
  ${list.length?'':'<p>Noch leer. Tippe im Text Wörter an oder übernimm ganze Sätze mit ＋.</p>'}
- ${list.map((e,k)=>`<div class="entry txItem"><input type="checkbox" aria-label="${esc(e.p)} auswählen" ${e.on?'checked':''} onchange="textCheck('${id}',${k},this.checked)"><div><b>${esc(e.p)}</b><input value="${esc(e.d)}" aria-label="Deutsche Bedeutung" placeholder="Deutsche Bedeutung ergänzen" onchange="textMeaning('${id}',${k},this.value)"></div><button class="plain" aria-label="${esc(e.p)} entfernen" onclick="textDrop('${id}',${k})">✕</button></div>`).join('')}
- ${list.length?`<div class="row"><button class="primary" onclick="textToLesson('${id}')" ${on?'':'disabled'}>Als Lektion übernehmen</button><button onclick="textAll('${id}',${on<list.length})">${on<list.length?'Alle auswählen':'Alle abwählen'}</button></div>`:''}`
+ ${list.map((e,k)=>`<div class="entry txItem"><input type="checkbox" aria-label="${esc(e.p)} auswählen" ${e.on?'checked':''} onchange="textCheck('${id}',${k},this.checked)"><div><b>${esc(e.p)}</b>${inL.has(entryKey(e))?' <small>in der Lektion</small>':''}<input value="${esc(e.d)}" aria-label="Deutsche Bedeutung" placeholder="Deutsche Bedeutung ergänzen" onchange="textMeaning('${id}',${k},this.value)"></div><button class="plain" aria-label="${esc(e.p)} entfernen" onclick="textDrop('${id}',${k})">✕</button></div>`).join('')}
+ ${list.length?`<div class="row"><button class="primary" onclick="textToLesson('${id}')" ${(l?fresh:on)?'':'disabled'}>${l?'Neue Wörter zur Lektion hinzufügen':'Als Lektion übernehmen'}</button><button onclick="textAll('${id}',${on<list.length})">${on<list.length?'Alle auswählen':'Alle abwählen'}</button></div>`:''}`
 }
 function textCheck(id,k,v){const t=textStore()[id];if(!t?.liste?.[k])return;t.liste[k].on=v;textSave();textList(id)}
 function textMeaning(id,k,v){const t=textStore()[id];if(!t?.liste?.[k]||han.test(v))return;t.liste[k].d=v.trim();textSave()}
@@ -289,8 +297,8 @@ function textSpeak(id,i,all){
 function textRows(t){return (t.liste||[]).filter(e=>e.on&&e.p.trim()&&e.d.trim())}
 async function textToLesson(id){
  const t=textStore()[id];if(!t)return
- const rows=textRows(t)
- if(!rows.length){$('msg').textContent='Bitte ergänze für die ausgewählten Einträge eine deutsche Bedeutung.';scrollTo(0,0);return}
+ const inL=textKnown(id),rows=textRows(t).filter(e=>!inL.has(entryKey(e)))
+ if(!rows.length){$('msg').textContent=inL.size&&textRows(t).length?'Alle ausgewählten Einträge sind schon in der Lektion.':'Bitte ergänze für die ausgewählten Einträge eine deutsche Bedeutung.';scrollTo(0,0);return}
  const q=s=>'"'+String(s).replaceAll('"','""')+'"'
  imports()
  // Sprechtext Base64-kodiert, damit im Eingabefeld keine Schriftzeichen erscheinen.
