@@ -1,5 +1,7 @@
 # Erzeugt KI-Aufnahmen für Audioaufträge aus der App (Kokoro 1.1-zh, vier Stimmen A–D).
 # Die App legt Aufträge unter audio/auftraege/ ab und lädt fertige Pakete aus audio/pakete/.
+# Pro Aufnahme rechnet der Runner gut eine Sekunde. Jeder fertige Auftrag wird sofort gespeichert,
+# damit bei großen Aufträgen nichts verloren geht, falls die Laufzeit nicht reicht.
 name: KI-Audio
 on:
   push:
@@ -14,7 +16,7 @@ env:
 jobs:
   audio:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -38,26 +40,29 @@ jobs:
           curl -fsSL -o modell/tokenizer.json "$base/tokenizer.json"
           for v in zf_001 zm_010 zf_003 zm_009; do curl -fsSL -o modell/$v.bin "$base/voices/$v.bin"; done
           ls -la modell
-      - name: Aufträge bearbeiten
+      - name: Aufträge bearbeiten und einzeln speichern
         env:
           MANMAN_MODEL: ${{ github.workspace }}/modell
         run: |
+          git config user.name "manman-kokoro"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Neuester Stand zuerst, damit ein wartender Lauf keine schon erledigten Aufträge wiederholt.
+          git pull -q --rebase
           mkdir -p audio/pakete audio/erledigt
           shopt -s nullglob
           for job in audio/auftraege/*.json; do
+            [ -f "$job" ] || continue
             name=$(basename "$job" .json)
             echo "::group::$name"
             python -B werkzeuge/Kokoro.py "$job" | tail -n 5
             mv audio/auftraege/"$name"-Audio-*.json audio/pakete/ 2>/dev/null || true
             git mv "$job" audio/erledigt/ 2>/dev/null || mv "$job" audio/erledigt/
+            git add -A audio
+            if ! git diff --cached --quiet; then
+              git commit -q -m "KI-Audio erzeugt · $name"
+              for try in 1 2 3 4; do git pull -q --rebase && git push -q && break; sleep $((try*5)); done
+            fi
             echo "::endgroup::"
           done
-      - name: Ergebnisse speichern
-        run: |
-          git config user.name "manman-kokoro"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A audio
-          git diff --cached --quiet && exit 0
-          git commit -m "KI-Audio erzeugt"
-          git pull --rebase
-          git push
+          # Falls ein Push oben scheiterte: am Ende noch einmal versuchen, sonst schlägt der Lauf sichtbar fehl.
+          if [ -n "$(git log @{u}..HEAD --oneline)" ]; then git pull -q --rebase && git push -q; fi

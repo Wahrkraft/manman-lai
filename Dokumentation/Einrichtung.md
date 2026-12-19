@@ -28,7 +28,7 @@ Auf **einem** verbundenen Gerät: Einstellungen → „Sicherungen und Export“
 Hinweis: Die Startkarten der App werden dabei mit dem Import zusammengeführt. Hattest du Startkarten gelöscht, tauchen sie wieder auf und können erneut gelöscht werden.
 
 ## 6. KI-Aufnahmen für eigene Karten
-Einstellungen → „KI-Audio verwalten“ → „Eigene Aufnahmen vorbereiten“ → Stimmen wählen → **„Auftrag an GitHub senden“**. GitHub erzeugt die Aufnahmen mit Kokoro (meist 5–15 Minuten, beim ersten Mal länger). Danach auf jedem Gerät **„Neue Aufnahmen von GitHub laden“**.
+Einstellungen → „KI-Audio verwalten“ → „Eigene Aufnahmen vorbereiten“ → Stimmen wählen → **„Auftrag an GitHub senden“**. GitHub erzeugt die Aufnahmen mit Kokoro, gut eine Sekunde pro Aufnahme. Große Aufträge (etwa ein ganzes Vokabelpaket mit allen vier Stimmen) schickt die App in Teilen zu je etwa 15 Minuten und nennt die Gesamtdauer. Danach auf jedem Gerät **„Neue Aufnahmen von GitHub laden“**; fertige Teile lassen sich schon laden, während der Rest noch läuft. Einfach später erneut tippen.
 
 Der bisherige Weg über Windows (`Werkzeuge/KI-Audio.cmd`) funktioniert weiterhin.
 

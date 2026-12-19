@@ -49,7 +49,7 @@ function packPanel(){
  <p>Wähle die gewünschte Stimme. Der Auftrag enthält nur Pinyin und Sprechtexte für fehlende Aufnahmen im gesamten Wortschatz.</p>
  <label class="voicePicker">Stimmen<select id="exportVoices">${options([['ABCD','Alle vier'],...aiVoices.slice(0,4).map(([v,n])=>[v.slice(-1),n])],'ABCD')}</select></label>
  ${ghConfig()?`<button class="wide primary" onclick="sendRequest(this)">Auftrag an GitHub senden</button>
- <p>GitHub erzeugt die Aufnahmen mit Kokoro in deinem Daten-Repository. Das dauert meist 5 bis 15 Minuten. Danach hier „Neue Aufnahmen von GitHub laden“ tippen, auf jedem Gerät einmal.</p>`:''}
+ <p>GitHub erzeugt die Aufnahmen mit Kokoro in deinem Daten-Repository, gut eine Sekunde pro Aufnahme. Große Aufträge gehen in Teilen. Danach hier „Neue Aufnahmen von GitHub laden“ tippen, auf jedem Gerät einmal.</p>`:''}
  <button class="wide" onclick="exportRequest()">Audioauftrag als Datei speichern</button>
  <p>Alternativ die Auftragsdatei auf dem Windows-PC auf „KI-Audio.cmd“ ziehen und das erzeugte Audiopaket hier laden.</p></details>
  ${ghConfig()?'<button class="wide primary" onclick="pullPacks(this)">Neue Aufnahmen von GitHub laden</button>':''}
@@ -106,15 +106,35 @@ async function storeAudioPack(data){
   if($('packCount'))$('packCount').textContent=packCount()
   return rows.size
 }
+// GitHub braucht gut eine Sekunde pro Aufnahme. Große Aufträge gehen in Teilen zu höchstens 800 Aufnahmen
+// (etwa 15 Minuten), damit fertige Teile schon geladen werden können und ein Abbruch wenig kostet.
+function requestParts(items,max=800){
+ const parts=[];let part=[],size=0
+ for(const item of items){
+  if(part.length&&size+item.voices.length>max){parts.push(part);part=[];size=0}
+  part.push(item);size+=item.voices.length
+ }
+ if(part.length)parts.push(part)
+ return parts
+}
+function requestMinutes(items){return Math.max(5,Math.ceil(items.reduce((n,x)=>n+x.voices.length,0)*1.2/60/5)*5)}
 async function sendRequest(btn){
  const items=requestLines($('exportVoices').value),note=$('packNote')
  if(!items.length)return note.textContent='Für diese Auswahl fehlen keine Aufnahmen mit Sprechtext.'
  btn.disabled=true;note.textContent='Auftrag wird gesendet …'
+ const parts=requestParts(items),stamp=Date.now()
+ let sent=0
  try{
-  const name='Mandarin-'+Date.now()
-  await ghPut('audio/auftraege/'+name+'.json',stringify({type:'manman-request-1',items}),'Audioauftrag · '+items.length+' Sprechtexte')
-  note.textContent=items.length+' Sprechtexte an GitHub gesendet. Die Aufnahmen sind in etwa 5 bis 15 Minuten bereit.'
- }catch{note.textContent='Senden nicht möglich. Prüfe Verbindung und Schlüssel.'}
+  for(const [i,part] of parts.entries()){
+   const name='Mandarin-'+stamp+(parts.length>1?'-Teil-'+String(i+1).padStart(2,'0'):'')
+   await ghPut('audio/auftraege/'+name+'.json',stringify({type:'manman-request-1',items:part}),'Audioauftrag · '+part.length+' Sprechtexte'+(parts.length>1?' · Teil '+(i+1)+' von '+parts.length:''))
+   sent++
+  }
+  const minutes=requestMinutes(items)
+  note.textContent=parts.length>1
+   ?items.length+' Sprechtexte in '+parts.length+' Teilen an GitHub gesendet. Alles zusammen dauert etwa '+minutes+' Minuten. Fertige Teile lassen sich schon vorher laden.'
+   :items.length+' Sprechtexte an GitHub gesendet. Die Aufnahmen sind in etwa '+minutes+' bis '+(minutes+10)+' Minuten bereit.'
+ }catch{note.textContent=sent?sent+' von '+parts.length+' Teilen gesendet. Für den Rest später erneut senden.':'Senden nicht möglich. Prüfe Verbindung und Schlüssel.'}
  finally{btn.disabled=false}
 }
 async function pullPacks(btn){
