@@ -210,14 +210,17 @@ function add(){
  const origin=!repair&&$('exampleOrigin')?.dataset?.key
  const parent=origin?db.cards.findIndex(c=>String(skillId(c))===origin):-1
  if(origin&&parent<0)return alert('Die Ausgangskarte wurde geändert. Bitte öffne ihre Beispiele erneut.')
- const linked=[],knownCount=batch.filter(c=>existing.has(pair(c))).length
+ const linked=[]
+ let knownCount=batch.filter(c=>existing.has(pair(c))).length
  let create=!repair&&$('makeLesson').checked
  let name=$('lessonTitle').value.trim().slice(0,80)||'Übung vom '+new Date().toLocaleDateString('de-DE')
  let id=create?newGroup(name,true):'',stamp=Date.now()
- for(let c of batch){
+ const choices=batch.map((c,n)=>!repair&&!existing.has(pair(c))&&$('twin'+n)?.value||'')
+ for(let [n,c] of batch.entries()){
  let old=existing.get(pair(c))
  if(old){if(!old.a&&c.a)old.a=c.a}
- else {old={...c,t:Date.now(),groups:[]};db.cards.push(old)}
+ else if(choices[n]&&(old=importInto(c,choices[n],existing)))knownCount++
+ else {old={...c,t:Date.now(),groups:[]};db.cards.push(old);existing.set(pair(old),old)}
  if(!repair)prioritize(old,stamp)
  if(parent>=0&&old!==db.cards[parent]&&linked.length<3)linked.push(db.cards.indexOf(old))
  if(id)attach(old,id)
@@ -233,16 +236,18 @@ function renderPending(skipped,offline){
  const warnings=importWarnings(batch)
  let known=new Map(db.cards.map(c=>[pair(c),c]))
  let fresh=batch.filter(c=>!known.has(pair(c))).length,updated=pending.length-fresh
+ const similar=batch.map(c=>repair||known.has(pair(c))?[]:twins(c)),twinCount=similar.filter(l=>l.length).length
  let identical=lessons().find(([k,l])=>l.imported&&batch.every(c=>known.get(pair(c))?.groups?.includes(k))&&db.cards.filter(c=>inGroup(c,k)).length===batch.length)
  $('preview').innerHTML=`<hr><h3>${fresh} neu · ${batch.length-fresh} schon vorhanden</h3>
  <p>${updated} mit neuem Audio · ${skipped} doppelte oder ungültige Zeilen</p>
+ ${twinCount?`<p class="notice">${twinCount} ${twinCount===1?'neue Zeile hat':'neue Zeilen haben'} dasselbe Pinyin wie eine vorhandene Karte. Bei gleichem Wort ist das Zusammenführen vorgewählt. Prüfe die Auswahl bei den markierten Einträgen.</p>`:''}
  ${offline?'<p class="notice">Sprachmodell konnte nicht geladen werden. Versuche die Vorschau erneut oder ergänze das Audio später.</p>':''}
  <div ${repair||!batch.length?'hidden':''}>
  <label class="choice">Als eigene Lektion speichern<input type="checkbox" id="makeLesson" ${!identical?'checked':''} onchange="$('lessonTitle').disabled=!this.checked"></label>
  <input id="lessonTitle" maxlength="80" aria-label="Name der Lektion" value="${esc(suggestedTitle||'Übung vom '+new Date().toLocaleDateString('de-DE'))}" ${identical?'disabled':''}>
  <p>${identical?'Diese Liste entspricht „'+esc(identical[1].name)+'“. Für ein neues Gespräch kannst du trotzdem eine eigene Lektion anlegen.':'Bekannte Karten behalten alle Bewertungen. Eine Karte zählt einmal pro Importlektion.'}</p><p>Beim Übernehmen zählen auch vorhandene Karten zum aktuellen Import. Bereits gelernte Karten kommen nach den fälligen Wiederholungen einmal bevorzugt dran.</p></div>
  ${batch.length?`<button id="confirmList" class="primary" onclick="add()" ${!pending.length&&repair?'disabled':''}>Jetzt übernehmen</button>`:''}
- ${batch.map((c,i)=>`<div class="entry"><div><small>${known.has(pair(c))?'Vorhanden':'Neu'}${warnings[i]?' · '+warnings[i]:''}</small><br><b>${esc(c.p)}</b><br>${esc(c.d)}</div>${c.a?`<button onclick="tryVoice(${i})" aria-label="Hörprobe ${esc(c.p)}">${icon('sound')} Hörprobe</button>`:'<small>Ohne Audio</small>'}</div>`).join('')}`
+ ${batch.map((c,i)=>`<div class="entry"><div><small>${known.has(pair(c))?'Vorhanden':similar[i].length?'Gleiches Pinyin':'Neu'}${warnings[i]?' · '+warnings[i]:''}</small><br><b>${esc(c.p)}</b><br>${esc(c.d)}</div>${c.a?`<button onclick="tryVoice(${i})" aria-label="Hörprobe ${esc(c.p)}">${icon('sound')} Hörprobe</button>`:'<small>Ohne Audio</small>'}${similar[i].length?twinChoice(c,i,similar[i]):''}</div>`).join('')}`
 }
 let suggestedTitle=''
 async function preview(onlyAudio=false,title=''){
