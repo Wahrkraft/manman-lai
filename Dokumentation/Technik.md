@@ -20,7 +20,7 @@ design.js/design.css: Rahmen und Einstellungen. layout.js/layout.css: ruhiges La
 - Textblock (Eingabe): `{manman:'text', v:1, id, titel, quelle, teil, teile, zeilen:[[Sprecher, Pinyin, Deutsch, Hanzi, {Kontext}]], glossar:{schlüssel:[Bedeutung, Hanzi, Schreibung]}, auswahl:[schlüssel | "#n"], anmerkung}`. Hanzi dienen nur als Sprechtext.
 
 ## KI-Audio
-Die App legt Aufträge (`manman-request-1`) unter `audio/auftraege/` im Daten-Repository ab. Die Action `kokoro.yml` (aus `daten-vorlage/`) lädt Kokoro 1.1-zh ONNX (Revision fest, im Cache), führt `werkzeuge/Kokoro.py` aus und legt Pakete (`manman-audio-1`) unter `audio/pakete/` ab. Die App lädt neue Pakete per Blob-SHA und merkt sich geladene Pakete je Gerät.
+Die App legt Aufträge (`manman-request-1`) unter `audio/auftraege/` im Daten-Repository ab. Die Action `kokoro.yml` (aus `daten-vorlage/`) lädt Kokoro 1.1-zh ONNX (Revision fest, im Cache), führt `werkzeuge/Kokoro.py` aus und legt Pakete (`manman-audio-1`) unter `audio/pakete/` ab. Die App lädt neue Pakete per Blob-SHA und merkt sich geladene Pakete je Gerät. Große Aufträge teilt `requestParts` (personal.js) in Dateien zu höchstens 800 Aufnahmen (`…-Teil-01.json` usw.), weil der Runner gut eine Sekunde pro Aufnahme braucht. Die Action speichert jeden fertigen Auftrag sofort (Commit und Push je Auftrag), holt vor dem Start den neuesten Stand und läuft bis 350 Minuten.
 
 ## Unterschiede zur ChatGPT-Site (v27)
 Ersetzt wurden: Anmeldung über das ChatGPT-Konto, Worker mit D1-Datenbank (`/api/state`, `/api/backups`), Auslieferung von Wörterbuch und MP3s über den Worker. Der übrige Code ist unverändert übernommen.

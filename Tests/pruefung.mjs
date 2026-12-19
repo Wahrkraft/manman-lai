@@ -430,6 +430,17 @@ console.log('Zurückstellen in der Nachrunde und manuelles Aufheben OK')
  const job=JSON.parse(repos.get('daten-K').blobs.get(sent[1]))
  assert.equal(job.type,'manman-request-1');assert(job.items.some(x=>x.a==='我喜欢喝茶。'&&x.voices==='AB'))
  assert.equal((await k("ghList('audio/pakete')")).length,0)
+ // Große Aufträge gehen in Teilen zu höchstens 800 Aufnahmen.
+ assert.equal(k("requestParts([{voices:'ABCD'},{voices:'ABCD'},{voices:'AB'},{voices:'ABCD'}],8).map(p=>p.length).join()"),'2,2')
+ assert.equal(k("requestParts([{voices:'ABCD'}],2).map(p=>p.length).join()"),'1')
+ k("for(let i=0;i<450;i++)db.cards.push({p:'cè shì '+i,d:'Test '+i,a:'测试'+i,s:[null,null,null],groups:[],t:1});preferences()")
+ k("$('exportVoices').value='ABCD'")
+ await k("sendRequest({})")
+ const parts=[...repos.get('daten-K').paths].filter(([p])=>/^audio\/auftraege\/Mandarin-\d+-Teil-\d\d\.json$/.test(p))
+ assert.equal(parts.length,3)
+ const sizes=parts.map(([,sha])=>JSON.parse(repos.get('daten-K').blobs.get(sha)).items.reduce((n,x)=>n+x.voices.length,0))
+ assert(sizes.every(n=>n<=800));assert(sizes.reduce((a,b)=>a+b)>=1800)
+ assert.match(k("$('packNote').textContent"),/in 3 Teilen/)
  console.log('Audioauftrag über GitHub OK')
 }
 

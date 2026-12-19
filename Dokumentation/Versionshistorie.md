@@ -4,6 +4,15 @@ Bis Version 27 als ChatGPT-Site (Projekt-ID appgprj_6b1d755cad408191af3582150fd3
 
 Stand 14.12.2026. Versionsnummern und Commits stammen aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Das Quellcodearchiv enthält nur die oben genannte aktuelle Fassung.
 
+## Version 46 · KI-Audio: große Aufträge in Teilen · 19.12.2026
+
+- Anlass: Für die zuletzt importierten Vokabelpakete gab es keine KI-Aufnahmen, die App sprach mit der Gerätestimme. Im Lernstand fehlen für 1.689 Sprechtexte die Aufnahmen, mit allen vier Stimmen 6.756 Aufnahmen.
+- Messlauf in der Action: 60 Wörter × 4 Stimmen in 4,5 Minuten, also gut 1 Sekunde pro Aufnahme. Der ganze Wortschatz bräuchte gut 2 Stunden; die Action brach bisher nach 90 Minuten ab und speicherte erst am Ende.
+- App: „Auftrag an GitHub senden“ teilt große Aufträge in Teile zu höchstens 800 Aufnahmen (`requestParts`, etwa 15 Minuten je Teil) und nennt die voraussichtliche Dauer (`requestMinutes`). Fertige Teile lassen sich schon laden, während der Rest noch läuft.
+- Daten-Repository (`kokoro.yml`, auch in `daten-vorlage/`): jeder fertige Auftrag wird sofort gespeichert, der Lauf holt vorher den neuesten Stand, Laufzeit bis 350 Minuten.
+- node Tests/start.cjs bestanden, Test für die Aufteilung ergänzt. Action auf dem Zweig mit zwei Teilaufträgen geprüft.
+- Offen: Auftrag für den ganzen Wortschatz senden und Pakete auf iPhone, iPad und Windows laden.
+
 ## Version 45 · Fällig ab 6:00 Uhr, Tagesbilanz mit Fortschritt · 18.12.2026
 
 - Karten mit einem Abstand von mindestens einem Tag sind ab 6:00 Uhr des Zieltags fällig, gleich zu welcher Uhrzeit sie bewertet wurden („+1 Tag“ = morgen ab 6:00). Damit ist morgens klar, wie viel heute ansteht, und alles unter „Heute“ ist sofort übbar. Lernschritte im Minutenbereich (Nochmal, Schwer bei frisch gelernten Karten) bleiben minutengenau. Gespeicherte Termine bleiben unverändert; die App liest sie nur so (`dueAt`).
