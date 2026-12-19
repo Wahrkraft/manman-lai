@@ -212,21 +212,26 @@ function add(){
  if(origin&&parent<0)return alert('Die Ausgangskarte wurde geändert. Bitte öffne ihre Beispiele erneut.')
  const linked=[]
  let knownCount=batch.filter(c=>existing.has(pair(c))).length
- let create=!repair&&$('makeLesson').checked
+ // Text mit vorhandener Lektion: neue Wörter kommen in diese Lektion, Karten darin bleiben unverändert.
+ const target=!repair&&!origin&&textTarget(),join=!!target&&!!$('joinLesson')?.checked
+ let create=!repair&&!join&&$('makeLesson').checked
  let name=$('lessonTitle').value.trim().slice(0,80)||'Übung vom '+new Date().toLocaleDateString('de-DE')
- let id=create?newGroup(name,true):'',stamp=Date.now()
+ let id=join?target[0]:create?newGroup(name,true):'',stamp=Date.now(),added=0,addedKnown=0
  const choices=batch.map((c,n)=>!repair&&!existing.has(pair(c))&&$('twin'+n)?.value||'')
  for(let [n,c] of batch.entries()){
  let old=existing.get(pair(c))
  if(old){if(!old.a&&c.a)old.a=c.a}
  else if(choices[n]&&(old=importInto(c,choices[n],existing)))knownCount++
  else {old={...c,t:Date.now(),groups:[]};db.cards.push(old);existing.set(pair(old),old)}
- if(!repair)prioritize(old,stamp)
+ const already=join&&inGroup(old,id)
+ if(!repair&&!already)prioritize(old,stamp)
  if(parent>=0&&old!==db.cards[parent]&&linked.length<3)linked.push(db.cards.indexOf(old))
+ if(join&&!already){added++;if(old.s.some(Boolean))addedKnown++}
  if(id)attach(old,id)
  }
  if(linked.length)setExamples(parent,[...linked,...selectedExamples(parent)])
- if(id)db.lessons[id].summary={fresh:batch.length-knownCount,known:knownCount}
+ if(join){const l=db.lessons[id],s=l.summary||{fresh:0,known:0};l.summary={fresh:s.fresh+added-addedKnown,known:s.known+addedKnown};l.t=Date.now()}
+ else if(id)db.lessons[id].summary={fresh:batch.length-knownCount,known:knownCount}
  if(id)linkText(id);else textPending=''
  clearPending();save();if(currentMenu?.view===imports)currentMenu=null
  if(parent>=0)return examples(parent)
@@ -237,15 +242,18 @@ function renderPending(skipped,offline){
  let known=new Map(db.cards.map(c=>[pair(c),c]))
  let fresh=batch.filter(c=>!known.has(pair(c))).length,updated=pending.length-fresh
  const similar=batch.map(c=>repair||known.has(pair(c))?[]:twins(c)),twinCount=similar.filter(l=>l.length).length
+ const target=!repair&&textTarget(),inTarget=target?batch.filter(c=>known.get(pair(c))?.groups?.includes(target[0])).length:0
  let identical=lessons().find(([k,l])=>l.imported&&batch.every(c=>known.get(pair(c))?.groups?.includes(k))&&db.cards.filter(c=>inGroup(c,k)).length===batch.length)
  $('preview').innerHTML=`<hr><h3>${fresh} neu · ${batch.length-fresh} schon vorhanden</h3>
  <p>${updated} mit neuem Audio · ${skipped} doppelte oder ungültige Zeilen</p>
  ${twinCount?`<p class="notice">${twinCount} ${twinCount===1?'neue Zeile hat':'neue Zeilen haben'} dasselbe Pinyin wie eine vorhandene Karte. Bei gleichem Wort ist das Zusammenführen vorgewählt. Prüfe die Auswahl bei den markierten Einträgen.</p>`:''}
  ${offline?'<p class="notice">Sprachmodell konnte nicht geladen werden. Versuche die Vorschau erneut oder ergänze das Audio später.</p>':''}
  <div ${repair||!batch.length?'hidden':''}>
+ ${target?`<label class="choice">Zur Lektion „${esc(target[1].name)}“ hinzufügen<input type="checkbox" id="joinLesson" checked onchange="$('ownLesson').hidden=this.checked"></label><p>${inTarget?inTarget+' '+(inTarget===1?'Karte ist':'Karten sind')+' schon in dieser Lektion und '+(inTarget===1?'bleibt':'bleiben')+' unverändert. ':''}Neue Wörter kommen dazu und werden bevorzugt geübt.</p>`:''}
+ <div id="ownLesson" ${target?'hidden':''}>
  <label class="choice">Als eigene Lektion speichern<input type="checkbox" id="makeLesson" ${!identical?'checked':''} onchange="$('lessonTitle').disabled=!this.checked"></label>
  <input id="lessonTitle" maxlength="80" aria-label="Name der Lektion" value="${esc(suggestedTitle||'Übung vom '+new Date().toLocaleDateString('de-DE'))}" ${identical?'disabled':''}>
- <p>${identical?'Diese Liste entspricht „'+esc(identical[1].name)+'“. Für ein neues Gespräch kannst du trotzdem eine eigene Lektion anlegen.':'Bekannte Karten behalten alle Bewertungen. Eine Karte zählt einmal pro Importlektion.'}</p><p>Beim Übernehmen zählen auch vorhandene Karten zum aktuellen Import. Bereits gelernte Karten kommen nach den fälligen Wiederholungen einmal bevorzugt dran.</p></div>
+ <p>${identical?'Diese Liste entspricht „'+esc(identical[1].name)+'“. Für ein neues Gespräch kannst du trotzdem eine eigene Lektion anlegen.':'Bekannte Karten behalten alle Bewertungen. Eine Karte zählt einmal pro Importlektion.'}</p><p>Beim Übernehmen zählen auch vorhandene Karten zum aktuellen Import. Bereits gelernte Karten kommen nach den fälligen Wiederholungen einmal bevorzugt dran.</p></div></div>
  ${batch.length?`<button id="confirmList" class="primary" onclick="add()" ${!pending.length&&repair?'disabled':''}>Jetzt übernehmen</button>`:''}
  ${batch.map((c,i)=>`<div class="entry"><div><small>${known.has(pair(c))?'Vorhanden':similar[i].length?'Gleiches Pinyin':'Neu'}${warnings[i]?' · '+warnings[i]:''}</small><br><b>${esc(c.p)}</b><br>${esc(c.d)}</div>${c.a?`<button onclick="tryVoice(${i})" aria-label="Hörprobe ${esc(c.p)}">${icon('sound')} Hörprobe</button>`:'<small>Ohne Audio</small>'}${similar[i].length?twinChoice(c,i,similar[i]):''}</div>`).join('')}`
 }

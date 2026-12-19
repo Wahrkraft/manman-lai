@@ -42,6 +42,10 @@ Bis zu drei persönliche Beispiele auswählen, bearbeiten und importieren. Eine 
 
 Beschriftete Zurückpfeile führen zum aufrufenden Menü. Wortsuche, Filter und Scrollposition werden beim Rücksprung wiederhergestellt.
 
+## Erledigt in Version 48
+
+Eine aus einem Text erstellte Lektion um einzelne Wörter ergänzen, ohne zweite Lektion und ohne Doppelzählung.
+
 ## Erledigt in Version 27
 
 Vokabeln nach Bestätigung aus der laufenden Runde nehmen und frühestens am Folgetag mit niedrigster Priorität anbieten.
