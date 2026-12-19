@@ -56,6 +56,54 @@ function aliasMap(){
 function rememberHistory(c,old){
  c.aliases=[...new Set([...(c.aliases||[]),...(old.aliases||[]),skillId(old)])].filter(k=>k!==skillId(c))
 }
+// Gleiches Pinyin (ohne Satzzeichen und Leerzeichen): Gleiche Schriftzeichen im internen Sprechtext
+// sprechen für dasselbe Wort. Fehlt der Sprechtext, entscheiden gemeinsame deutsche Wörter.
+const pinKey=s=>cleanTerm(s).replaceAll(' ','')
+const hanOnly=s=>(s||'').replace(/[^\u3400-\u9fff]/g,'')
+const fillers=new Set('der die das den dem des ein eine einen einem einer und oder sich zu für mit von in an auf ja es etw jmd'.split(' '))
+const meaningWords=s=>new Set(cleanTerm(s).split(' ').filter(w=>w.length>1&&!fillers.has(w)))
+function sameWord(a,b){
+ const x=hanOnly(a.a),y=hanOnly(b.a)
+ if(x&&y)return x===y
+ const w=meaningWords(b.d)
+ return [...meaningWords(a.d)].some(t=>w.has(t))
+}
+// Vorhandene Karten mit gleichem Pinyin, wahrscheinlichste zuerst (höchstens drei).
+function twins(c,cards=db.cards){
+ const k=pinKey(c.p),mine=meaningWords(c.d)
+ return cards.filter(o=>pinKey(o.p)===k&&pair(o)!==pair(c))
+  .map(o=>({o,id:skillId(o),same:sameWord(c,o),hits:[...meaningWords(o.d)].filter(t=>mine.has(t)).length}))
+  .sort((a,b)=>b.same-a.same||b.hits-a.hits).slice(0,3)
+}
+// Vorschlag: zusammenführen, wenn es wohl dasselbe Wort ist. Die neue Übersetzung ersetzt die alte nur,
+// wenn sie alle bisherigen Bedeutungen enthält und mehr bietet. Sonst bleibt sie als weitere Formulierung.
+function twinDefault(c,list){
+ const best=list[0]
+ if(!best?.same)return ''
+ const mine=meaningWords(c.d),theirs=meaningWords(best.o.d)
+ return best.id+([...theirs].every(t=>mine.has(t))&&mine.size>theirs.size?':new':':keep')
+}
+function twinChoice(c,n,list){
+ const pick=twinDefault(c,list),short=s=>s.length>40?s.slice(0,39)+'…':s
+ const opts=list.flatMap(({o,id})=>[[id+':keep','Zusammenführen, „'+short(o.d)+'“ bleibt'],[id+':new','Zusammenführen, neue Übersetzung ersetzt „'+short(o.d)+'“']])
+ return `<label class="twinChoice">Gleiches Pinyin wie ${list.map(({o})=>'„'+esc(o.d)+'“').join(', ')}<select id="twin${n}">${options([...opts,['','Als eigene Karte anlegen']],pick)}</select></label>`
+}
+// Übernimmt eine Importzeile in eine vorhandene Karte. Lernstand, Lektionen und Markierungen bleiben erhalten.
+function importInto(c,choice,existing){
+ const [id,how]=String(choice).split(':'),j=db.cards.findIndex(o=>String(skillId(o))===id||(o.aliases||[]).some(k=>String(k)===id))
+ if(j<0)return null
+ const old=db.cards[j],x=make([old.p,c.d,old.a||c.a])
+ if(how==='new'&&cleanTerm(old.d)!==cleanTerm(c.d)&&!existing.has(pair(x))){
+  mergeFlags(x,old);rememberHistory(x,old)
+  x.variants=[...new Set([...(x.variants||[]),old.p+' – '+old.d])]
+  x.addedAt=introducedAt(old);x.s=old.s;x.t=Date.now()
+  db.gone[pair(old)]=x.t;db.cards[j]=x;existing.delete(pair(old));existing.set(pair(x),x)
+  return x
+ }
+ if(cleanTerm(old.d)!==cleanTerm(c.d))old.variants=[...new Set([...(old.variants||[]),c.p+' – '+c.d])]
+ if(!old.a&&c.a)old.a=c.a
+ return old
+}
 function issues(){
  let pairs=[],seen=new Set(),words=new Map(),similar=new Map(),tones=[],audio=[],stale=[]
  function offer(i,j,why){
@@ -67,7 +115,7 @@ function issues(){
  let key=folded(c.p),g=cleanTerm(c.d),exact=cleanTerm(c.p).replaceAll(' ','')
  for(let i of words.get(key)||[]){
  let other=db.cards[i],same=cleanTerm(other.p).replaceAll(' ','')===exact
- offer(i,j,!same?'Unterschiedliche Töne':cleanTerm(other.d)===g?'Schreibvariante':'Gleiches Pinyin · Bedeutung prüfen')
+ offer(i,j,!same?'Unterschiedliche Töne':cleanTerm(other.d)===g?'Schreibvariante':sameWord(other,c)?'Gleiches Pinyin · wohl dasselbe Wort':'Gleiches Pinyin · wohl andere Bedeutung')
  }
  if(!words.has(key))words.set(key,[])
  words.get(key).push(j)
@@ -84,6 +132,8 @@ function issues(){
  let last=Math.max(...c.s.map(s=>s?.t||0))
  if(last&&Date.now()-last>=30*86400000&&active(c))stale.push(j)
  })
+ const rank=why=>['Schreibvariante','Gleiches Pinyin · wohl dasselbe Wort'].indexOf(why)>>>0
+ pairs.sort((a,b)=>rank(a[2])-rank(b[2]))
  return {pairs,tones,audio,stale}
 }
 function accountBar(title){return `<div class="strip"><h2>${title}</h2><button onclick="library()">Vokabeln</button></div>`}

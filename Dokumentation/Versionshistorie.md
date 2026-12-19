@@ -4,6 +4,15 @@ Bis Version 27 als ChatGPT-Site (Projekt-ID appgprj_6b1d755cad408191af3582150fd3
 
 Stand 14.12.2026. Versionsnummern und Commits stammen aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Das Quellcodearchiv enthält nur die oben genannte aktuelle Fassung.
 
+## Version 47 · Import: gleiches Pinyin erkennen und zusammenführen · 19.12.2026
+
+- Anlass: In „Wortschatz prüfen“ standen viele Kartenpaare. Im echten Lernstand (1.763 Karten) gibt es 150 Pinyin-Wörter mit mehreren Karten, meist durch wiederholte Importe mit leicht anderer Übersetzung („wǒ · ich“ und „wǒ · ich, mich“). Bei 108 Paaren steht im Sprechtext dasselbe Wort, bei 137 ein anderes (dàn · aber und dàn · Ei).
+- Importvorschau: Zeilen, deren Pinyin (ohne Satzzeichen und Leerzeichen, mit Tonzeichen) schon im Wortschatz steht, sind als „Gleiches Pinyin“ markiert und zeigen die vorhandenen Übersetzungen. Auswahl je Zeile: zusammenführen und die bisherige Übersetzung behalten (die neue wird weitere Formulierung), zusammenführen mit der neuen Übersetzung (die alte wird weitere Formulierung) oder als eigene Karte anlegen.
+- Vorschlag: Zusammenführen ist vorgewählt, wenn der interne Sprechtext dieselben Schriftzeichen hat, ohne Sprechtext bei gemeinsamen deutschen Wörtern. Die neue Übersetzung ist vorgewählt, wenn sie alle bisherigen Bedeutungen enthält und mehr bietet. Beim Zusammenführen bleiben Lernstand, Lektionen und Markierungen; die Karte zählt zum neuen Import.
+- Wortschatz prüfen: Paare mit gleichem Pinyin heißen jetzt „wohl dasselbe Wort“ oder „wohl andere Bedeutung“; wahrscheinliche Dubletten stehen vorn.
+- node Tests/start.cjs bestanden, Test für Erkennung, Vorschlag, Zusammenführung, Abgleich und Prüfliste ergänzt (fiktive Daten). Browserprüfung der Vorschau in iPhone-Breite.
+- Offen: Die vorhandenen Paare im Wortschatz werden weiter einzeln unter „Wortschatz prüfen“ zusammengeführt. Gerätetest auf iPhone, iPad und Windows.
+
 ## Version 46 · KI-Audio: große Aufträge in Teilen · 19.12.2026
 
 - Anlass: Für die zuletzt importierten Vokabelpakete gab es keine KI-Aufnahmen, die App sprach mit der Gerätestimme. Im Lernstand fehlen für 1.689 Sprechtexte die Aufnahmen, mit allen vier Stimmen 6.756 Aufnahmen.

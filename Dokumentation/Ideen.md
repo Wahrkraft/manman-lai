@@ -73,3 +73,7 @@ Im Stapel sehen, wohin gewusste Karten wandern: Säule „Später“ für alles,
 ## Erledigt in Version 44
 
 Tagesbilanz auf der Startseite: was heute wiederholt und neu gelernt wurde, was heute bleibt und was verschoben wurde.
+
+## Erledigt in Version 47
+
+Beim Import neue Zeilen mit gleichem Pinyin wie eine vorhandene Karte erkennen, vergleichen und zusammenführen.

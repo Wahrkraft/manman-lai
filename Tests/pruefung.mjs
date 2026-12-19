@@ -763,3 +763,38 @@ console.log('Zurückstellen in der Nachrunde und manuelles Aufheben OK')
  assert.equal(d('newToday()+"/"+newAllowance()'),'2/0')
  console.log('Tageslimit neue Wörter OK')
 }
+
+// Import: gleiches Pinyin wie eine vorhandene Karte wird erkannt, verglichen und auf Wunsch zusammengeführt (fiktive Daten).
+{
+ const t=sim('');await wait()
+ t(`sync=()=>{};db=upgrade({cards:[make(['wǒ','ich','我']),make(['dàn','aber','但']),make(['dàn','Ei','蛋']),make(['kàn','sehen',''])],log:{}})
+ db.cards[0].s=[{days:5,due:Date.now()+1e9,t:Date.now()-1000,r:2},null,null];db.cards[0].star={on:true,t:5}
+ var before=structuredClone(db)
+ repair=false;batch=[make(['Wǒ!','ich, mich','我']),make(['dàn','jedoch','但']),make(['dàn','Morgengrauen','旦']),make(['kàn','anschauen','看'])];pending=[]
+ var tw=batch.map(c=>twins(c))`)
+ // Gleiche Schriftzeichen im Sprechtext gehen vor, ohne Sprechtext zählen gemeinsame deutsche Wörter.
+ assert.equal(t("tw.map((l,n)=>twinDefault(batch[n],l).split(':')[1]||'-').join()"),'new,keep,-,-')
+ assert.equal(t("tw[1][0].o.d+'/'+tw[2].length"),'aber/2')
+ assert(t("sameWord(make(['kàn','sehen','']),make(['kàn','sehen, lesen','']))&&!sameWord(make(['kàn','sehen','']),make(['kàn','lesen','']))"))
+ t("renderPending(0,false)")
+ assert.equal(t("($('preview').innerHTML.match(/class=\"twinChoice\"/g)||[]).length"),4)
+ assert(t("$('preview').innerHTML.includes('4 neue Zeilen haben dasselbe Pinyin')&&!/[\\u3400-\\u9fff]/.test($('preview').innerHTML)"))
+ const id0=t("String(skillId(db.cards[0]))")
+ t("batch.forEach((c,n)=>$('twin'+n).value=twinDefault(c,tw[n]));$('twin3').value=tw[3][0].id+':keep';$('makeLesson').checked=true;$('lessonTitle').value='Test';add()")
+ assert.equal(t('db.cards.length'),5) // nur „Morgengrauen“ ist neu
+ // Neue Übersetzung: Lernstand, Markierung und Verlauf bleiben, die alte Fassung wird zur weiteren Formulierung.
+ assert(t(`db.cards[0].d==='ich, mich'&&db.cards[0].p==='wǒ'&&db.cards[0].s[0].days===5&&db.cards[0].star.on&&db.cards[0].aliases.map(String).includes('${id0}')&&db.cards[0].variants.includes('wǒ – ich')&&db.gone['wǒ|ich']>0`))
+ assert(t("db.cards[1].d==='aber'&&db.cards[1].variants.includes('dàn – jedoch')&&db.cards[2].d==='Ei'&&!db.cards[2].variants"))
+ assert(t("db.cards[3].a==='看'&&db.cards[3].variants.includes('kàn – anschauen')"))
+ const L=t("lessons()[0][0]")
+ assert(t(`db.cards.filter(c=>inGroup(c,'${L}')).length===4&&db.lessons['${L}'].summary.known===3&&db.lessons['${L}'].summary.fresh===1`))
+ // Abgleich mit einem älteren Stand holt die ersetzte Karte nicht zurück.
+ assert(t("merge(before,db).cards.filter(c=>c.p==='wǒ').map(c=>c.d).join()==='ich, mich'&&merge(db,before).cards.filter(c=>c.p==='wǒ').length===1"))
+ // Ohne Auswahl entsteht wie bisher eine eigene Karte.
+ t("batch=[make(['kàn','lesen','看'])];$('twin0').value='';add()")
+ assert.equal(t('db.cards.length'),6)
+ // Wortschatz prüfen: wahrscheinliche Dubletten stehen vorn.
+ assert.equal(t("issues().pairs[0][2]"),'Gleiches Pinyin · wohl dasselbe Wort')
+ assert(t("issues().pairs.some(p=>p[2]==='Gleiches Pinyin · wohl andere Bedeutung')"))
+ console.log('Import mit gleichem Pinyin OK')
+}
