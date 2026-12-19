@@ -1,5 +1,5 @@
 function nextWeek(now=new Date()){
- const ends=Array.from({length:7},(_,i)=>new Date(now.getFullYear(),now.getMonth(),now.getDate()+i+1).getTime())
+ const ends=Array.from({length:7},(_,i)=>dayStart(dayAt(i+1,dayOf(+now))))
  const counts=ends.map(()=>0),ok=audioFilter()
  for(const c of db.cards)if(active(c))c.s.forEach((s,m)=>{
   if(!s||m===1&&!ok(c))return
@@ -153,7 +153,7 @@ function stats(){
  if(flagged(c,'known')){levels[4]++;continue}let a=c.s.filter(Boolean),min=Math.min(...a.map(s=>s.days))
  levels[!a.length?0:min===0?1:!c.s[0]||c.a&&!c.s[1]||min<7?2:min<30?3:4]++
  }
- let heat='',start=dayAt(-((new Date().getDay()+6)%7)-51*7)
+ let heat='',start=dayAt(-((new Date(today()+'T12:00:00').getDay()+6)%7)-51*7)
  for(let i=0;i<364;i++){
  let d=dayAt(i,start),n=m.days[d]?.n||0
  heat+='<i title="'+date(d)+' · '+n+' Karten" class="heat'+(d>day?'Future':n>=20?4:n>=10?3:n>=5?2:n?1:0)+'"></i>'

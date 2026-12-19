@@ -65,10 +65,8 @@ function dailyNext(){
 }
 let planRefreshAt=Infinity
 function watchPlan(){
- let midnight=new Date()
- midnight.setHours(24,0,0,0)
  let now=Date.now()
- planRefreshAt=midnight.getTime()
+ planRefreshAt=dayStart(dayAt(1))
  for(let c of db.cards)if(chosen(c))for(let state of c.s)if(state&&dueAt(state)>now)planRefreshAt=Math.min(planRefreshAt,dueAt(state))
 }
 function refreshToday(){

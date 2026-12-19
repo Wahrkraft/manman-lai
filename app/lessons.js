@@ -102,13 +102,13 @@ function prioritize(c,stamp){
 function revisit(c){return (c.revisitAt||0)>(c.finishedAt||0)}
 function finishRevisit(c){if(revisit(c))c.finishedAt=c.revisitAt}
 
-// Tagesintervalle (days ≥ 1) sind ab 6:00 Uhr des Zieltags fällig, gleich zu welcher Uhrzeit bewertet wurde.
-// Lernschritte im Minutenbereich (days 0) bleiben minutengenau. Gespeicherte Termine bleiben unverändert.
-const dayStartHour=6
+// Tagesintervalle (days ≥ 1) sind ab Beginn des Lerntags fällig, in den der gespeicherte Termin fällt (5:00 Uhr,
+// siehe dayStart), gleich zu welcher Uhrzeit bewertet wurde. Lernschritte im Minutenbereich (days 0) bleiben
+// minutengenau. Gespeicherte Termine bleiben unverändert.
 function dueAt(s){
  if(!s)return Infinity
  if(!(s.days>=1))return s.due
- const d=new Date(s.due);d.setHours(dayStartHour,0,0,0);return d.getTime()
+ return dayStart(dayOf(s.due))
 }
 // Fällige Richtungen einzeln planen. Neue Karten und Auffrischungen
 // erhalten pro Runde genau eine Aufgabe, auch im gemischten Training.

@@ -4,6 +4,15 @@ Bis Version 27 als ChatGPT-Site (Projekt-ID appgprj_6b1d755cad408191af3582150fd3
 
 Stand 14.12.2026. Versionsnummern und Commits stammen aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Das Quellcodearchiv enthält nur die oben genannte aktuelle Fassung.
 
+## Version 49 · Lerntag beginnt um 5:00 Uhr · 20.12.2026
+
+- Anlass: Kurz nach Mitternacht standen schon alle neuen Wörter des Tages bereit, die Wiederholungen aber erst ab 6:00 Uhr. Der Kalendertag wechselte um 0:00 Uhr, die Fälligkeit um 6:00 Uhr.
+- Neu: Ein Lerntag beginnt einheitlich um 5:00 Uhr (Ortszeit des Geräts). Bis 4:59 Uhr zählt alles zum Vortag: Tageslimit für neue Wörter, Tagesziel, „Heute geübt“, Serie, Stapel und Fortschritt. Um 5:00 Uhr beginnt der neue Tag auf einen Schlag, die Startseite zeichnet sich dann neu.
+- Wiederholungen mit Tagesabstand sind ab 5:00 Uhr des Lerntags fällig, in den ihr Termin fällt. Wer nach Mitternacht übt („+1 Tag“), bekommt die Karte am selben Morgen ab 5:00 Uhr, also am nächsten Lerntag. Lernschritte im Minutenbereich bleiben minutengenau. Gespeicherte Termine und das Datenformat bleiben unverändert.
+- Bereits gespeicherte Übungstage behalten ihr Kalenderdatum; nur neue Bewertungen werden dem Lerntag zugeordnet.
+- node Tests/start.cjs bestanden (auch mit den Zeitzonen Europe/Berlin und America/Los_Angeles), Test für Lerntag, Fälligkeit, Stapelgrenzen und Neuzeichnen ergänzt.
+- Offen: Gerätetest auf iPhone, iPad und Windows.
+
 ## Version 48 · Textlektion um einzelne Wörter ergänzen · 19.12.2026
 
 - Anlass: Wer eine aus einem Text erstellte Lektion um ein Wort ergänzen wollte, musste die ganze Lernliste erneut übernehmen. Karten wurden dabei nicht doppelt angelegt, aber es entstand eine zweite Lektion mit demselben Namen, alle Karten zählten als „2× importiert“ (höhere Gewichtung) und gelernte Karten wurden erneut bevorzugt abgefragt.
