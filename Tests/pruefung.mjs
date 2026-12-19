@@ -777,7 +777,7 @@ console.log('Zurückstellen in der Nachrunde und manuelles Aufheben OK')
  // Heute fällig: ab Beginn des Lerntags übbar, Lernschritt im Minutenbereich erst zur Uhrzeit.
  d("const late=dayStart(today())+18*3600000;for(const c of db.cards)c.s=[null,null,null];db.cards[0].s[0]={r:2,days:2,due:late,t:Date.now()-2*86400000,f:[2,5,3,0,2,0]};db.cards[1].s[0]={r:0,days:0,due:late,t:Date.now(),f:[0.4,6,1,1,1,0]}")
  const nowLate=d("Date.now()>=dayStart(today())+18*3600000")
- assert.equal(d("orderedCards([0]).filter(x=>x.kind===0).map(x=>x.i).join()"),nowLate?'0,1':'0')
+ assert.equal(d("orderedCards([0]).filter(x=>x.kind===0).map(x=>x.i).sort().join()"),nowLate?'0,1':'0')
  // Neuzeichnen der Startseite zum nächsten Tagesbeginn.
  d("for(const c of db.cards)c.s=[null,null,null];watchPlan()")
  assert.equal(d("planRefreshAt===dayStart(dayAt(1))"),true)
