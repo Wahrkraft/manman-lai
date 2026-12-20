@@ -2,9 +2,9 @@
 const fs=require('fs'),path=require('path'),read=f=>fs.readFileSync(path.join(__dirname,f),'utf8')
 const out=path.join(__dirname,'dist')
 const lines=JSON.parse(read('kokoro/lines.json'))
-const modules=['layout','care','tone','personal','PLAYBACK','menus','design','home','settings','vault','single','studio','coach','memory','planner','tutor','daily','lessons','wortschatz','convert','importer','word','texte','beispiel','stats','audio','github','sync']
+const modules=['layout','care','tone','personal','PLAYBACK','menus','design','home','settings','vault','single','studio','coach','memory','planner','tutor','daily','lessons','wortschatz','convert','importer','word','texte','beispiel','stats','motivation','audio','github','sync']
 const playback=read('recordings.js').replace('KOKORO_LINES',()=>JSON.stringify(lines))
-const styles=['care','single','studio','planner','daily','lessons','stats','design','layout','texte','beispiel'].map(n=>read(n+'.css')).join('')
+const styles=['care','single','studio','planner','daily','lessons','stats','design','layout','texte','beispiel','motivation'].map(n=>read(n+'.css')).join('')
 const script='/*'+read('FSRS-LICENSE.txt')+'*/\n'+read('fsrs.js')+'\n;/*'+read('ZIP-LICENSE.txt')+'*/\n'+read('zip.js')+'\n;'+modules.map(n=>n==='PLAYBACK'?playback:read(n+'.js')).join('\n')+'\ninit()\n</script>'
 let html=read('index.html').replace('</style>',()=>styles+'</style>').replace(/init\(\)\r?\n<\/script>/,()=>script)
 if(!html.includes('function sync()')||!html.includes('function ghConfig()'))throw Error('Build unvollständig')

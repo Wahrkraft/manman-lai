@@ -81,3 +81,7 @@ Tagesbilanz auf der Startseite: was heute wiederholt und neu gelernt wurde, was 
 ## Erledigt in Version 47
 
 Beim Import neue Zeilen mit gleichem Pinyin wie eine vorhandene Karte erkennen, vergleichen und zusammenführen.
+
+## Erledigt in Version 50
+
+Meilensteine in Stufen mit Erfolge-Seite, frei wählbare Ruhetage, Wochenserie, Wortschatz-Kurve mit Prognose und Monatsrückblick.

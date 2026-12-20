@@ -4,6 +4,17 @@ Bis Version 27 als ChatGPT-Site (Projekt-ID appgprj_6b1d755cad408191af3582150fd3
 
 Stand 14.12.2026. Versionsnummern und Commits stammen aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Das Quellcodearchiv enthält nur die oben genannte aktuelle Fassung.
 
+## Version 50 · Meilensteine, Ruhetage, Wochenserie und Monatsrückblick · 20.12.2026
+
+- Anlass: Vergleich mit beliebten Lernapps. Die sechs Abzeichen lagen weit auseinander, zählten fast nur Mengen, und ein verpasster Tag setzte die Serie auf null.
+- Meilensteine in Stufen (Fortschritt › Erfolge): sieben Reihen (Wortschatz sicher, Sprechen, Hören, Dranbleiben, Lerntage, Lernzeit, Übungen) mit je 5 bis 7 Stufen, Fortschrittsbalken bis zur nächsten Stufe und Datum jeder erreichten Stufe. Die bisherigen Abzeichen bleiben als benannte Stufen erhalten (Losgelegt, Drangeblieben, Ausdauer, Gutes Gehör, Im Gespräch, Tausender). Dazu „Besondere Momente“: Lektion gemeistert, Fehler besiegt, Frei gesprochen, Ein Monat dabei. Nach einer Runde erscheinen neu erreichte Stufen in der Feier. Die Startseite zeigt unter „Dein Stapel“ den nächsten Meilenstein.
+- Ruhetage: beim Tagesziel bis zu zwei Wochentage frei wählbar. An Ruhetagen reißt die Serie nicht (sie verlängert sich aber auch nicht). Im Wochenbild und im Lernjahr sind Ruhetage schraffiert.
+- Wochenserie: Wochen in Folge (Montag bis Sonntag) mit mindestens 5 Lerntagen, Ruhetage zählen mit. Anzeige auf der Startseite, beim Tagesziel und unter Erfolge.
+- Fortschritt › Monat: Wortschatz-Kurve der sicheren Wörter über 12 Wochen mit Prognose für die nächste Stufe, darunter der Monatsrückblick (Lerntage, Lernzeit, Übungen, Trefferquote, neue sichere Wörter, erreichte Meilensteine, neu gelernte und heute sichere Wörter), mit ‹ › durch frühere Monate. „Gezielt wiederholen“ steht jetzt unter Stärken.
+- Daten: neu und optional sind `goal.rest` (Ruhetage) und `snap` (sichere Wörter je Tag, Zusammenführung mit dem Maximum je Tag). Alte Sicherungen bleiben importierbar. Vor der ersten Aufzeichnung wird die Kurve aus dem heutigen Lernstand geschätzt und gestrichelt gezeigt.
+- node Tests/start.cjs bestanden, Test für Ruhetage, Wochenserie, Stufen mit Datum, Feier, Wortschatzstände, Zusammenführung, Prognose, Monatsrückblick und Tagesziel-Formular ergänzt (fiktive Daten). Browserprüfung in iPhone-Breite.
+- Offen: Gerätetest auf iPhone, iPad und Windows. Meilensteine für Tutorstunden, Texte und Tontraining brauchen eine eigene Erfassung, die es noch nicht gibt.
+
 ## Version 49 · Lerntag beginnt um 5:00 Uhr · 20.12.2026
 
 - Anlass: Kurz nach Mitternacht standen schon alle neuen Wörter des Tages bereit, die Wiederholungen aber erst ab 6:00 Uhr. Der Kalendertag wechselte um 0:00 Uhr, die Fälligkeit um 6:00 Uhr.

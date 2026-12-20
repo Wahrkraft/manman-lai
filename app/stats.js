@@ -21,7 +21,7 @@ function targets(){return db.goal||{type:'cards',cards:10,minutes:10,t:0}}
 function mergeStats(a,b){
  let sessions={...a.sessions}
  for(let [k,v] of Object.entries(b.sessions||{}))if(/^\d{4}-\d\d-\d\d:[a-f0-9-]{36}$/.test(k)&&v.v>(sessions[k]?.v||0))sessions[k]=v
- return {sessions,goal:(b.goal?.t||0)>(a.goal?.t||0)?b.goal:a.goal}
+ return {sessions,goal:(b.goal?.t||0)>(a.goal?.t||0)?b.goal:a.goal,snap:mergeSnap(a,b)}
 }
 function bucket(d=today()){
  db.sessions??={}
@@ -79,17 +79,17 @@ function metrics(){let alias=aliasMap();
  let key=alias.get(e[0])??e[0];let item=trouble.get(key)||{ok:0,n:0,miss:[0,0,0]}
  item.n++;if(e[2]>=2)item.ok++;else item.miss[e[1]]++;trouble.set(key,item)
  }}
- let now=day(today()),total=0,best=0,longest=0,chain=0,prev,passive=0
+ let now=day(today()),total=0,best=0,longest=0,chain=0,prev,passive=0,rest=restDays()
  for(let k of Object.keys(days).sort()){
  let x=days[k];x.n=x.rated+x.passive;passive+=x.passive;total+=x.n;best=Math.max(best,x.n)
  if(!x.n)continue
- chain=prev&&dayAt(1,prev)===k?chain+1:1;prev=k;longest=Math.max(longest,chain)
+ chain=prev&&bridged(prev,k,rest)?chain+1:1;prev=k;longest=Math.max(longest,chain)
  }
- let streak=prev===today()||prev===dayAt(-1)?chain:0
+ let streak=prev&&(prev===today()||bridged(prev,today(),rest))?chain:0
  let problems=db.cards.flatMap((c,i)=>{let u=trouble.get(skillId(c));return u&&u.ok<u.n?[{...u,i,m:u.miss.indexOf(Math.max(...u.miss))}]:[]}).sort((a,b)=>a.ok/a.n-b.ok/b.n||b.n-a.n)
  let g=targets(),hit=(g.type==='time'||now.n>=g.cards)&&(g.type==='cards'||now.time>=60000*g.minutes)
- let badges=[['🌱','Losgelegt','Erste Karte',total,1],['🔥','Drangeblieben','Lerntage in Folge',longest,7],['🎧','Gutes Gehör','Sichere Hörantworten',ratings.filter(e=>e[1]===1&&e[2]>=2).length,100],['💬','Im Gespräch','Sichere Sprechantworten',ratings.filter(e=>!e[1]&&e[2]>=2).length,250],['🏅','Ausdauer','Lerntage in Folge',longest,30],['🏆','Tausender','Geübte Karten',total,1000]]
- return {days,now,total,passive,ratings,trouble,audio,time,replays,early,best,longest,streak,hit,badges,problems}
+ const out={days,now,total,passive,ratings,trouble,audio,time,replays,early,best,longest,streak,hit,problems,week:weekInfo(days,rest)}
+ return Object.assign(out,mileState(out))
 }
 function meter(label,value,n,max,color='#128775'){
  return `<div class="strip"><span>${label}</span><b>${value}</b></div><div class="progress"><div style="background:${color};width:${max?Math.min(100,n*100/max):0}%"></div></div>`
@@ -100,7 +100,11 @@ function goalPanel(m,edit=false){
  ${g.type==='time'?'':meter('Karten',x.n+' / '+g.cards,x.n,g.cards)}
  ${g.type==='cards'?'':meter('Lernzeit',duration(x.time)+' / '+g.minutes+' min',x.time,60000*g.minutes,'#976024')}
  <small>${x.rated} selbst bewertet · ${x.passive} nur gehört</small>
- ${edit?'':`<hr><div class="strip"><b>🔥 ${m.streak} ${m.streak===1?'Tag':'Tage'} in Folge</b><button onclick="stats()">Statistik</button></div>`}</section>`
+ ${edit?'':`<hr><div class="strip"><b>🔥 ${m.streak} ${m.streak===1?'Tag':'Tage'} in Folge · 📅 ${m.week.streak} ${m.week.streak===1?'Woche':'Wochen'}</b><button onclick="stats()">Statistik</button></div>${!x.n&&isRest(today())?'<small>Heute ist Ruhetag. Deine Serie bleibt erhalten.</small>':''}`}</section>`
+}
+function nextHint(m){
+ const n=nextMilestone(m)
+ return n?`<div class="nextMile"><small>Nächster Meilenstein</small><b>${esc(n.text)}</b><small>noch ${n.left}</small></div>`:''
 }
 function editGoal(){
  let g=targets()
@@ -110,18 +114,20 @@ function editGoal(){
  <label id="timeField">Minuten am Tag<input required id="timeGoal" type="number" inputmode="numeric" min="1" max="720" value="${Number(g.minutes)}"></label>
  <label class="choice">Neue Wörter pro Tag<select id="freshGoal">${options([['','Kein Limit'],...[3,5,10,15,20,30].map(n=>[String(n),n+' Wörter'])],g.fresh===null?'':String(newLimit()))}</select></label>
  <p>Das Limit gilt nur für das Tagestraining: Nie gezeigte Karten kommen erst nach allen Wiederholungen und höchstens so viele am Tag. Vorgezogene Karten, freie Runden und Lektionen sind ausgenommen.</p>
+ ${restPicker()}
  <p>Bei „Beides“ erreichst du das Tagesziel, sobald beide Balken voll sind. Für deine Serie genügt eine bewertete oder vollständig gehörte Karte.</p>
  <div class="row"><button class="primary">Speichern</button><button type="button" onclick="menuBack()">Abbrechen</button></div></form></div>`)
  $('kind').value=g.type;goalFields()
 }
 function goalFields(){for(let [f,k,v] of [['cardField','countGoal','time'],['timeField','timeGoal','cards']])$(f).hidden=$(k).disabled=$('kind').value===v}
-function setGoal(){const f=$('freshGoal')?.value;db.goal={type:$('kind').value,cards:+$('countGoal').value||10,minutes:+$('timeGoal').value||10,fresh:f===''?null:f==null?targets().fresh:+f,t:Date.now()};save();if(currentMenu?.view===editGoal&&menuTrail.length)returnMenu();else stats()}
+function setGoal(){if(readRest().length>restMax)return alert('Bitte wähle höchstens '+restMax+' Ruhetage.');const f=$('freshGoal')?.value;db.goal={type:$('kind').value,cards:+$('countGoal').value||10,minutes:+$('timeGoal').value||10,fresh:f===''?null:f==null?targets().fresh:+f,rest:readRest(),t:Date.now()};save();if(currentMenu?.view===editGoal&&menuTrail.length)returnMenu();else stats()}
 function finishRun(){
  if(!run)return ''
- tick(false);let r=run;lastHard=r.bad.map(q=>({...q,key:pair(db.cards[q.i])}));run=null;save()
- let m=metrics(),award=m.badges.filter((b,i)=>b[3]>=b[4]&&r.old.badges[i][3]<b[4]).map(b=>b[0]+' '+b[1])
+ tick(false);let r=run;lastHard=r.bad.map(q=>({...q,key:pair(db.cards[q.i])}));run=null;noteSafe();save()
+ let m=metrics(),award=[...m.reached].filter(([k])=>!r.old.reached.has(k)).map(([,v])=>v)
  if(m.hit&&!r.old.hit)award.push('🎯 Tagesziel erreicht!')
  if(m.streak>r.old.streak&&m.streak>1)award.push('🔥 '+m.streak+' Tage in Folge')
+ if(m.week.streak>r.old.week.streak)award.push('📅 '+m.week.streak+' '+(m.week.streak===1?'Woche':'Wochen')+' in Folge')
  let n=r.ratings.reduce((a,b)=>a+b,0),ok=r.ratings[2]+r.ratings[3]
  return `<div class="result">${award.length?`<div class="celebrate" role="status">${award.join('<br>')}</div>`:''}
  <p>${duration(r.time)} Lernzeit${r.audio?' · '+r.heard+' Lösungen gehört':''}${n?' · '+pct(ok,n)+' sicher':''}</p>
@@ -142,7 +148,7 @@ function statSwitch(k){
  for(const el of document.querySelectorAll?.('.statTabs button')||[]){const on=el.dataset.tab===k;el.classList.toggle('on',on);el.setAttribute('aria-selected',on)}
 }
 function stats(){
- stopRun()
+ stopRun();if(noteSafe())save()
  let m=metrics(),day=today(),week=Array.from({length:7},(_,i)=>dayAt(i-6)),recent=week.map(d=>m.days[d]||{n:0,time:0,events:[]})
  let max=Math.max(1,...recent.map(x=>x.n)),sum=k=>recent.reduce((a,x)=>a+x[k],0)
  let date=d=>new Date(d+'T12:00:00').toLocaleDateString('de-DE',{day:'numeric',month:'short'})
@@ -153,31 +159,31 @@ function stats(){
  if(flagged(c,'known')){levels[4]++;continue}let a=c.s.filter(Boolean),min=Math.min(...a.map(s=>s.days))
  levels[!a.length?0:min===0?1:!c.s[0]||c.a&&!c.s[1]||min<7?2:min<30?3:4]++
  }
- let heat='',start=dayAt(-((new Date(today()+'T12:00:00').getDay()+6)%7)-51*7)
+ let rest=restDays(),heat='',start=dayAt(-((new Date(today()+'T12:00:00').getDay()+6)%7)-51*7)
  for(let i=0;i<364;i++){
  let d=dayAt(i,start),n=m.days[d]?.n||0
- heat+='<i title="'+date(d)+' · '+n+' Karten" class="heat'+(d>day?'Future':n>=20?4:n>=10?3:n>=5?2:n?1:0)+'"></i>'
+ heat+='<i title="'+date(d)+' · '+n+' Karten" class="heat'+(d>day?'Future':n>=20?4:n>=10?3:n>=5?2:n?1:isRest(d,rest)?'Rest':0)+'"></i>'
  }
- let unlocked=m.badges.filter(b=>b[3]>=b[4]).length
  const lv=['Neu','Unsicher','Im Aufbau','Sicher','Gefestigt'],lc=['#b9c7c4','#d26844','#da983c','#168677','#4c70ac']
- const tabs=[['week','Woche'],['skill','Stärken'],['again','Wiederholen'],['year','Jahr']]
+ const tabs=[['week','Woche'],['month','Monat'],['skill','Stärken'],['miles','Erfolge'],['year','Jahr']]
  page(stats,3,`<h1>Fortschritt</h1>
  <section class="week panel"><div class="strip"><h2>Letzte 7 Tage</h2><small>${date(week[0])} – ${date(day)}</small></div>
  <div class="figures">${[[sum('n'),'Karten'],[recent.filter(x=>x.n).length+' / 7','Lerntage'],[duration(sum('time')),'Lernzeit'],[m.streak,'Tage in Folge']].map(([n,t])=>'<div><b>'+n+'</b>'+t+'</div>').join('')}</div>
- <div class="bars">${recent.map((x,j)=>`<div><strong>${x.n}</strong><div style="height:${Math.max(3,x.n*90/max)}px"></div>${j===6?'Heute':new Date(week[j]+'T12:00:00').toLocaleDateString('de-DE',{weekday:'short'})}</div>`).join('')}</div></section>
+ <div class="bars">${recent.map((x,j)=>`<div${!x.n&&isRest(week[j],rest)?' class="rest" title="Ruhetag"':''}><strong>${x.n}</strong><div style="height:${Math.max(3,x.n*90/max)}px"></div>${j===6?'Heute':new Date(week[j]+'T12:00:00').toLocaleDateString('de-DE',{weekday:'short'})}</div>`).join('')}</div></section>
  <section class="panel levels"><div class="strip"><h2>Dein Wortschatz</h2><b>${levels[3]+levels[4]} sicher</b></div>
  <div class="levelBar" role="img" aria-label="${levels.map((n,i)=>lv[i]+' '+n).join(', ')}">${levels.map((n,i)=>n?`<i style="flex:${n};background:${lc[i]}"></i>`:'').join('')}</div>
  <div class="levelKey">${levels.map((n,i)=>`<span><i style="background:${lc[i]}"></i><b>${n}</b> ${lv[i]}</span>`).join('')}</div><details><summary>Wie wird das berechnet?</summary><p>Als beherrscht markierte Karten zählen als gefestigt. Ohne Bewertung ist die Karte sonst neu. Nach „Nochmal“ bleibt sie unsicher. Für „Sicher“ braucht sie in allen bewerteten Übungen mindestens 7 Tage Abstand, für „Gefestigt“ 30 Tage. Sprechen und bei Audiokarten auch Hörverstehen müssen bewertet sein.</p></details></section>
  <div class="seg statTabs" role="tablist">${tabs.map(([k,t])=>`<button role="tab" data-tab="${k}" aria-selected="${k===statTab}" ${k===statTab?'class="on"':''} onclick="statSwitch('${k}')">${t}</button>`).join('')}</div>
  <div class="statView" data-view="week" ${statTab==='week'?'':'hidden'}>${coachReport(m)}${goalPanel(m,true)}${outlook()}</div>
+ <div class="statView" data-view="month" ${statTab==='month'?'':'hidden'}>${vocabCurve()}${monthReview(m)}</div>
  <div class="statView" data-view="skill" ${statTab==='skill'?'':'hidden'}><section class="panel"><h2>Deine Stärken</h2><small>„Gewusst“ oder „Leicht“ in den letzten 7 Tagen</small>
  ${names.map((name,i)=>{let a=byMode(current,i),b=byMode(previous,i),delta=a.length&&b.length?Math.round(100*(safe(a)/a.length-safe(b)/b.length)):null
  return meter(name,pct(safe(a),a.length),safe(a),a.length)+'<small>'+(a.length?safe(a)+' von '+a.length:'Noch keine Bewertung')+(delta===null?'':' · '+(delta>0?'+':'')+delta+' Prozentpunkte zur Vorwoche')+'</small>'}).join('')}</section>
  ${vocabularyStats()}
- </div>
- <div class="statView" data-view="again" ${statTab==='again'?'':'hidden'}><section class="panel"><h2>Gezielt wiederholen</h2>${m.problems.length?`<p>Bis zu zehn Karten mit den niedrigsten Erfolgsquoten. Du übst sie in der Richtung, die dir am schwersten fiel.</p>${m.problems.slice(0,10).map(p=>'<div class="entry"><div><b>'+esc(db.cards[p.i].p)+'</b><br>'+esc(db.cards[p.i].d)+'</div><small>'+p.ok+' / '+p.n+' sicher</small></div>').join('')}
+ <section class="panel"><h2>Gezielt wiederholen</h2>${m.problems.length?`<p>Bis zu zehn Karten mit den niedrigsten Erfolgsquoten. Du übst sie in der Richtung, die dir am schwersten fiel.</p>${m.problems.slice(0,10).map(p=>'<div class="entry"><div><b>'+esc(db.cards[p.i].p)+'</b><br>'+esc(db.cards[p.i].d)+'</div><small>'+p.ok+' / '+p.n+' sicher</small></div>').join('')}
  <div class="row" style="margin-top:16px"><button class="primary" onclick="practiceHard()">Jetzt üben</button><button onclick="copyHard(this)">Für ChatGPT kopieren</button></div><textarea hidden readonly id="hardText"></textarea>`:'<p>Hier erscheinen Karten, die du mit „Schwer“ oder „Nochmal“ bewertet hast.</p>'}</section></div>
- <div class="statView" data-view="year" ${statTab==='year'?'':'hidden'}><section class="panel"><div class="strip"><h2>Auszeichnungen</h2><b>${unlocked} / ${m.badges.length}</b></div><div class="badges">${m.badges.map(([emoji,title,label,n,t])=>`<div class="${n>=t?'won':''}"><span>${emoji}</span><b>${title}</b><small>${label}</small><strong>${n>=t?'Erreicht':n+' / '+t}</strong></div>`).join('')}</div></section>
+ <div class="statView" data-view="miles" ${statTab==='miles'?'':'hidden'}>${milestonePanel(m)}</div>
+ <div class="statView" data-view="year" ${statTab==='year'?'':'hidden'}>
  <section class="panel"><h2>Dein Lernjahr</h2><p>${m.total} Karten in deiner gesamten Lernzeit · Tagesrekord ${m.best} · Längste Serie ${m.longest} Tage</p>
  <div class="heat" role="img" aria-label="Aktivität der letzten 52 Kalenderwochen">${heat}</div><div class="strip"><small>${date(start)}</small><small>Dunkler = mehr Karten</small><small>Heute</small></div></section>
  <section class="panel"><h2>Audio und Lernzeit</h2>
