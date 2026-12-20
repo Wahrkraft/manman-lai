@@ -66,8 +66,8 @@ function homeStats(p,m){
  <div class="forecast" aria-label="Fällige Aufgaben der nächsten sieben Tage">${week.map((n,j)=>j===0&&due?`<button class="now" onclick="dueStart()" aria-label="Heute ${real[0]} Wiederholungen und ${fresh[0]} erste Wiederholungen fällig, nächste 10 wiederholen">${col(j)}</button>`:`<div${j===0?' class="now"':''}>${col(j)}</div>`).join('')}<div class="later" aria-label="${later} Aufgaben erst in mehr als einer Woche fällig"><b>${later}</b><span class="col" style="height:${Math.max(4,Math.min(100,Math.round(later*100/max)))}%"><i class="later" style="flex:1"></i></span><small>Später</small></div></div>
  <div class="stackKey"><span><i class="real"></i>Wiederholung</span><span><i class="fresh"></i>Frisch gelernt, erste Wiederholung</span><span><i class="later"></i>Später: in mehr als 7 Tagen</span></div>
  ${due?`<button class="primary wide dueGo" onclick="dueStart()">${icon('play')} Nächste ${Math.min(10,due)} wiederholen</button>`:''}
- <div class="stackTiles"><div><b>${m.streak}</b><small>${m.streak===1?'Tag':'Tage'} in Folge</small></div><div><b>${lastWeek}</b><small>Karten in 7 Tagen</small></div><div><b>${solid}</b><small>sicher, 3+ Wochen</small></div></div>
- <div class="begun"><div class="strip"><span>Begonnen</span><b>${begun} von ${act.length}</b></div><i class="bar"><i style="width:${act.length?begun*100/act.length:0}%"></i></i></div></section>`
+ <div class="stackTiles"><div><b>${m.streak}</b><small>${m.streak===1?'Tag':'Tage'} in Folge · ${m.week.streak} ${m.week.streak===1?'Woche':'Wochen'}</small></div><div><b>${lastWeek}</b><small>Karten in 7 Tagen</small></div><div><b>${solid}</b><small>sicher, 3+ Wochen</small></div></div>
+ <div class="begun"><div class="strip"><span>Begonnen</span><b>${begun} von ${act.length}</b></div><i class="bar"><i style="width:${act.length?begun*100/act.length:0}%"></i></i></div>${nextHint(m)}</section>`
 }
 function dashboard(p,count,m){
  const date=new Date(today()+'T12:00:00').toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})
