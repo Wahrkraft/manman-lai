@@ -85,3 +85,7 @@ Beim Import neue Zeilen mit gleichem Pinyin wie eine vorhandene Karte erkennen, 
 ## Erledigt in Version 50
 
 Meilensteine in Stufen mit Erfolge-Seite, frei wählbare Ruhetage, Wochenserie, Wortschatz-Kurve mit Prognose und Monatsrückblick.
+
+## Erledigt in Version 51
+
+Offline-Start: App, Wörterbuch und feste Aufnahmen werden auf dem Gerät gespeichert. Damit ist auch die Rückkehr aus einer Offline-Phase (Idee 3) teilweise abgedeckt; der Abgleich-Test zwischen PC und iPhone steht noch aus.

@@ -911,3 +911,23 @@ console.log('Zurückstellen in der Nachrunde und manuelles Aufheben OK')
  assert.equal(d('restDays().sort().join()'),'0,6')
  console.log('Motivation OK')
 }
+
+// Offline-Start: Service Worker mit allen Dateien des Builds, Version aus der Prüfsumme, Anmeldung nur in sicherer Umgebung.
+{
+ const sw=fs.readFileSync('dist/sw.js','utf8')
+ const version=/const VERSION='manman-([0-9a-f]{12})'/.exec(sw)
+ assert(version,'Version fehlt')
+ const files=JSON.parse(/FILES=(\[.*?\])\n/.exec(sw)[1])
+ for(const f of ['./','index.html','mandarin-v1.txt','manifest.webmanifest','icons/icon-180.png','voice/1/A0.mp3','voice/1/D87.mp3'])assert(files.includes(f),f)
+ assert.equal(files.filter(f=>f.endsWith('.mp3')).length,352)
+ assert(!files.includes('sw.js')&&!files.slice(1).some(f=>f.startsWith('.')))
+ for(const f of files.slice(1))assert(fs.existsSync('dist/'+f),f)
+ assert(!sw.includes('api.github.com/')||sw.includes('url.origin!==location.origin'))
+ new Function(sw)
+ const d=sim('');await wait()
+ d("globalThis.registered=[];globalThis.navigator={serviceWorker:{register:u=>{registered.push(u);return Promise.resolve()}}}")
+ d("globalThis.isSecureContext=false;offlineSetup()");assert.equal(d('registered.length'),0)
+ d("globalThis.isSecureContext=true;offlineSetup()");assert.equal(d('registered.join()'),'sw.js')
+ d("globalThis.navigator={};offlineSetup()")
+ console.log('Offline-Start OK')
+}

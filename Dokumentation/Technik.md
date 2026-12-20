@@ -6,6 +6,8 @@
 - `mandarin-v1.txt` (Wörterbuch Pinyin → Hanzi für die lokale Aussprachezuordnung, aus `model.txt`)
 - `voice/1/A0.mp3 … D87.mp3` (352 feste Kokoro-Aufnahmen, Texte in `kokoro/lines.json`)
 
+- `sw.js` (Offline-Start): aus der Vorlage `app/sw.js`, mit der Liste aller Dateien des Builds und einer Version aus deren SHA-256-Prüfsumme. Installieren lädt alle Dateien in den Cache `manman-<Version>` und übernimmt sofort (`skipWaiting`, `clients.claim`); die laufende Seite behält ihren Code, der nächste Start nutzt die neue Version, alte Caches werden gelöscht. Abrufe innerhalb des App-Bereichs kommen aus dem Cache (Seitenaufrufe immer als `./`), Range-Anfragen für Audio werden als 206 beantwortet. Andere Adressen (GitHub-API) gehen ungefiltert ans Netz. Angemeldet wird er in `offlineSetup()` (`sync.js`) nur bei `isSecureContext`.
+
 Alle Pfade sind relativ, damit die Seite unter `/manman-lai/` funktioniert.
 
 ## Wo Änderungen hingehören

@@ -4,6 +4,16 @@ Bis Version 27 als ChatGPT-Site (Projekt-ID appgprj_6b1d755cad408191af3582150fd3
 
 Stand 14.12.2026. Versionsnummern und Commits stammen aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Das Quellcodearchiv enthält nur die oben genannte aktuelle Fassung.
 
+## Version 51 · Offline-Start · 20.12.2026
+
+- Anlass: Vergleich mit beliebten Lernapps. Ohne Netz startete die App auf dem Home-Bildschirm unter Umständen nicht.
+- Neu: Ein Service Worker (`sw.js`) speichert beim ersten Öffnen die ganze App, das Wörterbuch und die 352 festen Aufnahmen auf dem Gerät (zusammen etwa 9 MB). Danach startet die App auch ohne Netz. Übungen, Lernstand und eigene KI-Aufnahmen funktionieren offline; Änderungen werden wie bisher lokal gespeichert und beim nächsten Netzkontakt abgeglichen.
+- Aktualisierung: Eine neue Veröffentlichung wird im Hintergrund geladen und ist ab dem nächsten Start aktiv. Alte Zwischenspeicher werden danach gelöscht.
+- Audio aus dem Zwischenspeicher wird mit Teilantworten (206) ausgeliefert, damit Safari auf iPhone und iPad die Aufnahmen offline abspielt.
+- Der Abgleich mit GitHub, KI-Audio-Aufträge und die Gerätestimme brauchen weiter Netz bzw. die Stimmen des Geräts.
+- node Tests/start.cjs bestanden, Test für Dateiliste, Version und Anmeldung ergänzt. Browserprüfung mit Playwright: Start ohne Netz, Wörterbuch, Audio mit Teilantwort, Wechsel auf eine neue Version beim nächsten Start.
+- Offen: Gerätetest auf iPhone, iPad und Windows (einmal mit Netz öffnen, dann im Flugmodus starten).
+
 ## Version 50 · Meilensteine, Ruhetage, Wochenserie und Monatsrückblick · 20.12.2026
 
 - Anlass: Vergleich mit beliebten Lernapps. Die sechs Abzeichen lagen weit auseinander, zählten fast nur Mengen, und ein verpasster Tag setzte die Serie auf null.

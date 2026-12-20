@@ -1,7 +1,7 @@
 # Mànmàn lái · Einrichtung
 
 ## 1. App öffnen
-Die App läuft unter **https://wahrkraft.github.io/manman-lai/**. Auf iPhone und iPad in Safari öffnen, „Teilen“ → „Zum Home-Bildschirm“. Die Home-Bildschirm-App hat einen eigenen Speicher: Abgleich und Import dort einrichten, nicht nur in Safari.
+Die App läuft unter **https://wahrkraft.github.io/manman-lai/**. Auf iPhone und iPad in Safari öffnen, „Teilen“ → „Zum Home-Bildschirm“. Die Home-Bildschirm-App hat einen eigenen Speicher: Abgleich und Import dort einrichten, nicht nur in Safari. Nach dem ersten Öffnen mit Netz startet die App auch offline (App, Wörterbuch und feste Aufnahmen liegen dann auf dem Gerät, etwa 9 MB). Neue Versionen sind jeweils ab dem nächsten Start aktiv; der Abgleich holt Offline-Änderungen beim nächsten Netzkontakt nach.
 
 ## 2. Daten-Repository (einmalig pro Person)
 Jede Person bekommt ein eigenes **privates** Repository, z. B. `manman-lai-daten`. Darin liegen nur ihr Lernstand (`lernstand.json`, mit vollständiger Versionsgeschichte) und ihre KI-Aufnahmen.
