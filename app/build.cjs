@@ -18,4 +18,9 @@ for(const v of 'ABCD')for(let i=0;i<lines.length;i++)fs.copyFileSync(path.join(_
 fs.cpSync(path.join(__dirname,'icons'),path.join(out,'icons'),{recursive:true})
 fs.copyFileSync(path.join(__dirname,'manifest.webmanifest'),path.join(out,'manifest.webmanifest'))
 fs.writeFileSync(path.join(out,'.nojekyll'),'')
+// Offline-Start: Service Worker mit allen Dateien des Builds; die Prüfsumme macht jede Veröffentlichung zu einer neuen Version.
+const files=[];(function walk(dir,rel){for(const e of fs.readdirSync(dir,{withFileTypes:true})){const r=rel+e.name;if(e.isDirectory())walk(path.join(dir,e.name),r+'/');else if(!e.name.startsWith('.'))files.push(r)}})(out,'')
+files.sort()
+const hash=require('crypto').createHash('sha256');for(const f of files)hash.update(f).update(fs.readFileSync(path.join(out,f)))
+fs.writeFileSync(path.join(out,'sw.js'),read('sw.js').replace("'manman-VERSION'","'manman-"+hash.digest('hex').slice(0,12)+"'").replace('FILES_LIST',()=>JSON.stringify(['./',...files])))
 console.log('dist/ gebaut ·',(html.length/1024).toFixed(0),'KB HTML ·',lines.length*4,'MP3s')

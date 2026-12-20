@@ -88,9 +88,13 @@ function init(){
  let prior
  try{prior=JSON.parse(localStorage.getItem(key))}catch{local=false}
  db=upgrade(prior||db,!!prior)
- persist();home();sync();loadPersonal()
+ persist();home();sync();loadPersonal();offlineSetup()
  setInterval(()=>{if(!document.hidden)sync()},15000)
  addEventListener('online',sync);addEventListener('focus',sync)
  document.addEventListener('visibilitychange',()=>{if(!document.hidden||dirty)sync()})
  addEventListener('pagehide',()=>{if(dirty)sync()})
+}
+// Offline-Start (sw.js): nur in sicherer Umgebung (https oder localhost), Fehler stören die App nicht.
+function offlineSetup(){
+ try{if(typeof navigator!=='undefined'&&navigator.serviceWorker&&globalThis.isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch{}
 }
