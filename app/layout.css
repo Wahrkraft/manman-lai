@@ -162,3 +162,9 @@ main>.speechEntry,#app>.speechEntry{border-radius:18px;padding:18px;gap:13px;col
 .report i.r0,.stackKey i.r0{background:#e0644a}.report i.r1,.stackKey i.r1{background:#f2b24c}.report i.r2,.stackKey i.r2{background:#168677}.report i.r3,.stackKey i.r3{background:#6cc3a8}
 .reportWhere{background:#eef6f3;border-radius:14px;padding:10px 12px;font-size:14.5px;line-height:1.45}.reportWhere b{color:#075b50}
 .reportNote{display:block;color:#55706b;font-size:13px;margin:-4px 0 10px;line-height:1.4}
+
+.runLabel:has(.undoLast){position:relative;display:grid;align-items:center;min-height:44px;padding:0 96px}
+.undoLast{min-height:44px;padding:8px 12px;font-size:15px;background:#e2f1eb;color:#10584f}
+.runLabel .undoLast{position:absolute;left:0;top:0}
+.undoLast.long{margin:0 auto 14px}
+.undoLast[hidden]{display:none}

@@ -2,7 +2,7 @@
 // Der Lernstand liegt als {rev,data} in einer JSON-Datei. Jeder Abgleich ist ein Commit,
 // die Git-Historie dient als automatische Sicherung.
 const ghFile='lernstand.json',ghLimit=25000000
-let ghSha=null,ghTag='',ghCache=null
+let ghSha=null,ghTag='',ghListed=null,ghCache=null
 function ghConfig(){
  try{
   const c=JSON.parse(localStorage.getItem('manman-github')||'null')
@@ -25,9 +25,25 @@ function fromBase64(b64){
  for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i)
  return new TextDecoder().decode(bytes)
 }
+// Kennung der aktuellen Datei aus der kleinen Ordnerliste. Der Lernstand selbst wird nur geladen, wenn sie sich geändert hat.
+async function ghCurrent(){
+ const r=await ghFetch('/contents',ghTag?{headers:{'If-None-Match':ghTag}}:{})
+ if(r.status===304)return ghListed
+ if(r.status===401||r.status===403)throw Error('auth')
+ if(!r.ok)return null
+ const list=await r.json()
+ ghListed=Array.isArray(list)&&list.find(f=>f.name===ghFile)?.sha||null
+ ghTag=ghListed&&r.headers.get('ETag')||''
+ return ghListed
+}
+// ghCache hält den Text, nicht das Objekt: Abgeglichene Daten werden in der App weiter verändert.
 async function ghRead(ref){
- const r=await ghFetch('/contents/'+ghFile+(ref?'?ref='+encodeURIComponent(ref):''),ref||!ghTag?{}:{headers:{'If-None-Match':ghTag}})
- if(r.status===304&&ghCache)return ghCache
+ if(!ref&&ghCache){
+  const now=await ghCurrent()
+  // Kurz nach dem Schreiben kann GitHub noch die eben ersetzte Fassung nennen (ghCache.old).
+  if(now&&(now===ghCache.sha||now===ghCache.old))return {sha:ghCache.sha,state:JSON.parse(ghCache.text)}
+ }
+ const r=await ghFetch('/contents/'+ghFile+(ref?'?ref='+encodeURIComponent(ref):''))
  if(r.status===404)return {sha:null,state:{rev:0,data:null}}
  if(r.status===401||r.status===403)throw Error('auth')
  if(!r.ok)throw Error(r.status)
@@ -40,18 +56,18 @@ async function ghRead(ref){
   text=await blob.text()
  }
  const result={sha:meta.sha,state:JSON.parse(text)}
- if(!ref){ghTag=r.headers.get('ETag')||'';ghCache=result}
+ if(!ref)ghCache={sha:meta.sha,text}
  return result
 }
 async function ghWrite(state,sha,message){
- const body=stringify({message,content:toBase64(stringify(state)),...(sha?{sha}:{})})
+ const text=stringify(state),body=stringify({message,content:toBase64(text),...(sha?{sha}:{})})
  if(body.length>ghLimit)throw Error('413')
  const r=await ghFetch('/contents/'+ghFile,{method:'PUT',headers:{'Content-Type':'application/json'},body})
- if(r.status===409||r.status===422)return null
+ if(r.status===409||r.status===422){ghCache=null;return null}
  if(r.status===401||r.status===403)throw Error('auth')
  if(!r.ok)throw Error(r.status)
  const j=await r.json()
- ghSha=j.content.sha;ghTag='';ghCache=null
+ ghSha=j.content.sha;ghCache={sha:ghSha,old:sha,text}
  return j
 }
 function commitText(data,what='Lernstand'){

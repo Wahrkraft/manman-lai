@@ -31,7 +31,7 @@ function bucket(d=today()){
 }
 function startRun(audio=false){
  run={audio,time:0,ratings:[0,0,0,0],heard:0,replays:0,early:0,old:metrics(),bad:[]}
- clockStart=Date.now()
+ clockStart=syncMark=Date.now()
 }
 function tick(resume=true){
  if(!run)return

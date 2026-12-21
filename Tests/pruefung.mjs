@@ -16,6 +16,12 @@ async function fetch(url,o={}){
  const repo=repos.get(name)||(repos.set(name,{file:null,commits:[],blobs:new Map()}),repos.get(name))
  const path=rest.join('/')
  if(path==='')return json({private:true,permissions:{push:true}})
+ repo.requests??=[];repo.requests.push((o.method||'GET')+' '+path)
+ if(path==='contents'){
+  const etag='"list'+repo.file+'"'
+  if(new Headers(o.headers).get('If-None-Match')===etag)return new Response(null,{status:304})
+  return repo.file?json([{name:'README.md',sha:'r'},{name:'lernstand.json',sha:repo.file}],200,{ETag:etag}):json({},404)
+ }
  if(path==='contents/lernstand.json'){
   const ref=u.searchParams.get('ref')
   if((o.method||'GET')==='GET'){
@@ -47,8 +53,10 @@ async function fetch(url,o={}){
 }
 const remote=name=>{const r=repos.get(name);return r?.file?JSON.parse(r.blobs.get(r.file)):{rev:0,data:null}}
 const code=fs.readFileSync('dist/index.html','utf8').split('<script>')[1].split('</script>')[0]
+// Lange Wartezeiten (Abgleich in der Runde) halten den Testlauf nicht offen.
+const later=(f,ms,...x)=>{const t=setTimeout(f,ms,...x);if(ms>5000)t.unref();return t}
 function sim(id='A'){
- const nodes={},context=vm.createContext({btoa,atob,Uint8Array,TextDecoder,TextEncoder,fetch,AbortSignal,crypto,structuredClone,document:{addEventListener(){},getElementById:id=>nodes[id]??={value:'',style:{},select(){}}},window:{},setInterval(){},setTimeout,clearTimeout,confirm:()=>true,addEventListener(){},scrollTo(){},localStorage:{store:new Map(id?[['manman-github',JSON.stringify({owner:'jochen',repo:'daten-'+id,token:'token-daten-'+id})]]:[]),getItem(k){return this.store.get(k)??null},setItem(k,v){this.store.set(k,String(v))}}})
+ const nodes={},context=vm.createContext({btoa,atob,Uint8Array,TextDecoder,TextEncoder,fetch,AbortSignal,crypto,structuredClone,document:{addEventListener(){},getElementById:id=>nodes[id]??={value:'',style:{},select(){}}},window:{},setInterval(){},setTimeout:later,clearTimeout,confirm:()=>true,addEventListener(){},scrollTo(){},localStorage:{store:new Map(id?[['manman-github',JSON.stringify({owner:'jochen',repo:'daten-'+id,token:'token-daten-'+id})]]:[]),getItem(k){return this.store.get(k)??null},setItem(k,v){this.store.set(k,String(v))}}})
  vm.runInContext(code,context)
  vm.runInContext('syncDelay=0',context)
  return s=>vm.runInContext(s,context)
@@ -930,4 +938,70 @@ console.log('Zurückstellen in der Nachrunde und manuelles Aufheben OK')
  d("globalThis.isSecureContext=true;offlineSetup()");assert.equal(d('registered.join()'),'sw.js')
  d("globalThis.navigator={};offlineSetup()")
  console.log('Offline-Start OK')
+}
+
+// Sprechtexte: falsche Zeichen aus dem Wörterbuch werden in neuen und gespeicherten Karten berichtigt.
+{
+ const d=sim('');await wait();await d('loadModel()')
+ assert.equal(d("infer('xiūxi','sich ausruhen, Pause')"),'休息')
+ assert.equal(d("infer('fūrén','Frau, Gattin, Madame')"),'夫人')
+ assert.equal(d("infer('Bú rào lù.','Keinen Umweg machen.')").includes('绕'),true)
+ const cards="[make(['Wǒ xiūxi.','Ich ruhe mich aus.','我体息。']),make(['fūrén','Frau','副人']),make(['bù rào','keinen Umweg','不儿傲']),make(['tǐ','Körper','体息'])]"
+ assert.equal(d(`upgrade({cards:${cards},log:{}}).cards.map(c=>c.a).join()`),'我休息。,夫人,不绕,体息')
+ assert.equal(d(`(()=>{const x=upgrade({cards:[],log:{}}),y=upgrade({cards:[],log:{}});y.cards=${cards}.map(c=>({...c,t:1,groups:[]}));return merge(x,y).cards[1].a})()`),'夫人')
+ console.log('Sprechtexte OK')
+}
+
+// Letzte Bewertung zurücknehmen: Termin, Statistik, Markierungen und Runde wie vor dem Fehltipper.
+{
+ const d=sim('');await wait()
+ const state="JSON.stringify([db.cards.map(c=>[c.s,c.pause,c.finishedAt]),db.log,db.counts,Object.values(db.sessions||{}).map(x=>x.events).flat(),queue,total,miss,seen,again,run&&[run.ratings,run.bad]])"
+ d('customRound([0,1])');assert.equal(d('undoButton()'),'')
+ d("db.cards[0].pause={on:true,day:'2026-01-01',t:5};db.cards[0].revisitAt=9;db.counts[device]={}")
+ const before=d(state)
+ d('rate(3)');assert(d("undoButton().includes('Zurück')"));assert.notEqual(d(state),before)
+ d('undoRating()');assert.equal(d(state),before);assert.equal(d('undoButton()'),'')
+ d('undoRating()');assert.equal(d(state),before)
+ // Zweite Stufe: „Nochmal“ auf der letzten Karte, danach läuft die Wiederholung.
+ d('rate(2)');const mid=d(state)
+ d('rate(0)');assert.equal(d('again'),true)
+ d('undoRating()');assert.equal(d(state),mid);assert.equal(d('again'),false)
+ // Rundenende: Die Runde läuft nach der Rücknahme weiter und lässt sich erneut beenden.
+ d('rate(3)');assert.equal(d('run'),null);assert(d("$('app').innerHTML.includes('Letzte Bewertung zurücknehmen')"))
+ d('undoRating()');assert.equal(d(state),mid)
+ d('rate(2)');assert.equal(d('db.log[today()]'),2)
+ // Nach dem Verlassen, nach „Weiter“ und in einer neuen Runde gibt es nichts mehr zurückzunehmen.
+ d('home()');assert.equal(d('undoable()'),false)
+ d('customRound([0]);rate(0)');assert.equal(d('undoable()'),true);d('next()');assert.equal(d('undoable()'),false)
+ d('customRound([0]);rate(2);customRound([1])');assert.equal(d('undoButton()'),'')
+ console.log('Bewertung zurücknehmen OK')
+}
+
+// Abgleich gebündelt: in der Runde nur lokal, danach einmal; der eigene Stand wird nicht erneut geladen.
+{
+ const p=sim('Q'),q=sim('Q');await wait();await p('sync()');await q('sync()')
+ const repo=repos.get('daten-Q'),count=(kind)=>repo.requests.filter(x=>x===kind+' contents/lernstand.json').length
+ repo.requests.length=0
+ p('customRound([0,1,2]);rate(2);rate(2)');await wait();p('autoSync()');await wait()
+ assert.equal(repo.requests.length,0,'kein Abgleich in der Runde')
+ assert.equal(p('JSON.parse(localStorage.getItem(key)).log[today()]'),2)
+ assert(p('saveDelay()')>290000);assert.equal(p('syncMark-=400000;saveDelay()'),0)
+ p('rate(2)');assert.equal(p('saveDelay()'),10000);p('autoSync()');await wait();assert.equal(repo.requests.length,0)
+ p('home()');await wait();assert.equal(count('PUT'),1);assert.equal(p('undoable()'),false)
+ await p('sync()');await p('sync()');assert.equal(count('GET'),0,'eigener Stand nicht erneut geladen')
+ // Änderungen des anderen Geräts kommen weiter an, auch direkt nach eigenem Schreiben.
+ await q('sync()');assert.equal(q('db.log[today()]'),3);assert.equal(count('GET'),1)
+ q('customRound([3]);rate(3);home()');await wait();await p('sync()')
+ assert.equal(p('db.log[today()]'),4);assert.equal(count('GET'),2)
+ // Beide Geräte ändern gleichzeitig: Konflikt, neu lesen, zusammenführen, nichts geht verloren.
+ p('customRound([4]);rate(2);home()');q('customRound([5]);rate(2);home()');await wait();await wait()
+ await p('sync()');await q('sync()');await p('sync()')
+ assert.equal(p('db.log[today()]'),6);assert.equal(q('db.log[today()]'),6);assert.equal(remote('daten-Q').data.log[p('today()')],6)
+ // Abgleich mitten in der Runde (Verlassen der App): Die Bewertung ist gesendet und nicht mehr zurücknehmbar.
+ p('customRound([6,7]);rate(2)');assert.equal(p('undoable()'),true);await p('sync()');assert.equal(p('undoable()'),false)
+ p('undoRating()');assert.equal(p('db.log[today()]'),7)
+ // Kennt GitHub kurz nach dem Schreiben nur die alte Fassung, bleibt der eigene Stand gültig.
+ const file=repo.file;repo.requests.length=0
+ p('ghTag=""');repo.file=p('ghCache.old');assert.equal((await p('ghRead()')).sha,file);repo.file=file
+ console.log('Abgleich gebündelt OK')
 }

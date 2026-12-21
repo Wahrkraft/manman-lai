@@ -4,6 +4,15 @@ Bis Version 27 als ChatGPT-Site (Projekt-ID appgprj_6b1d755cad408191af3582150fd3
 
 Stand 14.12.2026. Versionsnummern und Commits stammen aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Das Quellcodearchiv enthält nur die oben genannte aktuelle Fassung.
 
+## Version 52 · Bewertung zurücknehmen, Abgleich gebündelt, Sprechtexte berichtigt · 21.12.2026
+
+- Anlass: Analyse der App. Fehltipper ließen sich nicht zurücknehmen, fast jede Bewertung übertrug den ganzen Lernstand (gut 0,5 MB hoch und wieder herunter, etwa 240 Versionen am Tag), und drei Sprechtexte passten nicht zum Pinyin.
+- Bewertung zurücknehmen: „Zurück“ auf der nächsten Karte und „Letzte Bewertung zurücknehmen“ am Rundenende stellen Termin, Statistik, Markierungen und Runde wieder her und zeigen die Karte mit Lösung zur neuen Bewertung. Möglich ist ein Schritt, bis zur nächsten Bewertung oder bis zum nächsten Abgleich.
+- Abgleich: Während einer Runde wird jede Bewertung sofort auf dem Gerät gespeichert, aber höchstens alle fünf Minuten übertragen. Am Rundenende geschieht das nach 10 Sekunden, beim Wechsel zur Übersicht und beim Verlassen der App sofort. Den eigenen Stand lädt die App nach dem Senden nicht mehr erneut. Ein zweites Gerät sieht Änderungen dadurch etwas später. Die Liste der 40 Sicherungen reicht weiter zurück.
+- Sprechtexte: xiūxi, fūrén und rào werden im Wörterbuch und in gespeicherten Karten berichtigt, auch nach dem Laden alter Sicherungen.
+- node Tests/start.cjs bestanden, Tests für Sprechtexte, Rücknahme (auch in der Nachrunde und am Rundenende), gebündelten Abgleich und gleichzeitige Änderungen zweier Geräte ergänzt (fiktive Daten). Browserprüfung mit nachgebildeter GitHub-Schnittstelle: eine Runde mit zehn Karten braucht eine Übertragung.
+- Offen: Gerätetest auf iPhone, iPad und Windows. Die berichtigten Karten brauchen neue KI-Aufnahmen, bis dahin spricht die Gerätestimme.
+
 ## Version 51 · Offline-Start · 20.12.2026
 
 - Anlass: Vergleich mit beliebten Lernapps. Ohne Netz startete die App auf dem Home-Bildschirm unter Umständen nicht.
