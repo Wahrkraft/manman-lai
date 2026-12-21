@@ -22,7 +22,10 @@ function prepareModel(raw){
  for(let line of extras.split('\n')){let [p,w,d='']=line.split('|');put(p,w,d,52)}
  return {lex,big}
 }
-const extras=`bǐrú|比如|beispielsweise beispiel
+const extras=`xiūxi|休息|pause ausruhen
+fūrén|夫人|frau gattin madame dame
+rào|绕|umweg umwege herum
+bǐrú|比如|beispielsweise beispiel
 lìzi|例子|beispiel
 jǔ|举|geben gebe nennen
 bú|不|nicht

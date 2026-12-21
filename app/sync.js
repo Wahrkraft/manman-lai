@@ -21,11 +21,23 @@ function rememberDate(k,id,label){
  if($(id))$(id).textContent=label+new Date(now).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})
 }
 const device=crypto.randomUUID(), stringify=JSON.stringify
-let changing=0,busy=false,retry=false,scene='',version=-1,dirty=true,saveTimer=0,syncDelay=3000
+let changing=0,busy=false,retry=false,scene='',version=-1,dirty=true,saveTimer=0,syncDelay=3000,syncMark=0
+// Während einer Runde wird nur lokal gespeichert und höchstens alle fünf Minuten abgeglichen, sonst am Rundenende,
+// beim Wechsel zur Übersicht und beim Verlassen der App. Am Rundenende bleiben 10 Sekunden, um die letzte Bewertung zurückzunehmen.
+const roundGap=300000,undoGap=10000
+const saveDelay=()=>run?Math.max(syncDelay,roundGap-(Date.now()-syncMark)):undoable()?undoGap:syncDelay
+function autoSync(){if(!run&&!undoable())sync()}
+// Falsche Zeichen aus dem Wörterbuch in schon gespeicherten Sprechtexten (Pinyin auf der Karte, falsch, richtig).
+const speechFixes=[['xiūxi','体息','休息'],['fūrén','副人','夫人'],['rào','儿傲','绕']]
+function fixSpeech(cards){
+ for(const c of cards)if(c.a)for(const [p,bad,good] of speechFixes)if(c.a.includes(bad)&&c.p.normalize().toLowerCase().includes(p))c.a=c.a.replaceAll(bad,good)
+ return cards
+}
 function upgrade(b,legacy=false){
  b.gone??={}
  b.counts??={legacy:{...b.log}}
  for(let c of b.cards){if(!c.groups){c.original=true;c.groups=[]}c.t??=legacy?1:0;for(let s of c.s)if(s)s.t??=s.due-(s.days*86400000||600000)}
+ fixSpeech(b.cards)
  return b
 }
 function merge(a,b){
@@ -45,10 +57,10 @@ function merge(a,b){
   if(c.a)old.a=c.a
   c.s.forEach((s,j)=>{if(s&&(!old.s[j]||s.t>old.s[j].t))old.s[j]=s})
  }
- return {epoch:a.epoch||b.epoch,cards:[...cards.values()],log,gone,counts,lessons:combineLessons(a,b),profiles:mergeProfiles(a,b),...mergeStats(a,b)}
+ return {epoch:a.epoch||b.epoch,cards:fixSpeech([...cards.values()]),log,gone,counts,lessons:combineLessons(a,b),profiles:mergeProfiles(a,b),...mergeStats(a,b)}
 }
 function persist(){try{localStorage.setItem(key,stringify(db));local=true}catch{local=false}}
-function save(){changing++;dirty=true;persist();clearTimeout(saveTimer);saveTimer=setTimeout(sync,syncDelay)}
+function save(){changing++;dirty=true;persist();clearTimeout(saveTimer);saveTimer=setTimeout(sync,saveDelay())}
 function statusText(t){
  const k=/^Synchronisiert/.test(t)?'ok':/fehl|ungültig|Zu viele/.test(t)?'err':/^Nur auf/.test(t)?'local':'busy'
  const short={ok:t.split('· ')[1]||'Synchron',err:'Prüfen',local:'Nur lokal',busy:'Abgleich …'}[k]
@@ -58,7 +70,7 @@ async function sync(){
  clearTimeout(saveTimer)
  if(!ghConfig()){statusText(local?'Nur auf diesem Gerät · Abgleich einrichten':'Speichern fehlgeschlagen · bitte Daten sichern');return}
  if(busy){retry=true;return}
- busy=true
+ busy=true;syncMark=Date.now()
  if(dirty)statusText('Wird synchronisiert …')
  try{
  let remote=await request('GET')
@@ -67,11 +79,13 @@ async function sync(){
  if(!dirty&&version===remote.rev)return
  let mark=changing,combined=remote.data?merge(remote.data,db):structuredClone(db)
  if(!remote.data||stringify(combined)!==stringify(remote.data)){
+ forgetRating()
  let result=await request('POST',stringify({rev:remote.rev,data:combined}))
  if(!result){retry=true;return}
  remote.rev=result.rev
  }
- if(mark!==changing){retry=true;return}
+ // In einer Runde hat save() den nächsten Abgleich schon eingeplant.
+ if(mark!==changing){retry=!run;return}
  dirty=false
  if(stringify(combined)!==stringify(db)){
  if(!['home','library','stats','tutor'].includes(scene)){version=-1;statusText('Gesendet · Änderungen beim Wechsel zur Übersicht');return}
@@ -89,9 +103,9 @@ function init(){
  try{prior=JSON.parse(localStorage.getItem(key))}catch{local=false}
  db=upgrade(prior||db,!!prior)
  persist();home();sync();loadPersonal();offlineSetup()
- setInterval(()=>{if(!document.hidden)sync()},15000)
- addEventListener('online',sync);addEventListener('focus',sync)
- document.addEventListener('visibilitychange',()=>{if(!document.hidden||dirty)sync()})
+ setInterval(()=>{if(!document.hidden)autoSync()},15000)
+ addEventListener('online',autoSync);addEventListener('focus',autoSync)
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)autoSync();else if(dirty)sync()})
  addEventListener('pagehide',()=>{if(dirty)sync()})
 }
 // Offline-Start (sw.js): nur in sicherer Umgebung (https oder localhost), Fehler stören die App nicht.

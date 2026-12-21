@@ -89,3 +89,11 @@ Meilensteine in Stufen mit Erfolge-Seite, frei wählbare Ruhetage, Wochenserie, 
 ## Erledigt in Version 51
 
 Offline-Start: App, Wörterbuch und feste Aufnahmen werden auf dem Gerät gespeichert. Damit ist auch die Rückkehr aus einer Offline-Phase (Idee 3) teilweise abgedeckt; der Abgleich-Test zwischen PC und iPhone steht noch aus.
+
+## Erledigt in Version 52
+
+Letzte Bewertung zurücknehmen, Abgleich bündeln und drei falsche Sprechtexte berichtigen (Vorschläge 1 bis 3 der Analyse vom 21.12.2026). Idee 3 ist im automatischen Test mit zwei Geräten und gleichzeitigen Änderungen abgedeckt; der Test auf echten Geräten steht noch aus.
+
+## Offen aus der Analyse vom 21.12.2026
+
+Satzrunde aus bekannten Wörtern, Sprechen am Ende der Tagesrunde, Tageslimit auch in der freien Runde, Tastatur am PC, wahrscheinliche Dubletten gesammelt zusammenführen, dunkle Ansicht, Termine leicht streuen, unveränderte Aufnahmen bei Updates behalten und Speicheranzeige an die Browsergrenze anpassen.

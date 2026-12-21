@@ -37,7 +37,7 @@ async function recover(rev){
 }
 function swapVersion(data,rev){
  if(dirty&&db.epoch!==data.epoch&&db.cards?.length)try{localStorage.setItem(key+'BeforeRestore',stringify(db))}catch{}
- run=null;closeStudio();endAudio()
+ run=null;lastRating=null;closeStudio();endAudio()
  db=upgrade(data);version=rev;changing++;dirty=false;persist()
  scope=tag=libTag=libGroup=libQuery=profileKey='';draft=null;lastHard=[];clearPending()
  home();$('msg').textContent='Wiederhergestellter Stand übernommen.';statusText('Synchronisiert')

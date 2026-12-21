@@ -60,7 +60,7 @@ function voiceText(){
 }
 function speak(i,slow=false){if(!canSpeak()||!db.cards[i].a){$('msg').textContent=voiceText();return}
 stopSpeech();let u=voice=utterance(db.cards[i].a);setLanguage(u,true);u.rate=slow?.65:Number(prefs.speed);u.onerror=e=>{if(voice==u&&!['interrupted','canceled'].includes(e.error))$('msg').textContent='Wiedergabe fehlgeschlagen. Prüfe Lautstärke und Mandarin-Stimme.'};playSpeech(u)}
-function page(route,n,html){const back=menuPath(route);exampleSerial++;closeStudio();if(n!==0)stopRun();endAudio();scene="other";
+function page(route,n,html){if(route!==card&&route!==next)lastRating=null;const back=menuPath(route);exampleSerial++;closeStudio();if(n!==0)stopRun();endAudio();scene="other";
 voice=null;stopSpeech()
 document.body?.classList?.toggle('focus',focusViews.includes(route));$('nav').innerHTML=navigation(({today:0,practice:1,0:1,1:2,2:2,tutor:3,3:4,settings:5})[n])
 $('app').innerHTML=(!local?'<div class="notice">Speichern im Browser nicht möglich. Bitte sichere deine Daten vor dem Schließen.</div>':'')+'<div id="msg" role="status"></div>'+back+html;scrollTo(0,0)}
@@ -96,18 +96,19 @@ function extraRound(m,rated){
 }
 function card(open=false){tick();
 let {i,m,preview}=queue[0],c=db.cards[i],step=total-queue.length+1,audio=audioFilter()(c)?`<div class="row soundKeys"><button class="round" aria-label="Anhören" onclick="speak(${i})">${icon('sound')}</button><button class="round slow" aria-label="Langsam anhören" onclick="speak(${i},true)">0,6×</button></div>`:'<small>'+(!c.a?'Ohne Audiodaten':esc(voiceText()))+'</small>'
-page(card,0,`<div class="study focusRun">${runBar(step,total,cardMenu(i))}<div class="runLabel">${preview?'Ohne Bewertung':again?'Wiederholung':names[m]}${mode===-2&&!again?' · '+planNames[queue[0].kind]:''}</div>${deferred(c)?'<small class="deferNote">Zurückgestellt · Nach deiner Bewertung übst du diese Karte wieder regulär.</small>':''}<section class="panel center runCard"><div class="tag">${['Sag es auf Mandarin','Was hörst du?','Was bedeutet das?'][m]}</div>
+page(card,0,`<div class="study focusRun">${runBar(step,total,cardMenu(i))}<div class="runLabel">${undoButton()}${preview?'Ohne Bewertung':again?'Wiederholung':names[m]}${mode===-2&&!again?' · '+planNames[queue[0].kind]:''}</div>${deferred(c)?'<small class="deferNote">Zurückgestellt · Nach deiner Bewertung übst du diese Karte wieder regulär.</small>':''}<section class="panel center runCard"><div class="tag">${['Sag es auf Mandarin','Was hörst du?','Was bedeutet das?'][m]}</div>
 ${m==1?`<button class="primary listen" aria-label="Erneut anhören" onclick="speak(${i})">${icon('sound')}</button><button class="round slow" style="margin:auto" aria-label="Langsam anhören" onclick="speak(${i},true)">0,6×</button>`:`<div class="big ${m===2?'pinText':''}">${esc(m?c.p:c.d)}</div>`}
 ${!open?'<p class="runHint">Antworte laut und prüfe dich selbst.</p>':`<hr><div class="big answer ${m===2?'':'pinText'}">${esc(m==2?c.d:c.p)}</div>${m==1?'<h3>'+esc(c.d)+'</h3>':''}${audio}${exampleButton(i)}`}</section><div class="runActions">${!open?'<button class="primary wide" onclick="card(true)">Lösung zeigen</button>':again||preview?'<button class="primary wide" onclick="next()">Weiter</button>':`<p>Wie gut konntest du antworten?</p><div class="row rate">${['Nochmal','Schwer','Gewusst','Leicht'].map((v,r)=>'<button class="r'+r+'" onclick="rate('+r+')">'+v+'<small>'+interval(c,m,r)[1]+'</small></button>').join('')}</div>`}</div><div id="exSheet" hidden></div></div>`)
 if(m==1&&!open||open&&m==0&&audioFilter()(c))speak(i)}
 
-function recordRating(q,r){let e=mark(q,r),c=db.cards[q.i];releaseDeferred(c);c.s[q.m]=schedule(c,q.m,r);e[4]=dueAt(c.s[q.m])<dayEnd()?0:1;finishRevisit(c);db.counts[device]??={};db.counts[device][today()]=(db.counts[device][today()]||0)+1;db.log[today()]=(db.log[today()]||0)+1;save()}
-function rate(r){recordRating(queue[0],r);if(!r)miss.push(queue[0]);seen++;next()}
-function next(){let completed=queue.shift()
+function recordRating(q,r){let e=mark(q,r),c=db.cards[q.i];releaseDeferred(c);c.s[q.m]=schedule(c,q.m,r);e[4]=dueAt(c.s[q.m])<dayEnd()?0:1;finishRevisit(c);db.counts[device]??={};db.counts[device][today()]=(db.counts[device][today()]||0)+1;db.log[today()]=(db.log[today()]||0)+1;save();return e}
+function rate(r){const u=noteRating();u.r=r;u.event=recordRating(queue[0],r);u.run=run;if(!r)miss.push(queue[0]);seen++;next(u)}
+function next(rated=null){lastRating=rated;let completed=queue.shift()
  if(completed.preview&&!queue.length)return completed.weak?trainingHub():voluntary(mode)
  if(mode===-2&&!again&&queue.length&&targets().type==="time"&&metrics().hit)queue=[];if(!queue.length&&miss.length&&!again){again=true;queue=miss.slice();total=queue.length}
+if(rated)rated.next=queue
 if(queue.length)return card()
-page(next,0,`<section class="panel center"><div class="tag">Runde beendet</div><h1>Hěn hǎo!</h1><p>${seen} bewertet · ${miss.length} nochmals geübt</p>${finishRun()}${mode===-2?dailyNext():'<div class="row"><button onclick="home()">Übersicht</button><button class="primary" onclick="start('+mode+')">Nächste Runde</button></div>'}</section>`)}
+page(next,0,`<section class="panel center"><div class="tag">Runde beendet</div><h1>Hěn hǎo!</h1><p>${seen} bewertet · ${miss.length} nochmals geübt</p>${undoButton(true)}${finishRun()}${mode===-2?dailyNext():'<div class="row"><button onclick="home()">Übersicht</button><button class="primary" onclick="start('+mode+')">Nächste Runde</button></div>'}</section>`)}
 const han=/[\u3400-\u9fff]/,pair=c=>(c.p.trim()+'|'+c.d.trim()).normalize().toLowerCase()
 
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
