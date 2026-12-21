@@ -4,6 +4,18 @@ Bis Version 27 als ChatGPT-Site (Projekt-ID appgprj_6b1d755cad408191af3582150fd3
 
 Stand 14.12.2026. Versionsnummern und Commits stammen aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Das Quellcodearchiv enthält nur die oben genannte aktuelle Fassung.
 
+## Version 53 · Doppelte Karten gesammelt zusammenführen · 21.12.2026
+
+- Anlass: Der Wortschatz enthält viele Wörter doppelt mit leicht anderer Übersetzung. Bisher ließen sie sich nur einzeln aus einer langen Liste zusammenführen.
+- Neu unter „Wortschatz prüfen“: Liste „Doppelte Karten“ mit Häkchen je Paar, Wahl der Übersetzung, die bleibt (vorgewählt ist die vollständigere), und einem Knopf für alle Paare mit Häkchen. Die übrigen ähnlichen Karten stehen eingeklappt darunter.
+- Vorauswahl: gleiches Pinyin samt Tönen, gleiche Schriftzeichen im Sprechtext und mindestens ein gemeinsames deutsches Wort. Paare ohne gemeinsames Wort (etwa zhōu: Bundesland, Woche), mit verschiedenen Klammerzusätzen oder ohne Sprechtext stehen ohne Häkchen unter „Bitte selbst entscheiden“. Grund: Der Sprechtext wurde teils aus dem Pinyin ergänzt und kann zum gleich klingenden falschen Wort gehören.
+- „Getrennt lassen“ merkt sich ein Paar (auch im Einzelvergleich) und schlägt es nicht mehr vor. „Bewusst getrennt“ zeigt diese Paare, „Wieder vorschlagen“ hebt es auf.
+- „Zurücknehmen“ trennt die letzte Sammelzusammenführung wieder (bis zu fünf nacheinander, auf dem Gerät, auf dem zusammengeführt wurde). Bewertungen seitdem bleiben erhalten.
+- Gesammelt zusammengeführte Karten rücken im Training nicht nach vorn. Beim einzelnen Vergleichen bleibt es wie bisher.
+- Daten: neu und optional ist `apart` (getrennte Paare). Alte Sicherungen bleiben importierbar.
+- node Tests/start.cjs bestanden, Test für Vorauswahl, Getrennt lassen, Zusammenführen, Zurücknehmen, drei gleiche Karten, vollen Speicher und Abgleich zweier Geräte ergänzt (fiktive Daten). Browserprüfung in iPhone- und PC-Breite.
+- Offen: Gerätetest auf iPhone, iPad und Windows.
+
 ## Version 52 · Bewertung zurücknehmen, Abgleich gebündelt, Sprechtexte berichtigt · 21.12.2026
 
 - Anlass: Analyse der App. Fehltipper ließen sich nicht zurücknehmen, fast jede Bewertung übertrug den ganzen Lernstand (gut 0,5 MB hoch und wieder herunter, etwa 240 Versionen am Tag), und drei Sprechtexte passten nicht zum Pinyin.

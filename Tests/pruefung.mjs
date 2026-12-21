@@ -1005,3 +1005,61 @@ console.log('Zurückstellen in der Nachrunde und manuelles Aufheben OK')
  p('ghTag=""');repo.file=p('ghCache.old');assert.equal((await p('ghRead()')).sha,file);repo.file=file
  console.log('Abgleich gebündelt OK')
 }
+
+// Doppelte Karten gesammelt zusammenführen (fiktive Daten).
+{
+ const t=sim('');await wait()
+ t(`sync=()=>{};var asked=[];globalThis.confirm=q=>{asked.push(q);return true};globalThis.alerts=[];globalThis.alert=q=>alerts.push(q)
+ db=upgrade({cards:[make(['wǒ','ich','我']),make(['wǒ','ich, mich','我']),make(['dàn','aber','但']),make(['dàn','Ei','蛋']),make(['zhōu','Bundesland','州']),make(['zhōu','Woche','州']),make(['tā','sie (weiblich)','他']),make(['tā','sie (Dinge)','他']),make(['kàn','sehen','']),make(['kàn','sehen, lesen','看']),make(['Tā lái.','Er kommt.','他来。']),make(['Tā lái?','Kommt er?','他来？']),make(['mā','Mutter','妈']),make(['má','Hanf','麻'])],log:{}})
+ var T=Date.now()-1e6,L='11111111-1111-1111-1111-111111111111',word=(p,d)=>db.cards.find(c=>c.p===p&&c.d===d)
+ db.cards.forEach(c=>{c.t=5;c.addedAt=100})
+ db.cards[0].s=[{r:2,days:5,due:T+5e8,t:T},{r:2,days:9,due:T+9e8,t:T},null];db.cards[1].s=[{r:1,days:1,due:T+1e8,t:T+50},{r:2,days:3,due:T+3e8,t:T-50},null]
+ db.cards[0].star={on:true,t:5};db.cards[0].groups=[L];db.lessons={[L]:{name:'Test',date:5,t:5,related:skillId(db.cards[0]),picks:[]}}
+ var before=structuredClone(db),find=(d1,d2)=>duplicates().find(x=>x.cards.map(c=>c.d).join('/')===d1+'/'+d2)`)
+ // Gleiche Schriftzeichen allein reichen nicht für ein Häkchen; ohne Sprechtext und bei Klammerzusätzen entscheidet der Mensch.
+ assert.equal(t("duplicates().map(x=>x.cards.map(c=>c.d).join('/')+':'+(x.sure?'ja':'nein')).join(' | ')"),'ich/ich, mich:ja | Bundesland/Woche:nein | sie (weiblich)/sie (Dinge):nein | sehen/sehen, lesen:nein | Er kommt./Kommt er?:nein')
+ assert.equal(t("twinPick(find('ich','ich, mich')).keep===skillId(db.cards[1])"),true)
+ t('audit()')
+ assert(t("$('app').innerHTML.includes('1 Paar zusammenführen')&&$('app').innerHTML.includes('Weitere ähnliche Karten')&&!/[\\u3400-\\u9fff]/.test($('app').innerHTML)"))
+ // Bewusst getrennt: bleibt gemerkt, auch nach Umbenennen und Abgleich, und lässt sich aufheben.
+ t("keepApart(find('Bundesland','Woche').key)")
+ assert.equal(t("!!find('Bundesland','Woche')"),false)
+ assert(t("$('app').innerHTML.includes('Bewusst getrennt · 1')"))
+ assert.equal(t("(()=>{const c=word('zhōu','Woche'),old=structuredClone(c);c.d='Woche, Wochen';rememberHistory(c,old);const r=isApart(c,word('zhōu','Bundesland'));c.d='Woche';delete c.aliases;return r})()"),true)
+ assert.equal(t("Object.keys(merge(before,db).apart).length+Object.keys(merge(db,before).apart).length"),2)
+ t("var apartDb=structuredClone(db);suggestAgain(Object.keys(db.apart)[0])")
+ assert.equal(t("!!find('Bundesland','Woche')"),true)
+ assert.equal(t("Object.values(merge(apartDb,db).apart)[0].on||Object.values(merge(db,apartDb).apart)[0].on"),false)
+ assert.equal(t("'apart' in merge(before,before)"),false)
+ // Sammelknopf: nur Paare mit Häkchen, neueste Bewertung je Richtung, kein Vorrücken im Training.
+ t("pickTwin(find('sehen','sehen, lesen').key,{on:true,keep:skillId(word('kàn','sehen'))});mergeChosen()")
+ assert.equal(t('asked.length'),1);assert.equal(t('db.cards.length'),12)
+ assert(t(`(()=>{const c=word('wǒ','ich, mich');return !word('wǒ','ich')&&c.s[0].days===1&&c.s[1].days===9&&c.star.on&&c.groups.includes(L)&&c.variants.includes('wǒ – ich')&&!revisit(c)&&c.addedAt===100&&db.lessons[L].related===skillId(c)})()`))
+ assert(t("word('kàn','sehen').a==='看'&&word('kàn','sehen').variants.includes('kàn – sehen, lesen')"))
+ assert.equal(t("merge(before,db).cards.length+'/'+merge(db,before).cards.length"),'12/12')
+ // Zurücknehmen: beide Karten wie zuvor, Bewertungen und Markierungen seitdem bleiben.
+ t("var later=Date.now()+1000,c=word('wǒ','ich, mich');c.s[2]={r:3,days:7,due:later+7e8,t:later};c.heart={on:true,t:later}")
+ await t('undoMerge()')
+ assert.equal(t('db.cards.length'),14);assert.equal(t('mergeLog().length'),0)
+ assert(t(`(()=>{const a=word('wǒ','ich'),b=word('wǒ','ich, mich');return JSON.stringify(a)===JSON.stringify(before.cards[0])&&b.s[0].days===1&&b.s[1].days===3&&b.s[2].days===7&&b.heart.on&&!b.star&&!b.aliases&&!b.variants&&db.lessons[L].related===skillId(a)&&!db.gone['wǒ|ich']})()`))
+ assert.equal(t("word('kàn','sehen').a"),'')
+ // Voller Speicher: nichts wird geändert.
+ t("var keepLog=saveMergeLog;saveMergeLog=()=>false;mergeChosen();saveMergeLog=keepLog")
+ assert.equal(t("db.cards.length+'/'+alerts.length"),'14/1')
+ // Drei gleiche Karten in einem Durchgang, danach vollständig zurück.
+ t("db=upgrade({cards:['gut','gut, prima','gut, prima, toll'].map(d=>make(['hǎo',d,'好'])),log:{}});twinPicks=new Map();mergeChosen()")
+ assert.equal(t("db.cards.map(c=>c.d+':'+c.variants.length).join()"),'gut, prima, toll:2')
+ await t('undoMerge()')
+ assert.equal(t("db.cards.map(c=>c.d+(c.aliases||c.variants?'!':'')).sort().join('/')"),'gut/gut, prima/gut, prima, toll')
+ // „Getrennt lassen“ im Einzelvergleich wird ebenfalls gemerkt.
+ t("db=structuredClone(before);leaveApart(12,13)");assert.equal(t('isApart(db.cards[12],db.cards[13])'),true)
+ // Mit Abgleich: Das Zurücknehmen gilt auch auf dem zweiten Gerät.
+ const p=sim('Z'),q=sim('Z');await wait()
+ p("db.cards.push({...make(['wǒ','ich','我']),t:9,groups:[]},{...make(['wǒ','ich, mich','我']),t:9,groups:[]});save()");await wait();p('home()');await p('sync()');await q('sync()')
+ const n=p('db.cards.length');assert.equal(q('db.cards.length'),n)
+ p('audit();mergeChosen()');await wait();await q('sync()');assert.equal(q('db.cards.length'),n-1)
+ await p('undoMerge()');await wait();assert.equal(p('db.cards.length'),n)
+ await q('sync()');await q('sync()');await p('sync()')
+ assert.equal(q('db.cards.length')+'/'+p('db.cards.length')+'/'+remote('daten-Z').data.cards.length,[n,n,n].join('/'))
+ console.log('Doppelte Karten OK')
+}

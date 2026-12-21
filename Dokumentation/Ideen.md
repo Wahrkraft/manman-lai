@@ -94,6 +94,10 @@ Offline-Start: App, Wörterbuch und feste Aufnahmen werden auf dem Gerät gespei
 
 Letzte Bewertung zurücknehmen, Abgleich bündeln und drei falsche Sprechtexte berichtigen (Vorschläge 1 bis 3 der Analyse vom 21.12.2026). Idee 3 ist im automatischen Test mit zwei Geräten und gleichzeitigen Änderungen abgedeckt; der Test auf echten Geräten steht noch aus.
 
+## Erledigt in Version 53
+
+Doppelte Karten in einer Liste mit Häkchen prüfen und gesammelt zusammenführen, mit Zurücknehmen und gemerkten Ausnahmen.
+
 ## Offen aus der Analyse vom 21.12.2026
 
-Satzrunde aus bekannten Wörtern, Sprechen am Ende der Tagesrunde, Tageslimit auch in der freien Runde, Tastatur am PC, wahrscheinliche Dubletten gesammelt zusammenführen, dunkle Ansicht, Termine leicht streuen, unveränderte Aufnahmen bei Updates behalten und Speicheranzeige an die Browsergrenze anpassen.
+Satzrunde aus bekannten Wörtern, Sprechen am Ende der Tagesrunde, Tageslimit auch in der freien Runde, Tastatur am PC, dunkle Ansicht, Termine leicht streuen, unveränderte Aufnahmen bei Updates behalten und Speicheranzeige an die Browsergrenze anpassen.

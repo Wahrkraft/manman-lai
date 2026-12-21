@@ -57,7 +57,7 @@ function merge(a,b){
   if(c.a)old.a=c.a
   c.s.forEach((s,j)=>{if(s&&(!old.s[j]||s.t>old.s[j].t))old.s[j]=s})
  }
- return {epoch:a.epoch||b.epoch,cards:fixSpeech([...cards.values()]),log,gone,counts,lessons:combineLessons(a,b),profiles:mergeProfiles(a,b),...mergeStats(a,b)}
+ return {epoch:a.epoch||b.epoch,cards:fixSpeech([...cards.values()]),log,gone,counts,lessons:combineLessons(a,b),profiles:mergeProfiles(a,b),...mergeStats(a,b),...mergeApart(a,b)}
 }
 function persist(){try{localStorage.setItem(key,stringify(db));local=true}catch{local=false}}
 function save(){changing++;dirty=true;persist();clearTimeout(saveTimer);saveTimer=setTimeout(sync,saveDelay())}
