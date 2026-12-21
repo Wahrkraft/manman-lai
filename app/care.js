@@ -138,34 +138,31 @@ function issues(){
 }
 function accountBar(title){return `<div class="strip"><h2>${title}</h2><button onclick="library()">Vokabeln</button></div>`}
 function audit(){
- let x=issues()
- page(audit,1,`<div class="study">${accountBar('Wortschatz prüfen')}<p>Hinweise sind Vorschläge. Gleiche Aussprache kann verschiedene Bedeutungen haben. Unbetonte Silben brauchen kein Tonzeichen.</p>
- <section class="panel"><h3>${x.pairs.length} mögliche Kartenpaare</h3>
- ${limit('pairs',x.pairs).map(([i,j,kind])=>`<div class="pairReview"><small>${kind}</small>${[i,j].map(n=>'<p><b>'+esc(db.cards[n].p)+'</b> · '+esc(db.cards[n].d)+'</p>').join('')}<button onclick="pairReview(${i},${j})">Vergleichen</button></div>`).join('')}${more('pairs',x.pairs.length)}</section>
+ let x=issues(),twice=duplicates(),listed=new Set(twice.map(t=>t.key))
+ const rest=x.pairs.filter(([i,j])=>{const a=db.cards[i],b=db.cards[j];return !listed.has(pairKey(skillId(a),skillId(b)))&&!isApart(a,b)})
+ page(audit,1,`<div class="study">${accountBar('Wortschatz prüfen')}${duplicatePanel(twice)}
+ <details class="panel"><summary>Weitere ähnliche Karten · ${rest.length}</summary><p>Hinweise sind Vorschläge. Gleiche Aussprache kann verschiedene Bedeutungen haben. Unbetonte Silben brauchen kein Tonzeichen.</p>
+ ${limit('pairs',rest).map(([i,j,kind])=>`<div class="pairReview"><small>${kind}</small>${[i,j].map(n=>'<p><b>'+esc(db.cards[n].p)+'</b> · '+esc(db.cards[n].d)+'</p>').join('')}<button onclick="pairReview(${i},${j})">Vergleichen</button></div>`).join('')}${more('pairs',rest.length)}</details>
  ${[['tones','Tonzeichen prüfen'],['audio','Ohne Aussprache'],['stale','Seit 30 Tagen nicht bewertet']].map(([key,title])=>`<details class="panel"><summary>${title} · ${x[key].length}</summary>
  ${key==='audio'&&x.audio.length?'<button class="wide" onclick="imports();fillMissing()">Audio ergänzen</button>':''}
- ${x[key].map(i=>'<div class="entry"><div><b>'+esc(db.cards[i].p)+'</b><br>'+esc(db.cards[i].d)+'</div><button onclick="'+(key==='stale'?'memoryView':'change')+'('+i+')">'+(key==='stale'?'Verlauf':'Ändern')+'</button></div>').join('')}</details>`).join('')}</div>`)
+ ${x[key].map(i=>'<div class="entry"><div><b>'+esc(db.cards[i].p)+'</b><br>'+esc(db.cards[i].d)+'</div><button onclick="'+(key==='stale'?'memoryView':'change')+'('+i+')">'+(key==='stale'?'Verlauf':'Ändern')+'</button></div>').join('')}</details>`).join('')}${apartPanel()}</div>`)
 }
 function pairReview(i,j){
  page(pairReview,1,`<div class="study">${accountBar('Karten vergleichen')}<p>Wähle die Formulierung, die du behalten möchtest. Die andere Übersetzung bleibt als Hinweis erhalten. Die neueste Bewertung je Richtung bestimmt den nächsten Termin. Lektionen, Markierungen und bisherige Bewertungen werden zusammengeführt.</p>
  ${[i,j].map(n=>{let c=db.cards[n];return `<section class="panel"><h2>${esc(c.p)}</h2><p>${esc(c.d)}</p><p>${esc(groups().filter(([k])=>k&&inGroup(c,k)).map(x=>x[1]).join(' · '))}</p><div class="row">${c.a?'<button onclick="speak('+n+')">Anhören</button>':''}<button class="primary" onclick="joinCards(${n},${n===i?j:i})">Diese Karte behalten</button></div></section>`}).join('')}
- <button onclick="audit()">Getrennt lassen</button></div>`)
+ <button onclick="leaveApart(${i},${j})">Getrennt lassen</button></div>`)
 }
 function joinCards(i,j){
  let c=db.cards[i],other=db.cards[j]
  if(!c||!other||i===j||!confirm('„'+other.p+' – '+other.d+'“ als eigene Karte entfernen und mit „'+c.p+' – '+c.d+'“ zusammenführen?'))return
- let now=Date.now(),marked=Object.keys(labels).filter(k=>[c,other].some(x=>flagged(x,k)&&(k!=='pause'||!deferred(x))))
- rememberHistory(c,other)
- mergeFlags(c,other)
- c.variants=[...new Set([...(c.variants||[]),other.p+' – '+other.d,...(other.variants||[])])]
- for(let k of marked)c[k]={on:true,t:now}
- if(!c.a&&cleanTerm(c.p)===cleanTerm(other.p))c.a=other.a
- other.s.forEach((s,m)=>{if(s&&(!c.s[m]||s.t>c.s[m].t))c.s[m]=s})
- for(let l of Object.values(db.lessons||{}))if(l.related===skillId(other)){l.related=skillId(c);l.t=now}
+ let now=Date.now()
+ absorb(c,other,now)
+ // Einzeln zusammengeführte Karten rücken im Training nach vorn.
  prioritize(c,now)
- c.t=now;db.gone[pair(other)]=now;db.cards.splice(j,1)
- save();audit()
+ save();reviewDone()
 }
+function leaveApart(i,j){setApart(db.cards[i],db.cards[j],true);save();reviewDone()}
+function reviewDone(){if(menuTrail.at(-1)?.view===audit)returnMenu();else audit()}
 function dictionary(q=''){
  page(dictionary,1,`${wordNav(2)}<div class="study"><input type="search" id="wordQuery" value="${esc(q)}" placeholder="Pinyin oder Deutsch eingeben" oninput="shown.dict=0;findWord(this.value)" aria-label="Wort suchen">
  <p>Wähle ein Wort, um dazu passende Sätze aus deinem Wortschatz zu finden. Die Suche funktioniert auch ohne Tonzeichen.</p><div id="wordHits"></div></div>`)

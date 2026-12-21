@@ -2,7 +2,7 @@
 // mit seitenweiser Anzeige und „Vorziehen“ (höchste Priorität direkt nach den fälligen Wiederholungen).
 const pageSize=50
 let shown={}
-const more=(key,count)=>count>(shown[key]||pageSize)?`<button class="wide moreRows" onclick="shown['${key}']=(shown['${key}']||${pageSize})+${pageSize};${key==='words'?'search(libQuery)':key==='dict'?"findWord($('wordQuery').value)":'audit()'}">Weitere ${Math.min(pageSize,count-(shown[key]||pageSize))} von ${count-(shown[key]||pageSize)} anzeigen</button>`:''
+const more=(key,count)=>count>(shown[key]||pageSize)?`<button class="wide moreRows" onclick="shown['${key}']=(shown['${key}']||${pageSize})+${pageSize};${key==='words'?'search(libQuery)':key==='dict'?"findWord($('wordQuery').value)":'auditAgain()'}">Weitere ${Math.min(pageSize,count-(shown[key]||pageSize))} von ${count-(shown[key]||pageSize)} anzeigen</button>`:''
 const limit=(key,list)=>list.slice(0,shown[key]||pageSize)
 function wordNav(active){
  const tabs=[['Lektionen','topMenu();overview()'],['Wörter','topMenu();showLibrary()'],['Wörterbuch','topMenu();dictionary()'],['Texte','topMenu();texts()']]
