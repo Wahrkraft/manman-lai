@@ -1063,3 +1063,13 @@ console.log('Zurückstellen in der Nachrunde und manuelles Aufheben OK')
  assert.equal(q('db.cards.length')+'/'+p('db.cards.length')+'/'+remote('daten-Z').data.cards.length,[n,n,n].join('/'))
  console.log('Doppelte Karten OK')
 }
+{
+ // Menüs ••• und ＋: Die Fläche dahinter schließt sie ohne Auswahl.
+ const t=sim('M');await wait()
+ for(const [html,n] of [["runBar(1,5,cardMenu(0))",1],["wordNav(1)",2]]){
+  assert.equal(t(html+".split('</summary>'+menuShade+'<div class=').length-1"),n)
+ }
+ assert.equal(t("runBar(1,5,'').includes('menuShade')"),false)
+ assert.equal(t("(()=>{let f=0;const el={open:true,querySelector:()=>({focus(){f++}})};shutMenu(el);return el.open+'/'+f})()"),'false/1')
+ console.log('Menüs schließen OK')
+}

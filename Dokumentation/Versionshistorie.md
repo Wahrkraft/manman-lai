@@ -4,6 +4,14 @@ Bis Version 27 als ChatGPT-Site (Projekt-ID appgprj_6b1d755cad408191af3582150fd3
 
 Stand 14.12.2026. Versionsnummern und Commits stammen aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Das Quellcodearchiv enthält nur die oben genannte aktuelle Fassung.
 
+## Version 54 · Menüs ohne Auswahl schließen · 22.12.2026
+
+- Anlass: Beim Üben ließ sich das Menü ••• (Für Tutor merken, Zurückstellen) auf dem iPhone nicht ohne Auswahl schließen.
+- Ein Tipp neben das Menü oder nochmals auf ••• schließt es jetzt, am PC auch Esc. Der Tipp löst dabei nichts anderes aus, also auch keine Bewertung darunter.
+- Gilt ebenso für ＋ und ••• im Wortschatz.
+- node Tests/start.cjs bestanden, Test für die Menüs ergänzt. Browserprüfung mit Chromium in iPhone- und PC-Breite.
+- Offen: Gerätetest auf dem iPhone.
+
 ## Version 53 · Doppelte Karten gesammelt zusammenführen · 21.12.2026
 
 - Anlass: Der Wortschatz enthält viele Wörter doppelt mit leicht anderer Übersetzung. Bisher ließen sie sich nur einzeln aus einer langen Liste zusammenführen.
