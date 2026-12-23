@@ -26,7 +26,12 @@ let changing=0,busy=false,retry=false,scene='',version=-1,dirty=true,saveTimer=0
 // beim Wechsel zur Übersicht und beim Verlassen der App. Am Rundenende bleiben 10 Sekunden, um die letzte Bewertung zurückzunehmen.
 const roundGap=300000,undoGap=10000
 const saveDelay=()=>run?Math.max(syncDelay,roundGap-(Date.now()-syncMark)):undoable()?undoGap:syncDelay
-function autoSync(){if(!run&&!undoable())sync()}
+function autoSync(e){
+ if(run||undoable())return
+ sync()
+ // Offene Texte erneut senden: sofort, wenn das Netz zurück ist, sonst höchstens einmal je Minute.
+ if(textOpen()&&(e?.type==='online'||Date.now()-textTried>60000))textSync()
+}
 // Falsche Zeichen aus dem Wörterbuch in schon gespeicherten Sprechtexten (Pinyin auf der Karte, falsch, richtig).
 const speechFixes=[['xiūxi','体息','休息'],['fūrén','副人','夫人'],['rào','儿傲','绕']]
 function fixSpeech(cards){
@@ -61,9 +66,12 @@ function merge(a,b){
 }
 function persist(){try{localStorage.setItem(key,stringify(db));local=true}catch{local=false}}
 function save(){changing++;dirty=true;persist();clearTimeout(saveTimer);saveTimer=setTimeout(sync,saveDelay())}
+let syncText=''
 function statusText(t){
+ syncText=t
+ if(/^Synchronisiert/.test(t)&&textOpen())t='Textabgleich ausstehend · Lernstand synchronisiert'
  const k=/^Synchronisiert/.test(t)?'ok':/fehl|ungültig|Zu viele/.test(t)?'err':/^Nur auf/.test(t)?'local':'busy'
- const short={ok:t.split('· ')[1]||'Synchron',err:'Prüfen',local:'Nur lokal',busy:'Abgleich …'}[k]
+ const short={ok:t.split('· ')[1]||'Synchron',err:'Prüfen',local:'Nur lokal',busy:/^Text/.test(t)?'Texte offen':'Abgleich …'}[k]
  const el=$('sync');el.title=t;el.className='state-'+k;el.innerHTML='<i aria-hidden="true"></i><span>'+esc(short)+'</span><span class="srOnly"> · '+esc(t)+'</span>'
 }
 async function sync(){

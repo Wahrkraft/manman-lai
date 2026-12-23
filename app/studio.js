@@ -250,15 +250,15 @@ function openSet(k,i){
 }
 function variationView(c){
  let [name,base,de]=c.group,[tip,task]=c.row
- return `<div class="tag">${name}</div><h2>${base}</h2><p>${de}</p><button class="mid" onclick="studioListen()">Ausgangssatz hören</button><hr><p>${tip}</p><h2>${task}</h2>${exampleButton()}`
+ return `<div class="tag">${name}</div><h2>${base}</h2><p>${de}</p><button class="mid" onclick="studioListen()">Ausgangssatz hören</button><hr><p>${tip}</p><h2>${task}</h2>${studioAnswerButton()}`
 }
 function dialogView(c){
  let [name,role]=c.group
  return `<div class="tag">${name}</div><h3>${role}</h3><div class="row"><button onclick="dialogPlay()">Anhören</button><button onclick="dialogPlay(.62)">Langsam</button></div>
- <details><summary>Gesprächspartner einblenden</summary><h2>${c.row[0]}</h2><p>${c.row[2]}</p></details><hr><p>Antworte laut auf Mandarin.</p>${exampleButton()}`
+ <details><summary>Gesprächspartner einblenden</summary><h2>${c.row[0]}</h2><p>${c.row[2]}</p></details><hr><p>Antworte laut auf Mandarin.</p>${studioAnswerButton()}`
 }
 function dialogPlay(rate=.85){studioListen(rate)}
-function exampleButton(){return '<button class="primary wide" onclick="exampleAnswer()">Musterantwort hören</button><div id="example"></div>'}
+function studioAnswerButton(){return '<button class="primary wide" onclick="exampleAnswer()">Musterantwort hören</button><div id="example"></div>'}
 function exampleAnswer(){
  let c=studio.ids[studio.i],dialog=studio.kind==='dialog',p=c.row[dialog?3:2],a=c.row[dialog?4:3]
  $('example').innerHTML='<div class="big answer">'+p+'</div>'+(dialog?'<p>'+c.row[5]+'</p>':'')

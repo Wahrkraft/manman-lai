@@ -1,6 +1,6 @@
 # Mànmàn lái · Technische Dokumentation
 
-Stand 23.12.2026, App-Version 55. Statische Web-App ohne Server und ohne Laufzeit-Abhängigkeiten, veröffentlicht über GitHub Pages. Der Lernstand liegt im Browser und auf Wunsch in einem privaten GitHub-Repository.
+Stand 23.12.2026, App-Version 56. Statische Web-App ohne Server und ohne Laufzeit-Abhängigkeiten, veröffentlicht über GitHub Pages. Der Lernstand liegt im Browser und auf Wunsch in einem privaten GitHub-Repository.
 
 ## Vom Quellcode zur Seite
 
@@ -12,7 +12,7 @@ Stand 23.12.2026, App-Version 55. Statische Web-App ohne Server und ohne Laufzei
 - `icons/` und `manifest.webmanifest`: App-Symbol und Angaben für den Home-Bildschirm
 - `sw.js`: Offline-Start
 
-Alle Pfade sind relativ, damit die Seite unter `/manman-lai/` funktioniert. Neue Module müssen in `build.cjs` eingetragen werden.
+Alle Pfade sind relativ, damit die Seite unter `/manman-lai/` funktioniert. Neue Module müssen in `build.cjs` eingetragen werden. Alle Module teilen sich ein Skript, deshalb bricht der Build ab, wenn eine Funktion auf oberster Ebene zweimal definiert ist.
 
 ### Offline-Start
 
@@ -119,7 +119,8 @@ Zurückgestellte Karten (`kind` 5) kommen erst, wenn sonst nichts übrig ist. `s
 ## Texte
 
 - Ansichten `texts` und `textView`, Prüfung des Textblocks in `checkPart`, Auswahl über `textEntry` und `addEntry`.
-- Übernahme über die Importvorschau: `textToLesson`, `linkText` in `add`. Besteht schon eine Lektion des Textes (`textLesson`), schickt `textToLesson` nur Einträge, deren `entryKey` nicht in `textKnown` steht, und `renderPending` bietet `#joinLesson` für `textTarget()` an. `add` hängt dann an die vorhandene Lektion an, priorisiert nur Karten, die noch nicht darin sind, erhöht `summary` und setzt `lessons[id].t`.
+- Übernahme über die Importvorschau: `textToLesson`, `linkText` in `add`. Besteht schon eine Lektion des Textes (`textLesson`), schickt `textToLesson` nur Einträge, die `textKnown` nicht schon darin findet, und `renderPending` bietet `#joinLesson` für `textTarget()` an. `add` hängt dann an die vorhandene Lektion an, priorisiert nur Karten, die noch nicht darin sind, erhöht `summary` und setzt `lessons[id].t`.
+- `sameEntry` entscheidet in Lernliste und Lektion, ob zwei Einträge dasselbe Wort sind: gleiches Pinyin und gleiche Hanzi, ohne Sprechtext gemeinsame deutsche Wörter. Das Glossar eines Textblocks kennt je Pinyin nur ein Wort; gleich klingende Wörter lassen sich darin nur über ganze Zeilen unterscheiden.
 - `suggest` lässt beim Einfügen Vorschläge weg, die laut `practisedCheck` schon geübt sind.
 - Export: Word (`textDocx`) und CSV (`textCsvData`). Abgleich: `textSync`.
 - KI-Stimmen je Person: `textCodes`, `textAudioItems`, Wiedergabe über `u.aiCode` in `playSpeech`. Sprung von der Karte: `textFind`, `textJump`.
@@ -166,7 +167,15 @@ Jeder Schreibvorgang ist ein Commit. „Wiederherstellen“ liest die Datei an d
 
 ### Texte im Abgleich
 
-Abgleich über `texte/<id>.json` (`{manman:'text', v:1, id, titel, quelle, gesamt, teile}`) mit Blob-SHA. Teile beider Seiten werden zusammengeführt, Entfernen löscht die Datei. Die Lernliste (`liste`) wird nicht abgeglichen. Lektionen verweisen über `lessons[id].text` auf ihren Text.
+Abgleich über `texte/<id>.json` (`{manman:'text', v:1, id, titel, quelle, gesamt, teile}`) mit Blob-SHA. Entfernen löscht die Datei.
+
+- `eigen` hält bis zur Übertragung fest, welche Teile hier geändert wurden, jeweils mit der letzten gemeinsamen Fassung. `fromRemote` übernimmt alle übrigen Teile aus dem Repository. Fehlt `eigen` bei `dirty` (Änderungen von vor Version 56), gelten alle Teile als geändert.
+- Wurde derselbe Teil auch auf dem anderen Gerät geändert, gilt die zuletzt gesendete Fassung. `doppelt` löst den Hinweis im Text aus, die andere Fassung bleibt in der Git-Historie.
+- `textSync` wiederholt den Durchgang `textPass` bei veralteter Dateiversion (409, 422) höchstens dreimal. Ein Fehler bei einem Text hält die anderen nicht auf.
+- `textFailed` und `textOpen` steuern die Anzeige: `statusText` zeigt „Texte offen“, `textSyncBox` den Hinweis mit „Erneut versuchen“. Den letzten vollständigen Abgleich hält `manman-textSync` fest. `autoSync` sendet offene Texte höchstens einmal je Minute erneut.
+- `sent` und `old`: In der ersten Minute nach dem Senden ersetzt eine noch veraltete Dateiliste von GitHub den eigenen Stand nicht.
+
+ Die Lernliste (`liste`) wird nicht abgeglichen. Lektionen verweisen über `lessons[id].text` auf ihren Text.
 
 ## Motivation
 
