@@ -98,6 +98,10 @@ Letzte Bewertung zurücknehmen, Abgleich bündeln und drei falsche Sprechtexte b
 
 Doppelte Karten in einer Liste mit Häkchen prüfen und gesammelt zusammenführen, mit Zurücknehmen und gemerkten Ausnahmen.
 
+## Erledigt in Version 55
+
+Bereits geübte Wörter beim Einfügen eines Textes aus den Vorschlägen streichen.
+
 ## Offen aus der Analyse vom 21.12.2026
 
 Satzrunde aus bekannten Wörtern, Sprechen am Ende der Tagesrunde, Tageslimit auch in der freien Runde, Tastatur am PC, dunkle Ansicht, Termine leicht streuen, unveränderte Aufnahmen bei Updates behalten und Speicheranzeige an die Browsergrenze anpassen.

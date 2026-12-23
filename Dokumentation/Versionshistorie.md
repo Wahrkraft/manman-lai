@@ -4,6 +4,16 @@ Bis Version 27 als ChatGPT-Site (Projekt-ID appgprj_6b1d755cad408191af3582150fd3
 
 Stand 14.12.2026. Versionsnummern und Commits stammen aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Das Quellcodearchiv enthält nur die oben genannte aktuelle Fassung.
 
+## Version 55 · Geübte Wörter nicht mehr vorschlagen · 23.12.2026
+
+- Anlass: Beim Übernehmen eines Textes standen auch Wörter in den Vorschlägen, die längst geübt sind.
+- Beim Einfügen gleicht die App Claudes Vorschläge mit dem Wortschatz ab. Schon geübte Wörter und Sätze kommen ohne Hinweis nicht in die Lernliste. Geübt heißt: mindestens einmal bewertet oder als beherrscht markiert.
+- Neue Wörter und Wörter, die nur in einer noch nicht geübten Lektion stehen, werden weiter vorgeschlagen. „hěn“ plus geübtes Wort (hěn qíguài) gilt als geübt.
+- Verglichen werden die Schriftzeichen des Sprechtexts, ohne Sprechtext das Pinyin mit Tönen. Gleich klingende andere Wörter bleiben so Vorschläge.
+- Von Hand angetippte Wörter lassen sich weiter aufnehmen. Lernlisten bereits eingefügter Texte bleiben unverändert.
+- node Tests/start.cjs bestanden, Test mit fiktiven Daten ergänzt.
+- Offen: Gerätetest auf iPhone, iPad und Windows.
+
 ## Version 54 · Menüs ohne Auswahl schließen · 22.12.2026
 
 - Anlass: Beim Üben ließ sich das Menü ••• (Für Tutor merken, Zurückstellen) auf dem iPhone nicht ohne Auswahl schließen.
