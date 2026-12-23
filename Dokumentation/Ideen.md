@@ -106,6 +106,10 @@ Bereits geübte Wörter beim Einfügen eines Textes aus den Vorschlägen streich
 
 Aus der Fehleranalyse vom 23.12.2026: Musterantworten im Sprechtraining, Textabgleich je Teil mit sichtbarem Fehlerstatus und gleiches Pinyin mit verschiedenen Bedeutungen in der Lernliste.
 
+## Erledigt in Version 57
+
+Aus der Fehleranalyse vom 23.12.2026: stabiles Tageslimit, Wiederholungsknopf nur bei startbaren Aufgaben, einheitliches „sicher“ und klare Beschriftung des JSON-Exports.
+
 ## Offen seit dem 22.12.2026
 
 Weitere einzeln gesprochene Silben (etwa zhí) auf den falschen i-Laut der KI-Stimmen prüfen und wie zhǐ neu aufnehmen.

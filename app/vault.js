@@ -10,11 +10,12 @@ async function vault(){
  <section class="panel"><div class="tag">${db.cards.length} Karten · gesamter Wortschatz</div><h2>Auf dem Gerät speichern</h2>
  <button class="wide" onclick="exportOffice('docx')">Word · Pinyin und Deutsch</button>
  <button class="wide" onclick="exportOffice('xlsx')">Excel · Wortschatz und Lernstände</button>
- <button class="wide" onclick="backup()">JSON · vollständige Sicherung</button>
+ <button class="wide" onclick="backup()">Lernstand als JSON</button>
+ <p>Die JSON-Datei enthält Karten, Bewertungen, Lektionen, Unterrichtsprofile und Sprechtexte. Nicht enthalten sind deine Texte mit ihren Lernlisten, eigene KI-Aufnahmen und Geräteeinstellungen.${ghConfig()?' Abgeglichene Texte liegen in deinem GitHub-Repository.':''}</p>
  ${rescueData()?'<button class="wide" onclick="rescueFile()">Lokalen Stand vor der Wiederherstellung herunterladen</button>':''}
- <p>Nur JSON enthält auch Bewertungen, Unterrichtsprofile und Sprechtexte. „Sicherung laden“ ergänzt den aktuellen Stand um die Daten der Datei.</p>
+ <p>„Sicherung laden“ führt die JSON-Datei mit deinem aktuellen Lernstand zusammen. Bei gleichen Karten bleibt die neuere Bewertung erhalten.</p>
  <label class="file">Sicherung laden<input hidden type="file" accept=".json" onchange="restore(this)"></label></section>
- <section class="panel"><h2>Automatische Sicherungen</h2><p>Jeder Abgleich speichert eine Version in deinem GitHub-Repository. Hier siehst du die 40 jüngsten. Die Wiederherstellung ersetzt den gesamten Stand auf deinen Geräten.</p><div id="versions">Lade Sicherungen …</div></section></div>`)
+ <section class="panel"><h2>Automatische Sicherungen</h2><p>Jeder Abgleich speichert eine Version in deinem GitHub-Repository. Hier siehst du die 40 jüngsten. Die Wiederherstellung ersetzt den gesamten Lernstand auf allen Geräten. Texte und Aufnahmen bleiben unverändert.</p><div id="versions">Lade Sicherungen …</div></section></div>`)
  let el=$('versions')
  try{
  if(!ghConfig()){el.textContent='Automatische Sicherungen gibt es, sobald der Abgleich über GitHub eingerichtet ist (Einstellungen).';return}
@@ -24,7 +25,7 @@ async function vault(){
 }
 async function recover(rev){
  if(recovering||dirty||busy||version<1)return alert('Warte auf den Abgleich und öffne die Sicherungen erneut.')
- if(!confirm('Version '+rev+' auf allen Geräten wiederherstellen? Der bisherige Online-Stand bleibt als Sicherung erhalten. Noch nicht synchronisierte Änderungen anderer Geräte werden nicht übernommen.'))return
+ if(!confirm('Version '+rev+' auf allen Geräten wiederherstellen? Sie ersetzt den gesamten Lernstand, Texte und Aufnahmen bleiben unverändert. Der bisherige Online-Stand bleibt als Sicherung erhalten. Noch nicht synchronisierte Änderungen anderer Geräte werden nicht übernommen.'))return
  recovering=true;busy=true
  page(swapVersion,"settings",'<section class="panel">Wird wiederhergestellt …</section>')
  $('nav').inert=true
