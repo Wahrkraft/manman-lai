@@ -1,0 +1,229 @@
+{
+ "woerter": [
+  [
+   "Wǒ yào yì bēi kāfēi.",
+   "Ich möchte einen Kaffee.",
+   "我要一杯咖啡。"
+  ],
+  [
+   "kāfēi",
+   "Kaffee",
+   "咖啡"
+  ],
+  [
+   "chá",
+   "Tee",
+   "茶"
+  ],
+  [
+   "fēijī",
+   "Flugzeug",
+   "飞机"
+  ],
+  [
+   "jīchǎng",
+   "Flughafen",
+   "机场"
+  ],
+  [
+   "huǒchēzhàn",
+   "Bahnhof",
+   "火车站"
+  ],
+  [
+   "péngyou",
+   "Freund, Freundin",
+   "朋友"
+  ],
+  [
+   "lǚxíng",
+   "reisen, Reise",
+   "旅行"
+  ],
+  [
+   "míngtiān",
+   "morgen",
+   "明天"
+  ],
+  [
+   "jīntiān",
+   "heute",
+   "今天"
+  ],
+  [
+   "píngguǒ",
+   "Apfel",
+   "苹果"
+  ],
+  [
+   "duōshao qián",
+   "Wie viel kostet das?",
+   "多少钱"
+  ],
+  [
+   "hǎochī",
+   "lecker",
+   "好吃"
+  ],
+  [
+   "xǐhuan",
+   "mögen",
+   "喜欢"
+  ],
+  [
+   "xuéxiào",
+   "Schule",
+   "学校"
+  ],
+  [
+   "gōngzuò",
+   "arbeiten, Arbeit",
+   "工作"
+  ],
+  [
+   "fángjiān",
+   "Zimmer",
+   "房间"
+  ],
+  [
+   "hùzhào",
+   "Reisepass",
+   "护照"
+  ],
+  [
+   "piào",
+   "Fahrkarte, Ticket",
+   "票"
+  ],
+  [
+   "zuǒbian",
+   "links",
+   "左边"
+  ],
+  [
+   "yòubian",
+   "rechts",
+   "右边"
+  ],
+  [
+   "mǎi",
+   "kaufen",
+   "买"
+  ],
+  [
+   "mài",
+   "verkaufen",
+   "卖"
+  ],
+  [
+   "tiānqì",
+   "Wetter",
+   "天气"
+  ],
+  [
+   "xià yǔ",
+   "regnen",
+   "下雨"
+  ],
+  [
+   "màn",
+   "langsam",
+   "慢"
+  ],
+  [
+   "kuài",
+   "schnell",
+   "快"
+  ],
+  [
+   "shuǐ",
+   "Wasser",
+   "水"
+  ],
+  [
+   "mǐfàn",
+   "Reis",
+   "米饭"
+  ],
+  [
+   "fúwùyuán",
+   "Kellner, Bedienung",
+   "服务员"
+  ]
+ ],
+ "import": "kāfēi;Kaffee, Kaffeegetränk;咖啡\nshāngdiàn;Geschäft, Laden;商店",
+ "text": {
+  "manman": "text",
+  "v": 1,
+  "id": "beispiel-am-bahnhof",
+  "titel": "Am Bahnhof",
+  "quelle": "Beispieltext",
+  "teil": 1,
+  "teile": 1,
+  "zeilen": [
+   [
+    "Lìli",
+    "Nǐ hǎo! Nǐ yào qù nǎr?",
+    "Hallo! Wohin möchtest du fahren?",
+    "你好！你要去哪儿？"
+   ],
+   [
+    "Mǎkè",
+    "Wǒ yào qù Shànghǎi.",
+    "Ich möchte nach Shanghai fahren.",
+    "我要去上海。"
+   ],
+   [
+    "Lìli",
+    "Nǐ yǒu piào ma?",
+    "Hast du eine Fahrkarte?",
+    "你有票吗？"
+   ],
+   [
+    "Mǎkè",
+    "Méiyǒu. Piào duōshao qián?",
+    "Nein. Wie viel kostet die Fahrkarte?",
+    "没有。票多少钱？"
+   ],
+   [
+    "Lìli",
+    "Yìbǎi kuài.",
+    "Hundert Yuan.",
+    "一百块。"
+   ],
+   [
+    "Mǎkè",
+    "Hǎo de, xièxie!",
+    "Gut, danke!",
+    "好的，谢谢！"
+   ]
+  ],
+  "glossar": {
+   "piào": [
+    "Fahrkarte",
+    "票"
+   ],
+   "duōshao qián": [
+    "Wie viel kostet das?",
+    "多少钱"
+   ],
+   "yào": [
+    "möchten, wollen",
+    "要"
+   ],
+   "yìbǎi": [
+    "hundert",
+    "一百"
+   ],
+   "méiyǒu": [
+    "nicht haben",
+    "没有"
+   ]
+  },
+  "auswahl": [
+   "yìbǎi",
+   "méiyǒu",
+   "#1"
+  ]
+ }
+}
