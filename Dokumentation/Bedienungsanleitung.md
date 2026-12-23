@@ -1,6 +1,6 @@
 # Mànmàn lái · Bedienungsanleitung
 
-Stand 23.12.2026, App-Version 57. App: <https://wahrkraft.github.io/manman-lai/>. Die Bilder zeigen einen erfundenen Lernstand.
+Stand 23.12.2026, App-Version 58. App: <https://wahrkraft.github.io/manman-lai/>. Die Bilder zeigen einen erfundenen Lernstand.
 
 ## Öffnen und loslegen
 
@@ -181,17 +181,31 @@ Oben stehen die letzten sieben Tage und die Stufen deines Wortschatzes. Der Umsc
 
 **Stimme wählen.** Unter „Einstellungen“, „Stimmen und Tempo“ stehen vier KI-Stimmen: A und C weiblich, B und D männlich. „Stimmenmix“ wechselt ab. Das Tempo reicht von 65 bis 100 Prozent. Die deutsche Stimme für den Audiomodus stellst du getrennt ein.
 
-**Eigene Wörter mit KI-Stimme**
+**Zeichen und Töne.** Ein Schriftzeichen kann mehrere Aussprachen haben. So heißt 只 als Zählwort zhī und in der Bedeutung „nur“ zhǐ. Die App sucht für jede Stimme die Aufnahme, die zu den Zeichen und den Tönen der Karte passt.
 
-1. „Einstellungen“, „KI-Audio verwalten“, „Eigene Aufnahmen vorbereiten“ öffnen.
-2. Stimmen wählen und „Auftrag an GitHub senden“ tippen. Dafür muss der Abgleich eingerichtet sein. GitHub braucht gut eine Sekunde je Aufnahme.
-3. Danach auf jedem Gerät „Neue Aufnahmen von GitHub laden“ tippen.
+**Beim Import** weist „Gleiche Zeichen · Lesart und Töne prüfen“ auf solche Unterschiede hin. Höre beide Wörter an und vergleiche Pinyin und Bedeutung. Beide Lesarten können richtig sein.
 
-**Ohne Aufnahme** spricht die Mandarin-Stimme deines Geräts.
-
-**Klingt eine Aufnahme falsch?** Einzelne Silben spricht die KI manchmal ungenau. So wurde zhǐ am 22.12.2026 in allen vier Stimmen ersetzt. Nach einer solchen Korrektur lädst du die neuen Aufnahmen auf jedem Gerät einmal.
+**Ohne passende Aufnahme** kann die Mandarin-Stimme deines Geräts einspringen. Prüfe bei Stille unter „Stimmen und Tempo“ die Ersatzstimme.
 
 **Größere Schrift.** Unter „Anzeige“ gibt es „Größer“ und „Pinyin extra groß“.
+
+## KI-Aufnahmen laden und prüfen
+
+![KI-Audio verwalten mit den Zählern und der Schaltfläche zum Laden](Bilder/ki-audio.png)
+
+**Nach dem Update auf Version 58**
+
+1. Öffne die App mit Internetverbindung. Schließe sie und öffne sie erneut.
+2. Gehe zu „Einstellungen“ → „KI-Audio verwalten“.
+3. Tippe auf **„Neue Aufnahmen von GitHub laden“**. Warte auf die Meldung über die gespeicherten Aufnahmen.
+
+Wiederhole das auf jedem Gerät und in jedem verwendeten Browser. Auch die App auf dem iPhone-Home-Bildschirm hat einen eigenen Speicher. Der grüne Punkt bestätigt den Abgleich des Lernstands. Die Aufnahmen lädst du separat.
+
+**Was bedeuten die Zahlen?** Im Bild haben 14 von 42 Karten mindestens eine Stimme. Alle 14 haben sogar vier. Bei den übrigen 28 ist der Sprechtext vorhanden, aber die KI-Aufnahme fehlt. „0 ohne Sprechtext“ sagt also nichts darüber aus, ob alle Aufnahmen geladen sind.
+
+**Fehlende Stimmen ergänzen.** Öffne „Eigene Aufnahmen vorbereiten“, wähle eine Stimme oder „Alle vier“ und tippe auf „Auftrag an GitHub senden“. Die App fordert nur fehlende Aufnahmen an. Lade die fertigen Pakete wie oben beschrieben. Große Aufträge kommen in Teilen.
+
+**Bei einer Fehlermeldung** prüfe die genannte Zeile im Auftrag. Stimmen Zeichen und Pinyin überein? Korrigiere den Eintrag und fordere die fehlenden Aufnahmen erneut an. Die erfolgreichen Aufnahmen bleiben erhalten.
 
 ## Abgleich zwischen Geräten
 

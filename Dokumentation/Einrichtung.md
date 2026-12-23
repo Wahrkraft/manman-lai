@@ -1,14 +1,14 @@
 # Mànmàn lái · Einrichtung
 
-Stand 23.12.2026, App-Version 57. Ausführlich und mit Bildern: [Bedienungsanleitung](Bedienungsanleitung.md) ([PDF](Bedienungsanleitung.pdf)).
+Stand 23.12.2026, App-Version 58. Ausführlich und mit Bildern: [Bedienungsanleitung](Bedienungsanleitung.md) ([PDF](Bedienungsanleitung.pdf)).
 
 ## 1. App öffnen
 Die App läuft unter **https://wahrkraft.github.io/manman-lai/**. Auf iPhone und iPad in Safari öffnen, „Teilen“ → „Zum Home-Bildschirm“. Die Home-Bildschirm-App hat einen eigenen Speicher: Abgleich und Import dort einrichten, nicht nur in Safari. Nach dem ersten Öffnen mit Netz startet die App auch offline (App, Wörterbuch und feste Aufnahmen liegen dann auf dem Gerät, etwa 9 MB). Neue Versionen sind jeweils ab dem nächsten Start aktiv; der Abgleich holt Offline-Änderungen beim nächsten Netzkontakt nach.
 
 ## 2. Daten-Repository (einmalig pro Person)
-Jede Person bekommt ein eigenes **privates** Repository, z. B. `manman-lai-daten`. Darin liegen nur ihr Lernstand (`lernstand.json`, mit vollständiger Versionsgeschichte) und ihre KI-Aufnahmen.
+Jede Person bekommt ein eigenes **privates** Repository, z. B. `manman-lai-daten`. Darin liegen der Lernstand (`lernstand.json` mit Versionsgeschichte), die importierten Texte und die persönlichen KI-Aufnahmen.
 
-Für die KI-Aufnahmen kommt der Inhalt des Ordners `daten-vorlage/` aus dem App-Repository in dieses Repository (`.github/workflows/kokoro.yml` und `werkzeuge/`). Das erledigt Claude.
+Für die KI-Aufnahmen kommt der Inhalt des Ordners `daten-vorlage/` aus dem App-Repository in dieses Repository (`.github/workflows/kokoro.yml` und `werkzeuge/`). Bei einem bestehenden Repository aktualisierst du für Version 58 die Datei `werkzeuge/Kokoro.py` aus der Vorlage. Bewahre die vorhandenen Aufträge, Audiopakete und Zuordnungen auf.
 
 ## 3. Schlüssel erstellen (einmalig pro Person)
 1. Auf GitHub angemeldet [Fine-grained token erstellen](https://github.com/settings/personal-access-tokens/new) öffnen.
@@ -30,9 +30,13 @@ Auf **einem** verbundenen Gerät: Einstellungen → „Sicherungen und Export“
 Hinweis: Die Startkarten der App werden dabei mit dem Import zusammengeführt. Hattest du Startkarten gelöscht, tauchen sie wieder auf und können erneut gelöscht werden.
 
 ## 6. KI-Aufnahmen für eigene Karten
-Einstellungen → „KI-Audio verwalten“ → „Eigene Aufnahmen vorbereiten“ → Stimmen wählen → **„Auftrag an GitHub senden“**. GitHub erzeugt die Aufnahmen mit Kokoro, gut eine Sekunde pro Aufnahme. Große Aufträge (etwa ein ganzes Vokabelpaket mit allen vier Stimmen) schickt die App in Teilen zu je etwa 15 Minuten und nennt die Gesamtdauer. Danach auf jedem Gerät **„Neue Aufnahmen von GitHub laden“**; fertige Teile lassen sich schon laden, während der Rest noch läuft. Einfach später erneut tippen. Dasselbe gilt, wenn einzelne Aufnahmen ersetzt wurden (zuletzt zhǐ am 22.12.2026): auf jedem Gerät einmal laden.
+**Bei einem Update zuerst laden.** Öffne die App mit Netz, schließe sie und starte sie neu. Wähle auf jedem Gerät **Einstellungen → KI-Audio verwalten → Neue Aufnahmen von GitHub laden**. Das gilt auch für die Home-Bildschirm-App neben Safari. Der Download ordnet ältere Aufnahmen anhand der hinterlegten Lesarten zu. Auch nach einer Korrektur lädst du die neuen Pakete auf jedem Gerät.
 
-Der bisherige Weg über Windows (`Werkzeuge/KI-Audio.cmd`) funktioniert weiterhin.
+**Danach prüfen.** Die Übersicht zählt Karten mit mindestens einer KI-Stimme, Karten mit allen vier Stimmen und Karten ohne Sprechtext. Bei einem fehlenden Sprechtext ergänze zuerst die Aussprache. Bei einem Gespräch findest du die eigene Zählung unter „KI-Stimmen“ im Text.
+
+**Neue Aufnahmen anfordern.** Öffne „Eigene Aufnahmen vorbereiten“, wähle die Stimmen und tippe auf „Auftrag an GitHub senden“. GitHub benötigt etwa eine Sekunde pro Aufnahme. Fertige Teile kannst du bereits laden, während der Rest noch läuft. Zeigt die App übersprungene Auftragszeilen an, prüfe dort die Zeichen und das Pinyin.
+
+**Unter Windows** verwende die aktuelle Fassung von `Werkzeuge/Kokoro.py` mit `KI-Audio.cmd`. Ziehe den gespeicherten Auftrag auf die CMD-Datei. Importiere jedes erzeugte Paket über „Audiopaket laden“. Pakete ohne belegte Lesart musst du neu erzeugen.
 
 ## 7. Sicherungen
 Jeder Abgleich ist eine Version im Daten-Repository. Unter Einstellungen → „Sicherungen und Export“ lassen sich die 40 jüngsten Versionen wiederherstellen. Zusätzlich gelegentlich „Lernstand als JSON“ herunterladen. Texte, ihre Lernlisten und KI-Aufnahmen sind darin nicht enthalten.

@@ -62,6 +62,10 @@ async function shots(browser){
  await shot('einstellungen','topMenu();preferences()')
  await shot('stimmen','prefSound()')
  await shot('sicherungen','vault()','Auf dem Gerät speichern')
+ // Nur für die Ansicht der Schaltflächen eine Verbindung simulieren. Kein Zugriff auf GitHub.
+ await shot('ki-audio',`{const original=ghConfig
+  try{ghConfig=()=>({});prefAudio();statusText('Synchronisiert · 08:05')}
+  finally{ghConfig=original}}`)
  await ctx.close();server.close()
 }
 

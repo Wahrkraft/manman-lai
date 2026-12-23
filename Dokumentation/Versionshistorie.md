@@ -2,7 +2,15 @@
 
 Bis Version 27 als ChatGPT-Site (Projekt-ID appgprj_6b1d755cad408191af3582150fd3e393), ab Version 28 auf GitHub.
 
-Stand 23.12.2026, aktuelle App-Version 57. Bis Version 27 stammen die Versionsnummern aus Sites, die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Ab Version 28 ist jede Änderung als Commit im Repository nachvollziehbar.
+Stand 23.12.2026, aktuelle App-Version 58. Bis Version 27 stammen die Versionsnummern aus Sites, die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Ab Version 28 ist jede Änderung als Commit im Repository nachvollziehbar.
+
+## Version 58 · KI-Aufnahmen nach Lesart · 23.12.2026
+
+- **Nach dem Update** auf jedem Gerät unter „Einstellungen“ → „KI-Audio verwalten“ einmal „Neue Aufnahmen von GitHub laden“ wählen. [Anleitung mit Bild](Bedienungsanleitung.md#ki-aufnahmen-laden-und-prüfen)
+- Karten, Hörtexte, Tonübungen und Sprechtraining unterscheiden die Aufnahmen nach Stimme, Sprechtext und Pinyin mit Tonzeichen. Die Importvorschau weist auf unterschiedliche Lesarten derselben Zeichen hin.
+- Die Audioverwaltung zeigt zusätzlich die Zahl der Karten mit allen vier Stimmen. Alte Pakete lassen sich über die ursprüngliche Zuordnung im privaten Daten-Repository übernehmen.
+- Kokoro verarbeitet mehrdeutige Zeichen, Gesprächspartikeln und ausgewählte englische Ausdrücke. Die Tonwechsel von 一 und 不 berücksichtigen das Schriftzeichen. Bei einigen kurzen Silben schneidet der Generator die Aufnahme aus einem Trägerausdruck.
+- Übersprungene Zeilen stehen mit Fehlergrund im Auftragsbericht. Beim Laden zeigt die App die Hinweise an. Der Abgleich schützt korrigierte Sprechtexte vor älteren Geräteständen.
 
 ## Version 57 · Tageslimit, Wiederholungsknopf, „sicher“ und Export · 23.12.2026
 

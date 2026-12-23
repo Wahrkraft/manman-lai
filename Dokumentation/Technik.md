@@ -1,6 +1,6 @@
 # Mànmàn lái · Technische Dokumentation
 
-Stand 23.12.2026, App-Version 57. Statische Web-App ohne Server und ohne Laufzeit-Abhängigkeiten, veröffentlicht über GitHub Pages. Der Lernstand liegt im Browser und auf Wunsch in einem privaten GitHub-Repository.
+Stand 23.12.2026, App-Version 58. Statische Web-App ohne Server und ohne Laufzeit-Abhängigkeiten, veröffentlicht über GitHub Pages. Der Lernstand liegt im Browser und auf Wunsch in einem privaten GitHub-Repository.
 
 ## Vom Quellcode zur Seite
 
@@ -8,7 +8,7 @@ Stand 23.12.2026, App-Version 57. Statische Web-App ohne Server und ohne Laufzei
 
 - `index.html`: gesamte App, gut 420 KB
 - `mandarin-v1.txt`: Wörterbuch Pinyin → Hanzi für die lokale Aussprachezuordnung, aus `model.txt` und `lexikon-ergaenzung.txt`
-- `voice/1/A0.mp3 … D87.mp3`: 352 feste Kokoro-Aufnahmen (88 Texte × 4 Stimmen), Texte in `kokoro/lines.json`
+- `voice/1/A0.mp3 … D87.mp3`: 352 feste Kokoro-Aufnahmen (88 Texte × 4 Stimmen), Texte und Lesarten in `kokoro/lines.json` und `kokoro/pinyin.json`
 - `icons/` und `manifest.webmanifest`: App-Symbol und Angaben für den Home-Bildschirm
 - `sw.js`: Offline-Start
 
@@ -192,13 +192,19 @@ Meilensteine, Serien, Kurve und Monatsrückblick (`motivation.js`) werden aus `s
 2. Die Action `kokoro.yml` (aus `daten-vorlage/`) lädt Kokoro 1.1-zh ONNX (Revision fest, im Cache), führt `werkzeuge/Kokoro.py` aus und legt Pakete (`manman-audio-2`) unter `audio/pakete/` ab. Sie speichert jeden fertigen Auftrag sofort (Commit und Push je Auftrag), holt vor dem Start den neuesten Stand und läuft bis 350 Minuten.
 3. Die App lädt neue Pakete per Blob-SHA und merkt sich geladene Pakete je Gerät (`pullPacks`).
 
+### Zuordnung und Abgleich
+
+`audioKey` bildet den Schlüssel als JSON-Array aus Stimmcode, Sprechtext und normalisiertem Pinyin. In IndexedDB bleibt die Datenbank `manman-audio-v1` bestehen. Der neue Merker `manman-packs-v2` ist unabhängig von der früheren Downloadliste. Beim ersten Laden verarbeitet die App zuerst die älteren Pakete mit belegter Zuordnung und anschließend die neuen Pakete.
+
+`requestLines` und `textAudioItems` fassen nur gleiche Sprechtexte mit gleicher Lesart zusammen. Bei Texten richtet sich die benötigte Stimme nach der sprechenden Person. Beim Abgleich gleichnamiger Karten schützt der Änderungszeitpunkt einen neueren Sprechtext vor älteren lokalen Kopien.
+
 ### Einzelne Aufnahmen ersetzen
 
 Eine neue Aufnahme ersetzt nur die Kombination aus Stimme, Sprechtext und Pinyin. Die App vereinheitlicht Unicode und Großschreibung und entfernt Leerzeichen und Satzzeichen. Tonzeichen bleiben erhalten.
 
 Nach dem Update auf jedem Gerät unter **Einstellungen → KI-Audio verwalten → Neue Aufnahmen von GitHub laden** die neuen Zuordnungen einmal einlesen. Für ältere Pakete enthält die optionale private Datei `audio/pakete/Lesarten-v1.json` die Zuordnungen aus den Aufträgen. Der Typ ist `manman-readings-1`. Unter `packs` steht je Blob-SHA eine Zuordnung von Stimme plus Sprechtext zu Pinyin. Ein leerer Eintrag kennzeichnet ein vollständig ersetztes Paket. Ohne belegte Lesart überspringt die App alte Aufnahmen. Lokale Altdateien ohne Zuordnung bitte neu erzeugen.
 
-Bei einer abgelehnten Zeile erzeugt Kokoro neben den erfolgreichen Aufnahmen eine Datei mit der Endung `-Audio-Fehler.json`. Die App zeigt beim Laden die Zeilennummer im Auftrag und den Grund an. Der Generator prüft die möglichen Lesarten eines Zeichens gegen das Pinyin. Er unterstützt auch 嗯, 哼, BBC und Lazy Chinese. Für ausgewählte Einzelsilben bestimmt er die Schnittstelle nach einer Trägersilbe aus den vom Modell gelieferten Lautdauern.
+Bei einer abgelehnten Zeile erzeugt Kokoro neben den erfolgreichen Aufnahmen eine Datei mit der Endung `-Audio-Fehler.json`. Die App zeigt beim Laden die Zeilennummer im Auftrag und den Grund an. Die Tonwechsel für 一 und 不 hängen vom Zeichen und seiner Umgebung ab. So behält 医 in 医院 (yīyuàn) seinen ersten Ton. Der Generator prüft die möglichen Lesarten eines Zeichens gegen das Pinyin. Er unterstützt auch 嗯, 哼, BBC und Lazy Chinese. Für ausgewählte Einzelsilben bestimmt er die Schnittstelle nach einer Trägersilbe aus den vom Modell gelieferten Lautdauern.
 
 - Einträge haben die Form `[Stimme, Sprechtext, Pinyin, MP3 als Base64]`. `storeAudioPack` nimmt nur MP3-Daten an, die direkt mit einem MPEG-Frame beginnen. Ein ID3-Kopf muss vorher entfernt werden.
 - Bei festen Aufnahmen bestimmen `kokoro/lines.json` und `kokoro/pinyin.json` zusammen die Lesart. Eine abweichende Lesart kann ein eigenes persönliches Paket erhalten.
