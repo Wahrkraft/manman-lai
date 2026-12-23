@@ -674,6 +674,28 @@ console.log('Zurückstellen in der Nachrunde und manuelles Aufheben OK')
  console.log('Texte: Einfügen, Auswahl, Suche, Lektion, Word, CSV und Abgleich OK')
 }
 
+// Texte: Geübte Wörter fehlen in den Vorschlägen, Wörter aus ungeübten Lektionen bleiben.
+{
+ const x=sim('');await wait()
+ x(`(()=>{
+  const add=(p,d,a,done,known)=>{const c=make([p,d,a]);c.s=done?[null,{r:1,days:1,due:Date.now(),t:Date.now()},null]:[null,null,null];if(known)c.known={on:true,t:Date.now()};c.groups=['l1'];db.cards.push(c)}
+  db.cards=[];db.lessons={l1:{name:'Fiktiv',date:1,t:1}}
+  add('Qíguài!','seltsam','奇怪',true);add('màozi','Hut','帽子',false);add('yǔsǎn','Schirm','雨伞',false,true)
+  add('shì','Sache','事',true);add('zhuōzi (Nomen)','Tisch','',true);add('Wǒ mǎi màozi.','Ich kaufe einen Hut.','我买帽子。',true)
+  add('piàoliang','schön','漂亮',false)
+ })()`)
+ const text={manman:'text',v:1,id:'test-geuebt',titel:'Hut',teil:1,teile:1,
+  zeilen:[['A','Wǒ mǎi màozi!','Ich kaufe einen Hut!','我买帽子！'],['B','Hěn qíguài.','Sehr seltsam.','很奇怪。'],['A','Nǐ mǎi yǔsǎn.','Du kaufst einen Schirm.','你买雨伞。']],
+  glossar:{'qíguài':['seltsam','奇怪'],'hěn qíguài':['sehr seltsam','很奇怪'],'hěn piàoliang':['sehr schön','很漂亮'],'màozi':['Hut','帽子'],'yǔsǎn':['Schirm','雨伞'],'shì':['sein','是'],'zhuōzi':['Tisch','桌子'],'bù qíguài':['nicht seltsam','不奇怪']},
+  auswahl:['qíguài','hěn qíguài','hěn piàoliang','màozi','yǔsǎn','shì','zhuōzi','bù qíguài','#1','#2','#3']}
+ x(`textAdd(${JSON.stringify(JSON.stringify(text))})`)
+ assert.equal(x("textStore()['test-geuebt'].liste.map(e=>e.p).join('|')"),'hěn piàoliang|màozi|shì|bù qíguài|Nǐ mǎi yǔsǎn.')
+ // Von Hand lässt sich ein geübtes Wort weiterhin aufnehmen.
+ x("addEntry(textStore()['test-geuebt'],textEntry(textStore()['test-geuebt'],1,1,1))")
+ assert.equal(x("textStore()['test-geuebt'].liste.at(-1).p"),'qíguài')
+ console.log('Texte: Geübte Wörter fehlen in den Vorschlägen OK')
+}
+
 // Beispiele in der Übung: Treffer über das chinesische Wort, Blatt über der Karte, Übung bleibt erhalten.
 {
  const e=sim('');await wait()

@@ -104,14 +104,34 @@ function addEntry(t,e,on=true){
  const item={p:e.p,d:e.d||'',a:e.a||'',on}
  t.liste.push(item);return item
 }
+// Schon geübt: Eine Karte mit demselben Wort wurde mindestens einmal bewertet oder ist als beherrscht markiert.
+// Karten, die nur in einer noch nicht geübten Lektion stehen, zählen nicht. „hěn“ plus geübtes Wort gilt als geübt.
+// Haben beide Seiten Schriftzeichen, entscheiden diese (gleich klingende Wörter bleiben getrennt), sonst das Pinyin.
+function practisedCheck(){
+ const pin=s=>glossKey(String(s||'').replace(/\([^)]*\)/g,' ')).replace(/[ ']/g,'')
+ const byHan=new Set(),byPin=new Set(),bare=new Set()
+ for(const c of db.cards){
+  if(!c.s.some(Boolean)&&!flagged(c,'known'))continue
+  const h=exHan(c.a),k=pin(c.p)
+  if(h)byHan.add(h)
+  if(k){byPin.add(k);if(!h)bare.add(k)}
+ }
+ const has=(p,h)=>{const k=pin(p);return h?byHan.has(h)||bare.has(k):byPin.has(k)}
+ return e=>{
+  const p=glossKey(e.p),h=exHan(e.a)
+  return has(p,h)||p.startsWith('hěn ')&&has(p.slice(4),h.replace(/^很/,''))
+ }
+}
 // Vorschläge aus Claude: Schlüssel aus dem Glossar oder „#n“ für die ganze Zeile n dieses Teils.
+// Bereits geübte Wörter kommen gar nicht erst in die Lernliste.
 function suggest(t,part){
+ const practised=practisedCheck(),offer=e=>{if(!practised(e))addEntry(t,e)}
  const all=textLines(t),first=all.findIndex(L=>L.teil===part.teil),g=textGloss(t)
  for(const x of part.auswahl){
   if(x.startsWith('#')){
    const i=first+Number(x.slice(1))-1,L=all[i]
-   if(L&&L.teil===part.teil){const ok=textTokens(L.p).map((y,j)=>y.ok?j:-1).filter(j=>j>=0);addEntry(t,textEntry(t,i,ok[0],ok.at(-1)))}
-  }else if(g[x])addEntry(t,{p:g[x][2]||x,d:g[x][0],a:g[x][1]})
+   if(L&&L.teil===part.teil){const ok=textTokens(L.p).map((y,j)=>y.ok?j:-1).filter(j=>j>=0);offer(textEntry(t,i,ok[0],ok.at(-1)))}
+  }else if(g[x])offer({p:g[x][2]||x,d:g[x][0],a:g[x][1]})
  }
 }
 function addPart(part){
@@ -162,7 +182,7 @@ function texts(){
  <p id="txNote" role="status"></p></section>
  ${all.length?`<section class="panel lessonList">${all.map(t=>{const n=textLines(t).length,miss=textMissing(t),l=textLesson(t.id)
   return `<button class="lessonRow" onclick="textView('${t.id}')"><span><b>${esc(t.titel)}</b><small>${n} Zeilen${miss.length?' · Teil '+miss.join(', ')+' fehlt':''}${l?' · Lektion angelegt':''}${(t.liste||[]).some(e=>e.on)?' · '+t.liste.filter(e=>e.on).length+' in der Lernliste':''}</small></span></button>`}).join('')}</section>`:''}
- <details class="panel"><summary>So entsteht ein Text</summary><p>Gib Claude einen chinesischen Text, ein deutsches oder ein Pinyin-Gespräch und bitte um ein Transkript für Mànmàn lái. Claude liefert die Word-Datei und einen Textblock. Hier liest und hörst du das Gespräch, tippst Wörter an und übernimmst deine Auswahl als Lektion.</p><p>Texte werden über GitHub zwischen deinen Geräten abgeglichen, getrennt vom Lernstand. Die Lernliste eines Textes bleibt auf dem jeweiligen Gerät.</p></details>`)
+ <details class="panel"><summary>So entsteht ein Text</summary><p>Gib Claude einen chinesischen Text, ein deutsches oder ein Pinyin-Gespräch und bitte um ein Transkript für Mànmàn lái. Claude liefert die Word-Datei und einen Textblock. Hier liest und hörst du das Gespräch, tippst Wörter an und übernimmst deine Auswahl als Lektion. Wörter, die du schon geübt hast, stehen nicht in den Vorschlägen.</p><p>Texte werden über GitHub zwischen deinen Geräten abgeglichen, getrennt vom Lernstand. Die Lernliste eines Textes bleibt auf dem jeweiligen Gerät.</p></details>`)
  setTimeout(textSync,0)
 }
 function speakerLabel(s,right){
