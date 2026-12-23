@@ -1,6 +1,6 @@
 # Mànmàn lái · Bedienungsanleitung
 
-Stand 23.12.2026, App-Version 56. App: <https://wahrkraft.github.io/manman-lai/>. Die Bilder zeigen einen erfundenen Lernstand.
+Stand 23.12.2026, App-Version 57. App: <https://wahrkraft.github.io/manman-lai/>. Die Bilder zeigen einen erfundenen Lernstand.
 
 ## Öffnen und loslegen
 
@@ -51,9 +51,9 @@ Unter jedem Knopf steht, wann die Karte wiederkommt.
 
 **„Dein Stapel“.** Jede Säule zeigt, wie viele Aufgaben an diesem Tag fällig sind. Dunkelgrün sind echte Wiederholungen, hellorange die ersten Wiederholungen frisch gelernter Wörter. Die graue Säule „Später“ enthält alles nach den nächsten sieben Tagen.
 
-**„Nächste 10 wiederholen“.** Startet direkt mit fälligen Aufgaben, echte Wiederholungen zuerst.
+**„Nächste 10 wiederholen“.** Startet direkt mit fälligen Aufgaben, echte Wiederholungen zuerst. Der Knopf zählt nur, was du jetzt üben kannst. Ist erst später am Tag etwas dran, steht dort „Nächste Aufgabe um …“.
 
-**Tagesziel und Tageslimit.** Unter „Einstellungen“, „Tagesziel“ legst du Karten, Minuten oder beides fest, dazu die Zahl neuer Wörter pro Tag (Standard 10). Das Limit gilt nur für das Tagestraining.
+**Tagesziel und Tageslimit.** Unter „Einstellungen“, „Tagesziel“ legst du Karten, Minuten oder beides fest, dazu die Zahl neuer Wörter pro Tag (Standard 10). Das Limit gilt nur für das Tagestraining. Ein neues Wort zählt den ganzen Lerntag, auch wenn du es mehrmals bewertest.
 
 **Ruhetage.** Am selben Ort wählst du bis zu zwei Wochentage, an denen deine Serie nicht reißt.
 
@@ -171,7 +171,7 @@ Oben stehen die letzten sieben Tage und die Stufen deines Wortschatzes. Der Umsc
 - **Erfolge:** Meilensteine in Stufen, besondere Momente und Serien. Tippe eine Reihe an, um alle Stufen mit Datum zu sehen.
 - **Jahr:** dein Lernjahr als Kalender.
 
-**Was heißt „sicher“?** Alle bewerteten Richtungen eines Worts haben mindestens sieben Tage Abstand. Sprechen muss bewertet sein, bei Karten mit Ton auch Hören.
+**Was heißt „sicher“?** Alle bewerteten Richtungen eines Worts haben mindestens sieben Tage Abstand. Sprechen muss bewertet sein, bei Karten mit Ton auch Hören. Als beherrscht markierte Wörter zählen mit. Die Zahl auf „Heute“ ist dieselbe.
 
 **Zwei Serien.** Die Tagesserie zählt Lerntage in Folge. Eine Woche zählt für die Wochenserie, wenn du an mindestens fünf von sieben Tagen übst. Ruhetage zählen für die Woche mit.
 
@@ -221,16 +221,16 @@ Oben stehen die letzten sieben Tage und die Stufen deines Wortschatzes. Der Umsc
 
 **Automatisch.** Mit eingerichtetem Abgleich ist jede Übertragung eine Sicherung. Unter „Sicherungen und Export“ stehen die 40 jüngsten.
 
-**Eigene Kopie.** „JSON · vollständige Sicherung“ enthält alles: Karten, Bewertungen, Lektionen und Unterrichtsprofile. Bewahre die Datei privat auf. Die App erinnert dich nach 14 Tagen ohne Export. Word und Excel eignen sich zum Lesen und Auswerten.
+**Eigene Kopie.** „Lernstand als JSON“ enthält Karten, Bewertungen, Lektionen, Unterrichtsprofile und Sprechtexte. Deine Texte mit ihren Lernlisten, eigene KI-Aufnahmen und Geräteeinstellungen sind nicht dabei. Bewahre die Datei privat auf. Die App erinnert dich nach 14 Tagen ohne Export. Word und Excel eignen sich zum Lesen und Auswerten.
 
 **Zwei Wege zurück**
 
 - **„Sicherung laden“** ergänzt den aktuellen Stand um die Daten der Datei.
-- **„Wiederherstellen“** ersetzt den gesamten Stand auf allen Geräten.
+- **„Wiederherstellen“** ersetzt den gesamten Lernstand auf allen Geräten. Texte und Aufnahmen bleiben unverändert.
 
 > Speichere vor dem Wiederherstellen eine aktuelle JSON-Datei.
 
-**Nicht enthalten** sind KI-Aufnahmen und Texte. Mit Abgleich liegen beide in deinem Daten-Repository.
+**Texte und KI-Aufnahmen** liegen mit Abgleich in deinem Daten-Repository. Die Lernliste eines Textes bleibt nur auf dem Gerät.
 
 ## Wenn etwas nicht klappt
 

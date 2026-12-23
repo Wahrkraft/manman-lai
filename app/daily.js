@@ -77,11 +77,20 @@ setInterval(refreshToday,30000)
 document.addEventListener('visibilitychange',refreshToday)
 // Tageslimit für nie gezeigte Karten im Tagestraining. Gezählt werden Karten, die heute zum ersten Mal bewertet wurden.
 function newLimit(){const f=targets().fresh;return f===null?Infinity:Number.isInteger(f)&&f>=0?f:10}
+// Kennt der Lernstand einer Richtung mehr Wiederholungen (f[2]) als heute aufgezeichnet, wurde das Wort schon früher geübt
+// und die Aufzeichnung ist unvollständig (ältere Importe). Solche Wörter zählen nicht als neu.
 function newToday(){
- const first=new Map(),day=today()
- for(const [key,x] of Object.entries(db.sessions||{})){const d=key.slice(0,10);for(const [id,,r] of x.events)if(r>=0&&(!first.has(id)||d<first.get(id)))first.set(id,d)}
+ const first=new Map(),count=new Map(),day=today(),alias=aliasMap()
+ for(const [key,x] of Object.entries(db.sessions||{})){
+  const d=key.slice(0,10)
+  for(const [old,m,r] of x.events)if(r>=0){
+   const id=alias.get(old)??old
+   if(!first.has(id)||d<first.get(id))first.set(id,d)
+   if(d===day)count.set(id+'|'+m,(count.get(id+'|'+m)||0)+1)
+  }
+ }
  let n=0
- for(const c of db.cards)if(first.get(skillId(c))===day&&c.s.every(s=>!s||Array.isArray(s.f)&&s.f[2]<=2))n++
+ for(const c of db.cards){const id=skillId(c);if(first.get(id)===day&&c.s.every((s,m)=>!s||Array.isArray(s.f)&&s.f[2]<=(count.get(id+'|'+m)||0)))n++}
  return n
 }
 function newAllowance(){const l=newLimit();return l===Infinity?l:Math.max(0,l-newToday())}

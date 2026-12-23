@@ -148,7 +148,7 @@ main>.speechEntry,#app>.speechEntry{border-radius:18px;padding:18px;gap:13px;col
 .levelKey i{width:11px;height:11px;border-radius:4px}
 .statTabs{margin:16px 0 12px;position:sticky;top:8px;z-index:5;box-shadow:0 4px 14px #10302b14}
 .statView>.panel:first-child{margin-top:0}
-.dueGo{margin:0 0 14px;min-height:50px}
+.dueNext{margin:0 0 14px;font-weight:600;color:#08685e}.dueGo{margin:0 0 14px;min-height:50px}
 .forecast i.real,.stackKey i.real{background:#168677}.forecast i.fresh,.stackKey i.fresh{background:#ffb08f}
 .stackKey{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:#3c5c57;margin:-6px 0 14px}
 .stackKey span{display:inline-flex;align-items:center;gap:6px}.stackKey i{width:11px;height:11px;border-radius:4px}

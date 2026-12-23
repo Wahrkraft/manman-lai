@@ -1,6 +1,6 @@
 # Mànmàn lái · Technische Dokumentation
 
-Stand 23.12.2026, App-Version 56. Statische Web-App ohne Server und ohne Laufzeit-Abhängigkeiten, veröffentlicht über GitHub Pages. Der Lernstand liegt im Browser und auf Wunsch in einem privaten GitHub-Repository.
+Stand 23.12.2026, App-Version 57. Statische Web-App ohne Server und ohne Laufzeit-Abhängigkeiten, veröffentlicht über GitHub Pages. Der Lernstand liegt im Browser und auf Wunsch in einem privaten GitHub-Repository.
 
 ## Vom Quellcode zur Seite
 
@@ -77,7 +77,7 @@ Zurückgestellte Karten (`kind` 5) kommen erst, wenn sonst nichts übrig ist. `s
 
 ### Tageslimit für neue Wörter
 
-`daily.js`: `newLimit` (aus `db.goal.fresh`, Standard 10, `null` = kein Limit), `newToday` (Wörter mit erster Bewertung heute laut `db.sessions`, alle Richtungen höchstens 2 Wiederholungen), `newAllowance`. `dailyPlan` kürzt die nie gezeigten Karten darauf.
+`daily.js`: `newLimit` (aus `db.goal.fresh`, Standard 10, `null` = kein Limit), `newToday` (Wörter mit erster Bewertung heute laut `db.sessions`, frühere Kennungen über `aliasMap`; kennt eine Richtung mehr Wiederholungen als heute aufgezeichnet, ist die Aufzeichnung unvollständig und das Wort zählt nicht als neu), `newAllowance`. `dailyPlan` kürzt die nie gezeigten Karten darauf.
 
 ### Vorziehen
 
@@ -89,7 +89,7 @@ Zurückgestellte Karten (`kind` 5) kommen erst, wenn sonst nichts übrig ist. `s
 
 ## Startseite
 
-- `dashboard` und `homeStats`: Der Stapel kommt aus `weekSplit` mit `real` und `fresh` je Tag und `later` für Aufgaben nach den 7 Tagen.
+- `dashboard` und `homeStats`: Der Stapel kommt aus `weekSplit` mit `real` und `fresh` je Tag und `later` für Aufgaben nach den 7 Tagen. `open` zählt, was davon jetzt fällig ist, `next` ist der nächste Termin heute. Der Knopf richtet sich nach `dueTasks`, derselben Auswahl wie in `dueStart`. „Sicher“ kommt aus `safeNow`.
 - Tagesbilanz `todayReport` und `reportPanel` aus `db.sessions`: `done` sind heute bewertete Wiederholungen, die jetzt auf einem späteren Tag liegen, `open` entspricht „Heute“ im Stapel.
 - Ereignis: `[id, Richtung, Bewertung, Audiomodus, Ergebnis]`. Das Ergebnis (0 bleibt heute, 1 verschoben) setzt `recordRating` nach `schedule` über den Rückgabewert von `mark`.
 - „Schwere nochmal“: `hardTasks` aus den Sitzungsereignissen der letzten 7 Tage.

@@ -2,7 +2,18 @@
 
 Bis Version 27 als ChatGPT-Site (Projekt-ID appgprj_6b1d755cad408191af3582150fd3e393), ab Version 28 auf GitHub.
 
-Stand 23.12.2026, aktuelle App-Version 56. Bis Version 27 stammen die Versionsnummern aus Sites, die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Ab Version 28 ist jede Änderung als Commit im Repository nachvollziehbar.
+Stand 23.12.2026, aktuelle App-Version 57. Bis Version 27 stammen die Versionsnummern aus Sites, die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Ab Version 28 ist jede Änderung als Commit im Repository nachvollziehbar.
+
+## Version 57 · Tageslimit, Wiederholungsknopf, „sicher“ und Export · 23.12.2026
+
+- Anlass: die übrigen Befunde der Fehleranalyse zu Version 55.
+- Tageslimit: Ein neues Wort zählt den ganzen Lerntag. Bisher fiel es nach der dritten Bewertung heraus, und das Tagestraining bot zusätzliche neue Wörter an.
+- Wiederholungsknopf: Er erscheint nur, wenn etwas jetzt fällig ist, und nennt die startbare Zahl. Sonst steht dort „Nächste Aufgabe um …“.
+- „Sicher“ auf Heute zählt wie unter Fortschritt (mindestens 7 Tage Abstand, Sprechen und bei Audiokarten Hören bewertet, oder als beherrscht markiert). Die Zahl auf Heute kann sich dadurch einmalig ändern, am Lernstand ändert sich nichts.
+- Export: „Lernstand als JSON“ statt „vollständige Sicherung“, mit Hinweis, was nicht enthalten ist. Die Texte zu „Sicherung laden“ und „Wiederherstellen“ sagen, was zusammengeführt und was ersetzt wird. Dateiformat unverändert.
+- Bilder und beide PDFs neu erzeugt.
+- node Tests/start.cjs bestanden, Tests mit fester Uhr ergänzt (fiktive Daten). Browserprüfung mit Chromium in iPhone- und PC-Breite.
+- Offen: Gerätetest auf iPhone, iPad und Windows.
 
 ## Version 56 · Musterantworten, Textabgleich und gleiches Pinyin · 23.12.2026
 

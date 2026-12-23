@@ -934,6 +934,72 @@ console.log('Zurückstellen in der Nachrunde und manuelles Aufheben OK')
  console.log('Tageslimit neue Wörter OK')
 }
 
+// Feste Uhr für Tageslimit, Wiederholungsknopf und „sicher“ (fiktive Daten).
+{
+ const clock=(c,t)=>c(`globalThis.testNow=${t};if(!globalThis.RealDate){globalThis.RealDate=Date;Date=class extends RealDate{constructor(...a){a.length?super(...a):super(testNow)}static now(){return testNow}}}`)
+ const noon=new Date(2026,11,23,12).getTime(),min=60000
+ // Tageslimit: Ein heute neues Wort zählt den ganzen Lerntag, auch nach vielen Bewertungen.
+ {
+  const d=sim('');await wait();clock(d,noon)
+  d("db.sessions={};db.cards.forEach(c=>c.s=[null,null,null]);db.goal={...targets(),type:'cards',cards:30,fresh:3,t:Date.now()}")
+  const free=()=>d("newToday()+'/'+newAllowance()+'/'+dailyPlan().tasks.filter(q=>q.kind===3).length")
+  for(let k=0;k<5;k++){
+   clock(d,noon+k*11*min);d('startDaily()');const n=d('queue.length');if(!k)assert.equal(n,3)
+   for(let i=0;i<n;i++)d('rate(0)');while(d('queue.length'))d('next()')
+   assert.equal(free(),'3/0/0','Runde '+(k+1))
+  }
+  // Rücknahme der ersten Bewertung gibt den Platz wieder frei.
+  d("db.sessions={};db.cards.forEach(c=>c.s=[null,null,null]);startDaily();rate(0)");assert.equal(d('newToday()'),1)
+  d('undoRating()');assert.equal(d('newToday()'),0)
+  // Unvollständige ältere Aufzeichnung: mehr Wiederholungen als heute bewertet, also kein neues Wort.
+  d('rate(2)');assert.equal(d('newToday()'),1)
+  const at=d('db.cards.findIndex(c=>c.s.some(Boolean))')
+  d(`db.cards[${at}].s.find(Boolean).f[2]=7`);assert.equal(d('newToday()'),0);d(`db.cards[${at}].s.find(Boolean).f[2]=1`)
+  // Frühere Kennung (Karte umbenannt oder zusammengeführt) zählt weiter.
+  d(`rememberHistory(db.cards[${at}],{...db.cards[${at}]});{const c=db.cards[${at}],old={...c};c.d+=' (neu)';rememberHistory(c,old)}`)
+  assert.equal(d('newToday()'),1)
+  clock(d,new Date(2026,11,24,4,59).getTime());assert.equal(d('newToday()'),1)
+  clock(d,new Date(2026,11,24,5,0).getTime());assert.equal(d('newToday()+"/"+newAllowance()'),'0/3')
+ }
+ // Wiederholungsknopf: nur, was jetzt startbar ist; sonst der nächste Termin.
+ {
+  const d=sim('');await wait();clock(d,noon)
+  const html=()=>d("$('app').innerHTML")
+  d("db.sessions={};db.cards=db.cards.slice(0,1);db.cards[0].s=[null,null,null];start(0);rate(0);while(queue.length)next();home()")
+  for(const s of [0,599]){
+   clock(d,noon+s*1000);d('home()')
+   assert.equal(d('weekSplit().real[0]+weekSplit().fresh[0]+"/"+dueTasks().length'),'1/0')
+   assert(html().includes('Nächste Aufgabe um 12:10')&&!html().includes('dueStart()'))
+  }
+  d('dueStart()');assert.equal(d("$('msg').textContent"),'Gerade ist noch nichts fällig. Nächste Aufgabe um 12:10')
+  assert.equal(d('planRefreshAt'),noon+10*min)
+  clock(d,noon+10*min);d('refreshToday()');assert(html().includes('1 Aufgabe wiederholen')&&!html().includes('Nächste Aufgabe um'))
+  d('dueStart()');assert.equal(d('queue.length'),1)
+  // Drei jetzt, zwei später: fünf offen, genau drei startbar.
+  const e=sim('');await wait();clock(e,noon)
+  e("db.sessions={};db.cards=db.cards.slice(0,5);db.cards.forEach((c,i)=>c.s=[{r:2,days:0,due:Date.now()+(i<3?-1:20)*60000,t:Date.now()-9e5,f:[1,5,3,0,1,0]},null,null]);home()")
+  const page=e("$('app').innerHTML")
+  assert(page.includes('Heute noch 5 fällig. Jetzt startbar: 3.')&&page.includes('Nächste 3 wiederholen')&&page.includes('fällig, nächste 3 wiederholen'))
+  e('dueStart()');assert.equal(e('queue.length'),3)
+ }
+ // „Sicher“ zählt auf Heute und unter Fortschritt gleich.
+ {
+  const d=sim('');await wait();clock(d,noon);d("db.sessions={};db.cards=db.cards.slice(0,1);db.cards[0].a='茶'")
+  const counts=()=>[Number(d("home();$('app').innerHTML").match(/<b>(\d+)<\/b><small>sicher</)[1]),Number(d("stats();$('app').innerHTML").match(/<b>(\d+) sicher<\/b>/)[1])]
+  for(const [days,audio,want] of [[[0,0,25],1,0],[[6,6,0],1,0],[[7,7,0],1,1],[[20,21,0],1,1],[[29,30,0],1,1],[[30,0,0],1,0],[[30,0,0],0,1]]){
+   d(`db.cards[0].a=${audio?"'茶'":"''"};db.cards[0].s=${JSON.stringify(days)}.map(n=>n?{days:n,due:Date.now()+n*864e5,t:Date.now(),r:2,f:[1,5,4,0,1,0]}:null)`)
+   assert.deepEqual(counts(),[want,want],days.join())
+  }
+  d("db.cards[0].s=[null,null,null];db.cards[0].known={on:true,t:1}");assert.deepEqual(counts(),[1,1])
+ }
+ // Export benennt, was fehlt.
+ {
+  const d=sim('');await wait();await d('vault()');const html=d("$('app').innerHTML")
+  assert(html.includes('Lernstand als JSON')&&!html.includes('vollständige Sicherung')&&html.includes('Nicht enthalten sind deine Texte'))
+ }
+ console.log('Tageslimit, Wiederholungsknopf, „sicher“ und Export OK')
+}
+
 // Import: gleiches Pinyin wie eine vorhandene Karte wird erkannt, verglichen und auf Wunsch zusammengeführt (fiktive Daten).
 {
  const t=sim('');await wait()
