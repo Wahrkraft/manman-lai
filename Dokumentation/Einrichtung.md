@@ -1,5 +1,7 @@
 # Mànmàn lái · Einrichtung
 
+Stand 23.12.2026, App-Version 55. Ausführlich und mit Bildern: [Bedienungsanleitung](Bedienungsanleitung.md) ([PDF](Bedienungsanleitung.pdf)).
+
 ## 1. App öffnen
 Die App läuft unter **https://wahrkraft.github.io/manman-lai/**. Auf iPhone und iPad in Safari öffnen, „Teilen“ → „Zum Home-Bildschirm“. Die Home-Bildschirm-App hat einen eigenen Speicher: Abgleich und Import dort einrichten, nicht nur in Safari. Nach dem ersten Öffnen mit Netz startet die App auch offline (App, Wörterbuch und feste Aufnahmen liegen dann auf dem Gerät, etwa 9 MB). Neue Versionen sind jeweils ab dem nächsten Start aktiv; der Abgleich holt Offline-Änderungen beim nächsten Netzkontakt nach.
 
@@ -18,9 +20,9 @@ Für die KI-Aufnahmen kommt der Inhalt des Ordners `daten-vorlage/` aus dem App-
 Den Schlüssel nur in der App eingeben, nicht weitergeben. Er erlaubt nur den Zugriff auf das eine Daten-Repository.
 
 ## 4. Abgleich auf jedem Gerät einrichten
-In der App: **Einstellungen** → „Abgleich zwischen Geräten“ → GitHub-Konto, Repository und Schlüssel eintragen → „Verbinden“. Oben rechts erscheint danach „Synchronisiert“.
+In der App: **Einstellungen** → „Abgleich zwischen Geräten“ → GitHub-Konto, Repository und Schlüssel eintragen → „Verbinden“. Oben rechts erscheint danach ein grüner Punkt mit der Uhrzeit des letzten Abgleichs.
 
-Auf weiteren Geräten genauso. Der Lernstand wird beim ersten Abgleich übernommen. Während einer Runde speichert die App jede Bewertung sofort auf dem Gerät und überträgt sie am Rundenende, beim Verlassen der App oder spätestens nach etwa fünf Minuten mit der nächsten Bewertung. Bevor du auf einem anderen Gerät weiterübst, beende die Runde kurz und warte auf „Synchronisiert“.
+Auf weiteren Geräten genauso. Der Lernstand wird beim ersten Abgleich übernommen. Während einer Runde speichert die App jede Bewertung sofort auf dem Gerät und überträgt sie am Rundenende, beim Verlassen der App oder spätestens nach etwa fünf Minuten mit der nächsten Bewertung. Bevor du auf einem anderen Gerät weiterübst, beende die Runde kurz und warte, bis oben rechts wieder der grüne Punkt mit der aktuellen Uhrzeit steht.
 
 ## 5. Bisherigen Lernstand übernehmen (einmalig)
 Auf **einem** verbundenen Gerät: Einstellungen → „Sicherungen und Export“ → „Sicherung laden“ → die JSON-Datei aus der alten App wählen (z. B. `Pinyin-2026-12-16.json`). Alle Karten, Bewertungen, Lektionen und die Statistik werden übernommen. Die anderen Geräte erhalten den Stand beim nächsten Abgleich.
@@ -28,7 +30,7 @@ Auf **einem** verbundenen Gerät: Einstellungen → „Sicherungen und Export“
 Hinweis: Die Startkarten der App werden dabei mit dem Import zusammengeführt. Hattest du Startkarten gelöscht, tauchen sie wieder auf und können erneut gelöscht werden.
 
 ## 6. KI-Aufnahmen für eigene Karten
-Einstellungen → „KI-Audio verwalten“ → „Eigene Aufnahmen vorbereiten“ → Stimmen wählen → **„Auftrag an GitHub senden“**. GitHub erzeugt die Aufnahmen mit Kokoro, gut eine Sekunde pro Aufnahme. Große Aufträge (etwa ein ganzes Vokabelpaket mit allen vier Stimmen) schickt die App in Teilen zu je etwa 15 Minuten und nennt die Gesamtdauer. Danach auf jedem Gerät **„Neue Aufnahmen von GitHub laden“**; fertige Teile lassen sich schon laden, während der Rest noch läuft. Einfach später erneut tippen.
+Einstellungen → „KI-Audio verwalten“ → „Eigene Aufnahmen vorbereiten“ → Stimmen wählen → **„Auftrag an GitHub senden“**. GitHub erzeugt die Aufnahmen mit Kokoro, gut eine Sekunde pro Aufnahme. Große Aufträge (etwa ein ganzes Vokabelpaket mit allen vier Stimmen) schickt die App in Teilen zu je etwa 15 Minuten und nennt die Gesamtdauer. Danach auf jedem Gerät **„Neue Aufnahmen von GitHub laden“**; fertige Teile lassen sich schon laden, während der Rest noch läuft. Einfach später erneut tippen. Dasselbe gilt, wenn einzelne Aufnahmen ersetzt wurden (zuletzt zhǐ am 22.12.2026): auf jedem Gerät einmal laden.
 
 Der bisherige Weg über Windows (`Werkzeuge/KI-Audio.cmd`) funktioniert weiterhin.
 
@@ -42,7 +44,7 @@ Jeder Abgleich ist eine Version im Daten-Repository. Unter Einstellungen → „
 - **Wortschatz:** Umschalter Lektionen, Wörter, Wörterbuch. Ein Wort oder eine Lektion antippen öffnet die Aktionen, darunter „Vorziehen“ und „Trainieren“. Neu anlegen und Importieren über das Plus oben rechts. In der Importvorschau zeigt „Gleiches Pinyin“, dass es das Wort schon gibt: Wähle „Zusammenführen“ (bisherige oder neue Übersetzung) oder „Als eigene Karte anlegen“. Bei gleichem Wort ist das Zusammenführen vorgewählt. Doppelte Karten räumst du über ••• › „Wortschatz prüfen“ auf: Häkchen und bleibende Übersetzung je Paar prüfen, dann unten „… Paare zusammenführen“. „Getrennt lassen“ merkt sich verschiedene Wörter dauerhaft, „Zurücknehmen“ macht das letzte Zusammenführen auf diesem Gerät rückgängig.
 - **Fortschritt:** Umschalter Woche, Monat, Stärken, Erfolge, Jahr. „Monat“ zeigt die Wortschatz-Kurve mit Prognose und den Monatsrückblick (‹ › für frühere Monate). „Erfolge“ zeigt die Meilensteine in Stufen (Reihe antippen für alle Stufen mit Datum), besondere Momente und die Serien. Eine Woche zählt für die Wochenserie, wenn du an mindestens 5 von 7 Tagen übst; Ruhetage zählen mit.
 - **Übungskarte:** Vollbild. Oben ✕ zum Beenden und ••• für „Für Tutor merken“ und „Zurückstellen“ (ein Tipp daneben oder nochmals auf ••• schließt das Menü ohne Auswahl, am PC auch Esc); unten „Lösung zeigen“ und die Bewertung. Nach der Lösung zeigt „Beispiele“ Sätze aus deinen Texten und andere Karten mit demselben chinesischen Wort; „Zurück zur Übung“ führt ohne Verlust zur Karte zurück. Bewerte danach, wie gut du vor dem Nachschlagen geantwortet hast. Falsch getippt? „Zurück“ oben links auf der nächsten Karte oder „Letzte Bewertung zurücknehmen“ am Rundenende macht die letzte Bewertung rückgängig, solange sie noch nicht abgeglichen ist.
-- **Einstellungen (Zahnrad):** Stimmen und Tempo, KI-Audio, Tagesziel (Karten oder Minuten und Tageslimit für neue Wörter, Standard 10, auch „Kein Limit“; gilt nur im Tagestraining; dazu bis zu zwei Ruhetage pro Woche, an denen die Serie nicht reißt), Anzeige, Abgleich und Speicher, Sicherungen. Der Punkt oben rechts zeigt den Abgleich: grün synchronisiert, gelb nur lokal, rot prüfen.
+- **Einstellungen (Zahnrad):** Stimmen und Tempo, KI-Audio, Tagesziel (Karten oder Minuten und Tageslimit für neue Wörter, Standard 10, auch „Kein Limit“; gilt nur im Tagestraining; dazu bis zu zwei Ruhetage pro Woche, an denen die Serie nicht reißt), Anzeige, Abgleich und Speicher, Sicherungen. Der Punkt oben rechts zeigt den Abgleich: grün synchronisiert, blau läuft oder steht noch aus (etwa ohne Netz), gelb nur lokal, rot prüfen.
 
 ## Für Familienmitglieder
 Alle nutzen dieselbe App-Adresse. Jede Person braucht nur ein eigenes privates Daten-Repository und einen eigenen Schlüssel (Schritte 2 bis 4). Ein eigenes GitHub-Konto ist sinnvoll; alternativ kann das Daten-Repository auch in Jochens Konto liegen.

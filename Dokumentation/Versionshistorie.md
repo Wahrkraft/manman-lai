@@ -2,7 +2,15 @@
 
 Bis Version 27 als ChatGPT-Site (Projekt-ID appgprj_6b1d755cad408191af3582150fd3e393), ab Version 28 auf GitHub.
 
-Stand 14.12.2026. Versionsnummern und Commits stammen aus Sites. Die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Das Quellcodearchiv enthält nur die oben genannte aktuelle Fassung.
+Stand 23.12.2026, aktuelle App-Version 55. Bis Version 27 stammen die Versionsnummern aus Sites, die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Ab Version 28 ist jede Änderung als Commit im Repository nachvollziehbar.
+
+## Dokumentation überarbeitet · 23.12.2026 · App unverändert (Version 55)
+
+- Anlass: Ein Teil der Unterlagen war veraltet, die beiden PDF-Anleitungen stammten noch aus Version 27.
+- Neu: Bedienungsanleitung mit Bildern (`Bedienungsanleitung.md` und `.pdf`) und Technische Dokumentation als PDF, erzeugt aus `Technik.md`. Beide baut `Dokumentation/Quellen/erzeugen.cjs`; die Bilder zeigen einen erfundenen Lernstand.
+- Technik.md nach Themen gegliedert statt in einem langen Absatz, Größe der `index.html` und Felder des Textblocks berichtigt. Einrichtung.md beschreibt die Abgleichanzeige so, wie sie in der App aussieht.
+- Die Aufnahmen für zhǐ vom 22.12.2026 sind nachgetragen (nächster Eintrag).
+- node Tests/start.cjs bestanden. Am App-Code wurde nichts geändert.
 
 ## Version 55 · Geübte Wörter nicht mehr vorschlagen · 23.12.2026
 
@@ -13,6 +21,15 @@ Stand 14.12.2026. Versionsnummern und Commits stammen aus Sites. Die Kurzbeschre
 - Von Hand angetippte Wörter lassen sich weiter aufnehmen. Lernlisten bereits eingefügter Texte bleiben unverändert.
 - node Tests/start.cjs bestanden, Test mit fiktiven Daten ergänzt.
 - Offen: Gerätetest auf iPhone, iPad und Windows.
+
+## KI-Aufnahmen für zhǐ ersetzt · 22.12.2026 · Daten-Repository, keine neue App-Version
+
+- Anlass: Bei beiden Karten mit zhǐ („nur, bloß“ und „zeigen, Finger“) klang die KI-Aufnahme falsch. Kokoro sprach vor dem „zh“ einen falschen i-Laut, wenn die Silbe allein steht.
+- Neue Aufnahmen mit allen vier Stimmen: jeweils die zweite Silbe von dìzhǐ, bei A und B langsamer gesprochen (Tempo 0,6), damit der Vokal lang genug ist. Bei C und D aus der vorhandenen Aufnahme.
+- Das Paket liegt in `audio/pakete/` des Daten-Repositorys (PR 2 und 3). Die erste Fassung hatte einen ID3-Kopf vor den Audiodaten, den `storeAudioPack` ablehnt; er wurde entfernt.
+- Geprüft: Klang von Jochen angehört, Paket mit der Importfunktion der App geladen (8 Aufnahmen).
+- Auf jedem Gerät einmal „Neue Aufnahmen von GitHub laden“ antippen.
+- Offen: Andere einzeln gesprochene Silben wie zhí haben den Fehler vermutlich auch.
 
 ## Version 54 · Menüs ohne Auswahl schließen · 22.12.2026
 

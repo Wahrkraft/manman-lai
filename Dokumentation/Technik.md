@@ -1,29 +1,200 @@
-# Mànmàn lái · Technik
+# Mànmàn lái · Technische Dokumentation
+
+Stand 23.12.2026, App-Version 55. Statische Web-App ohne Server und ohne Laufzeit-Abhängigkeiten, veröffentlicht über GitHub Pages. Der Lernstand liegt im Browser und auf Wunsch in einem privaten GitHub-Repository.
 
 ## Vom Quellcode zur Seite
+
 `app/index.html` enthält die Basisoberfläche. `app/build.cjs` fügt Styles und Module in fester Reihenfolge ein und schreibt nach `app/dist/`:
-- `index.html` (gesamte App, ca. 300 KB)
-- `mandarin-v1.txt` (Wörterbuch Pinyin → Hanzi für die lokale Aussprachezuordnung, aus `model.txt`)
-- `voice/1/A0.mp3 … D87.mp3` (352 feste Kokoro-Aufnahmen, Texte in `kokoro/lines.json`)
 
-- `sw.js` (Offline-Start): aus der Vorlage `app/sw.js`, mit der Liste aller Dateien des Builds und einer Version aus deren SHA-256-Prüfsumme. Installieren lädt alle Dateien in den Cache `manman-<Version>` und übernimmt sofort (`skipWaiting`, `clients.claim`); die laufende Seite behält ihren Code, der nächste Start nutzt die neue Version, alte Caches werden gelöscht. Abrufe innerhalb des App-Bereichs kommen aus dem Cache (Seitenaufrufe immer als `./`), Range-Anfragen für Audio werden als 206 beantwortet. Andere Adressen (GitHub-API) gehen ungefiltert ans Netz. Angemeldet wird er in `offlineSetup()` (`sync.js`) nur bei `isSecureContext`.
+- `index.html`: gesamte App, gut 420 KB
+- `mandarin-v1.txt`: Wörterbuch Pinyin → Hanzi für die lokale Aussprachezuordnung, aus `model.txt` und `lexikon-ergaenzung.txt`
+- `voice/1/A0.mp3 … D87.mp3`: 352 feste Kokoro-Aufnahmen (88 Texte × 4 Stimmen), Texte in `kokoro/lines.json`
+- `icons/` und `manifest.webmanifest`: App-Symbol und Angaben für den Home-Bildschirm
+- `sw.js`: Offline-Start
 
-Alle Pfade sind relativ, damit die Seite unter `/manman-lai/` funktioniert.
+Alle Pfade sind relativ, damit die Seite unter `/manman-lai/` funktioniert. Neue Module müssen in `build.cjs` eingetragen werden.
+
+### Offline-Start
+
+`sw.js` entsteht aus der Vorlage `app/sw.js`, mit der Liste aller Dateien des Builds und einer Version aus deren SHA-256-Prüfsumme.
+
+- Installieren lädt alle Dateien in den Cache `manman-<Version>` und übernimmt sofort (`skipWaiting`, `clients.claim`). Die laufende Seite behält ihren Code, der nächste Start nutzt die neue Version, alte Caches werden gelöscht.
+- Abrufe innerhalb des App-Bereichs kommen aus dem Cache (Seitenaufrufe immer als `./`), Range-Anfragen für Audio werden als 206 beantwortet. Andere Adressen (GitHub-API) gehen ungefiltert ans Netz.
+- Angemeldet wird er in `offlineSetup()` (`sync.js`) nur bei `isSecureContext`.
+
+### Testen und veröffentlichen
+
+- `node Tests/start.cjs` (Node 22 oder neuer) baut die App in einem temporären Ordner und führt `Tests/pruefung.mjs` aus: nachgebildete GitHub-API, nur fiktive Testdaten.
+- Änderungen laufen über Pull Requests. Ein Push auf `main` startet `.github/workflows/pages.yml`: Tests, Build, Veröffentlichung auf GitHub Pages.
 
 ## Wo Änderungen hingehören
-design.js/design.css: Rahmen und Einstellungen. layout.js/layout.css: ruhiges Layout (Vollbild-Übungen `focusViews`, Hauptseiten `tabRoots`, Laufleiste `runBar`), wird als letztes Stylesheet geladen. wortschatz.js: Wortschatz-Ansichten, seitenweise Listen (`shown`, `more`), Vorziehen (`pullForward`, setzt `revisitAt`). home.js: Startseite (`dashboard`, `homeStats`; Stapel aus `weekSplit` mit `real`, `fresh` je Tag und `later` für Aufgaben nach den 7 Tagen; Tagesbilanz `todayReport`/`reportPanel` aus `db.sessions` (`done` = heute bewertete Wiederholungen jetzt auf späterem Tag, `open` = Heute im Stapel) (Ereignis `[id, Richtung, Bewertung, Audiomodus, Ergebnis]`, Ergebnis 0/1 setzt `recordRating` nach `schedule` über den Rückgabewert von `mark`); `audioSettled` in recordings.js zeichnet Heute neu, wenn sich `audioSignature` (KI-Stimme, Mandarin-Stimmen des Geräts) seit dem letzten `weekSplit` geändert hat), „Schwere nochmal“ (`hardTasks` aus den Sitzungsereignissen der letzten 7 Tagen) und Übungsseite (`practice`). Die frühere Kartenauswahl (`scope`, `tag`) wird nur noch für Lektionsrunden gesetzt und auf Heute und Üben zurückgesetzt. settings.js: Einstellungen mit Unterseiten (`prefSound`, `prefAudio`, `prefDisplay`, `prefSync`). stats.js: Fortschritt mit Umschalter (`statTab`, `statSwitch`). undo.js: letzte Bewertung zurücknehmen (`noteRating` vor der Bewertung, `undoRating`; `forgetRating` in `sync` vor dem Senden, weil `merge` immer die neuere Bewertung übernimmt). `speechFixes`/`fixSpeech` (sync.js) berichtigt bekannte falsche Sprechtexte in `upgrade` und `merge`; die richtigen Einträge stehen in `extras` (convert.js). daily.js, memory.js, fsrs.js: Planung. Lerntag (index.html): `dayStartHour=5`, `dayOf(t)` liefert das Datum des Lerntags (vor 5:00 Uhr der Vortag), `dayStart(tag)` den Zeitpunkt 5:00 Uhr, `today()=dayOf()`; alle Tagesschlüssel (`db.sessions`, `db.log`), Tagesgrenzen in `weekSplit`/`nextWeek`, `dayEnd` und `watchPlan` richten sich danach. Fälligkeit über `dueAt(s)` (lessons.js): bei `days>=1` `dayStart(dayOf(s.due))`, sonst `s.due`; genutzt in `orderedCards`, `weekSplit`, `nextWeek`, `watchPlan`, `recordRating`. Reihenfolge in `orderedCards` (lessons.js) über `tier`: fällig (kind 0), vorgezogen/aufgefrischt (1), andere Richtung gelernter Wörter (4), nie gezeigt (3), frei (2). Tageslimit für neue Wörter in daily.js: `newLimit` (aus `db.goal.fresh`, Standard 10, `null` = kein Limit), `newToday` (Wörter mit erster Bewertung heute laut `db.sessions`, alle Richtungen höchstens 2 Wiederholungen), `newAllowance`; `dailyPlan` kürzt kind-3-Karten darauf. audio.js, studio.js, recordings.js, personal.js: Ton, Aufnahme, KI-Stimmen. stats.js, coach.js: Auswertung. tutor.js, planner.js: Unterrichtsauftrag. word.js, importer.js, single.js, convert.js: Karten und Import. Gleiches Pinyin beim Import (care.js): `twins` sucht Karten mit gleichem `pinKey` (cleanTerm ohne Leerzeichen), `sameWord` vergleicht die Hanzi des Sprechtexts (`hanOnly`), sonst deutsche Wörter (`meaningWords`); `twinDefault` liefert den Vorschlag `<skillId>:keep|new` oder leer, `twinChoice` die Auswahl `#twin<n>` in `renderPending`, `importInto` führt in `add` zusammen (bei `new` wie `update`: `rememberHistory`, `db.gone` für das alte Paar, alte Fassung in `variants`). `issues` beschriftet Paare mit `sameWord` und sortiert wahrscheinliche Dubletten nach vorn. doppelte.js/doppelte.css: doppelte Karten gesammelt zusammenführen (`duplicates` über `pinKey` und `hanOnly`, Vorauswahl `sureTwins`, bleibende Karte `fuller`, Auswahl `twinPicks` nur im Arbeitsspeicher, `mergeChosen`). `absorb` legt zwei Karten zusammen und wird auch von `joinCards` (care.js) genutzt; nur `joinCards` ruft danach `prioritize` auf. Getrennte Paare stehen in `db.apart` = `{"<ID>-<ID>":{on,t}}` (kleinere `skillId` zuerst, `aliases` zählen mit, `mergeApart` übernimmt den neueren Eintrag). `undoMerge` stellt die Karten aus `localStorage['manman-zusammengefuehrt']` (letzte fünf Durchgänge) über `splitCard` wieder her und schreibt bei eingerichtetem Abgleich eine neue Epoche. vault.js: Sicherungen und Export. sync.js: lokale Speicherung, Zusammenführung, Abgleich. github.js: GitHub-Anbindung. texte.js/texte.css: Bereich Texte (`texts`, `textView`), Prüfung des Textblocks (`checkPart`), Auswahl (`textEntry`, `addEntry`), Übernahme über die Importvorschau (`textToLesson`, `linkText` in `add`; besteht schon eine Lektion des Textes (`textLesson`), schickt `textToLesson` nur Einträge, deren `entryKey` nicht in `textKnown` steht, und `renderPending` bietet `#joinLesson` für `textTarget()` an: `add` hängt dann an die vorhandene Lektion an, priorisiert nur Karten, die noch nicht darin sind, erhöht `summary` und setzt `lessons[id].t`), Word (`textDocx`), CSV (`textCsvData`) und Abgleich (`textSync`). KI-Stimmen je Person (`textCodes`, `textAudioItems`, Wiedergabe über `u.aiCode` in `playSpeech`), Sprung von der Karte (`textFind`, `textJump`). Suche im Text (`textSearch`, `textHit`, `textHitPlay`; Vergleich über `textFoldMap` ohne Tonzeichen, bei Pinyin auch ohne Leerzeichen und Satzzeichen, mit Rückabbildung auf die Originalstellen für die Markierung). beispiel.js/beispiel.css: Beispiele in der Übung (`exampleButton` in `card`, Blatt `exampleSheet` im Element `#exSheet` der Kartenseite, `exampleClose`). `exampleHits` sucht über die Hanzi des Sprechtexts (`exHan`) in allen Textzeilen und Karten, ohne Sprechtext über Pinyin mit Tonzeichen (`exSpan`); `exMarkup` markiert das Wort im Pinyin. Das Blatt ändert keine Seite (`page`), daher bleiben `queue`, `run` und die aufgedeckte Lösung erhalten; `exClock` hält die Übungsuhr an (`tick(false)`, auch im `visibilitychange`-Handler).
 
-## Datenpfad
-- Lokal: `localStorage['pinyinTalk1']` (gesamter Lernstand), Geräteeinstellungen unter `manman-*`, eigene KI-Aufnahmen in IndexedDB `manman-audio-v1`.
-- Abgleich (`github.js`): Datei `lernstand.json` = `{rev, data}` im privaten Daten-Repository über die Contents-API. Schreiben nur mit aktuellem Blob-SHA (Konflikt → erneut lesen, zusammenführen, schreiben). Änderungen werden 3 Sekunden gesammelt, während einer Runde (`run`) höchstens alle 5 Minuten (`roundGap`, `saveDelay`) und am Rundenende nach 10 Sekunden (`undoGap`) gesendet, beim Verlassen der Seite sofort. Außerhalb von Runden Abfrage alle 15 Sekunden (`autoSync`): `ghCurrent` liest nur die Ordnerliste `/contents` mit ETag (304 zählt nicht gegen das API-Limit), `ghRead` lädt den Lernstand erst, wenn sich der Blob-SHA gegenüber `ghCache` geändert hat. `ghCache.old` fängt eine kurz nach dem Schreiben noch veraltete Liste ab.
-- Versionen: Jeder Schreibvorgang ist ein Commit. „Wiederherstellen“ liest die Datei an diesem Commit, vergibt eine neue Epoche und schreibt sie als neue Version. Andere Geräte übernehmen den Stand wegen der neuen Epoche vollständig.
-- Motivation (`motivation.js`/`motivation.css`): Meilensteine, Serien, Kurve und Monatsrückblick werden aus `sessions`, `log` und den Kartenständen berechnet. Neu gespeichert werden nur `goal.rest` (Ruhetage, Wochentage 0 = Sonntag bis 6, höchstens zwei; wird mit dem Tagesziel über `goal.t` abgeglichen) und `snap` (`{Datum: Anzahl sicherer Wörter}`, nach jeder Runde und beim Öffnen des Fortschritts; `mergeStats` nimmt je Tag das Maximum). „Sicher“ wie unter „Dein Wortschatz“: alle bewerteten Richtungen mindestens 7 Tage Abstand, Sprechen bewertet, bei Audiokarten auch Hören, oder als beherrscht markiert.
-- Zugangsdaten: `localStorage['manman-github']` = `{owner, repo, token}` je Gerät.
-- Texte: `localStorage['manman-texte']` = `{id: {titel, quelle, gesamt, teile, liste, sha, dirty}}`, getrennt vom Lernstand. Abgleich über `texte/<id>.json` (`{manman:'text', v:1, id, titel, quelle, gesamt, teile}`) mit Blob-SHA; Teile beider Seiten werden zusammengeführt, Entfernen löscht die Datei. Die Lernliste (`liste`) wird nicht abgeglichen. `suggest` lässt beim Einfügen Vorschläge weg, die laut `practisedCheck` schon geübt sind. Lektionen verweisen über `lessons[id].text` auf ihren Text.
-- Textblock (Eingabe): `{manman:'text', v:1, id, titel, quelle, teil, teile, zeilen:[[Sprecher, Pinyin, Deutsch, Hanzi, {Kontext}]], glossar:{schlüssel:[Bedeutung, Hanzi, Schreibung]}, auswahl:[schlüssel | "#n"], anmerkung}`. Hanzi dienen nur als Sprechtext.
+| Bereich | Dateien |
+|---|---|
+| Rahmen, Einstellungen | `design.js`, `design.css`, `settings.js` (Unterseiten `prefSound`, `prefAudio`, `prefDisplay`, `prefSync`) |
+| Ruhiges Layout | `layout.js`, `layout.css`: Vollbild-Übungen `focusViews`, Hauptseiten `tabRoots`, Laufleiste `runBar`, Schließen offener Menüs (`menuShade`, `shutMenu`) |
+| Rücksprung zwischen Menüs | `menus.js` |
+| Startseite, Übungsseite | `home.js` |
+| Planung | `daily.js`, `lessons.js`, `memory.js`, `fsrs.js` |
+| Letzte Bewertung zurücknehmen | `undo.js` |
+| Wortschatz-Ansichten | `wortschatz.js` |
+| Karten und Import | `word.js`, `importer.js`, `single.js`, `convert.js`, `care.js` |
+| Doppelte Karten | `doppelte.js`, `doppelte.css` |
+| Texte | `texte.js`, `texte.css` |
+| Beispiele in der Übung | `beispiel.js`, `beispiel.css` |
+| Ton, Aufnahme, KI-Stimmen | `audio.js`, `studio.js`, `recordings.js`, `personal.js` |
+| Fehlerrunde, Tonübungen | `tone.js` |
+| Auswertung, Motivation | `stats.js`, `coach.js`, `motivation.js`, `motivation.css` |
+| Unterrichtsauftrag | `tutor.js`, `planner.js`; der Text mit den sechs Regeln steht in `lessonPrompt` (`stats.js`) |
+| Sicherungen und Export | `vault.js` |
+| Speicherung und Abgleich | `sync.js`, `github.js` |
+
+`layout.css` legt das ruhige Layout über `design.css`. Die Reihenfolge der Stylesheets steht in `build.cjs`.
+
+## Lerntag und Planung
+
+### Lerntag
+
+Ein Lerntag beginnt um 5:00 Uhr Ortszeit (`index.html`): `dayStartHour=5`, `dayOf(t)` liefert das Datum des Lerntags (vor 5:00 Uhr der Vortag), `dayStart(tag)` den Zeitpunkt 5:00 Uhr, `today()=dayOf()`. Alle Tagesschlüssel (`db.sessions`, `db.log`), die Tagesgrenzen in `weekSplit` und `nextWeek`, `dayEnd` und `watchPlan` richten sich danach.
+
+### Fälligkeit
+
+`dueAt(s)` (`lessons.js`): bei `days>=1` gilt `dayStart(dayOf(s.due))`, sonst `s.due`. Genutzt in `orderedCards`, `weekSplit`, `nextWeek`, `watchPlan` und `recordRating`. Gespeicherte Termine bleiben unverändert.
+
+### Reihenfolge
+
+`orderedCards` (`lessons.js`) sortiert über `tier`:
+
+| Rang | Art (`kind`) | Bedeutung |
+|---|---|---|
+| 1 | 0 | fällig |
+| 2 | 1 | vorgezogen oder aufgefrischt |
+| 3 | 4 | andere Richtung eines gelernten Worts |
+| 4 | 3 | nie gezeigt |
+| 5 | 2 | frei |
+
+Zurückgestellte Karten (`kind` 5) kommen erst, wenn sonst nichts übrig ist. `spaceReviews` hält Richtungen derselben Karte auseinander.
+
+### Tageslimit für neue Wörter
+
+`daily.js`: `newLimit` (aus `db.goal.fresh`, Standard 10, `null` = kein Limit), `newToday` (Wörter mit erster Bewertung heute laut `db.sessions`, alle Richtungen höchstens 2 Wiederholungen), `newAllowance`. `dailyPlan` kürzt die nie gezeigten Karten darauf.
+
+### Vorziehen
+
+`pullForward` (`wortschatz.js`) setzt `revisitAt`. Lange Listen zeigt der Wortschatz seitenweise (`shown`, `more`).
+
+### Bewertung zurücknehmen
+
+`undo.js`: `noteRating` merkt sich den Stand vor der Bewertung, `undoRating` stellt ihn wieder her. `forgetRating` läuft in `sync` vor dem Senden, weil `merge` immer die neuere Bewertung übernimmt.
+
+## Startseite
+
+- `dashboard` und `homeStats`: Der Stapel kommt aus `weekSplit` mit `real` und `fresh` je Tag und `later` für Aufgaben nach den 7 Tagen.
+- Tagesbilanz `todayReport` und `reportPanel` aus `db.sessions`: `done` sind heute bewertete Wiederholungen, die jetzt auf einem späteren Tag liegen, `open` entspricht „Heute“ im Stapel.
+- Ereignis: `[id, Richtung, Bewertung, Audiomodus, Ergebnis]`. Das Ergebnis (0 bleibt heute, 1 verschoben) setzt `recordRating` nach `schedule` über den Rückgabewert von `mark`.
+- „Schwere nochmal“: `hardTasks` aus den Sitzungsereignissen der letzten 7 Tage.
+- `audioSettled` (`recordings.js`) zeichnet Heute neu, wenn sich `audioSignature` (KI-Stimme, Mandarin-Stimmen des Geräts) seit dem letzten `weekSplit` geändert hat.
+- Die frühere Kartenauswahl (`scope`, `tag`) wird nur noch für Lektionsrunden gesetzt und auf Heute und Üben zurückgesetzt.
+
+## Karten, Import und doppelte Karten
+
+### Gleiches Pinyin beim Import (`care.js`)
+
+- `twins` sucht Karten mit gleichem `pinKey` (`cleanTerm` ohne Leerzeichen). `sameWord` vergleicht die Hanzi des Sprechtexts (`hanOnly`), sonst deutsche Wörter (`meaningWords`).
+- `twinDefault` liefert den Vorschlag `<skillId>:keep|new` oder leer, `twinChoice` die Auswahl `#twin<n>` in `renderPending`.
+- `importInto` führt in `add` zusammen. Bei `new` wie bei `update`: `rememberHistory`, `db.gone` für das alte Paar, alte Fassung in `variants`.
+- `issues` beschriftet Paare mit `sameWord` und sortiert wahrscheinliche Dubletten nach vorn.
+
+### Gesammelt zusammenführen (`doppelte.js`)
+
+- `duplicates` arbeitet über `pinKey` und `hanOnly`, Vorauswahl `sureTwins`, bleibende Karte `fuller`. Die Auswahl `twinPicks` liegt nur im Arbeitsspeicher, `mergeChosen` führt aus.
+- `absorb` legt zwei Karten zusammen und wird auch von `joinCards` (`care.js`) genutzt. Nur `joinCards` ruft danach `prioritize` auf.
+- Getrennte Paare stehen in `db.apart` = `{"<ID>-<ID>":{on,t}}` (kleinere `skillId` zuerst, `aliases` zählen mit). `mergeApart` übernimmt den neueren Eintrag.
+- `undoMerge` stellt die Karten aus `localStorage['manman-zusammengefuehrt']` (letzte fünf Durchgänge) über `splitCard` wieder her und schreibt bei eingerichtetem Abgleich eine neue Epoche.
+
+### Sprechtexte
+
+`speechFixes` und `fixSpeech` (`sync.js`) berichtigen bekannte falsche Sprechtexte in `upgrade` und `merge`. Die richtigen Einträge stehen in `extras` (`convert.js`).
+
+## Texte
+
+- Ansichten `texts` und `textView`, Prüfung des Textblocks in `checkPart`, Auswahl über `textEntry` und `addEntry`.
+- Übernahme über die Importvorschau: `textToLesson`, `linkText` in `add`. Besteht schon eine Lektion des Textes (`textLesson`), schickt `textToLesson` nur Einträge, deren `entryKey` nicht in `textKnown` steht, und `renderPending` bietet `#joinLesson` für `textTarget()` an. `add` hängt dann an die vorhandene Lektion an, priorisiert nur Karten, die noch nicht darin sind, erhöht `summary` und setzt `lessons[id].t`.
+- `suggest` lässt beim Einfügen Vorschläge weg, die laut `practisedCheck` schon geübt sind.
+- Export: Word (`textDocx`) und CSV (`textCsvData`). Abgleich: `textSync`.
+- KI-Stimmen je Person: `textCodes`, `textAudioItems`, Wiedergabe über `u.aiCode` in `playSpeech`. Sprung von der Karte: `textFind`, `textJump`.
+- Suche: `textSearch`, `textHit`, `textHitPlay`. Der Vergleich läuft über `textFoldMap` ohne Tonzeichen, bei Pinyin auch ohne Leerzeichen und Satzzeichen, mit Rückabbildung auf die Originalstellen für die Markierung.
+
+### Textblock (Eingabe)
+
+```
+{manman:'text', v:1, id, titel, quelle, teil, teile,
+ zeilen:[[Sprecher, Pinyin, Deutsch, Hanzi, {Kontext}]],
+ glossar:{schlüssel:[Bedeutung, Hanzi, Schreibung]},
+ auswahl:[schlüssel | "#n"], sprecher:{Name:'w' | 'm'}, anmerkung}
+```
+
+Hanzi dienen nur als Sprechtext. `sprecher` steuert die Stimmenverteilung. Den Block erzeugt der Claude-Skill in `Werkzeuge/Transkript-Skill/`.
+
+### Beispiele in der Übung (`beispiel.js`)
+
+`exampleButton` steht in `card`, das Blatt `exampleSheet` im Element `#exSheet` der Kartenseite, geschlossen wird mit `exampleClose`. `exampleHits` sucht über die Hanzi des Sprechtexts (`exHan`) in allen Textzeilen und Karten, ohne Sprechtext über Pinyin mit Tonzeichen (`exSpan`); `exMarkup` markiert das Wort im Pinyin. Das Blatt ändert keine Seite (`page`), daher bleiben `queue`, `run` und die aufgedeckte Lösung erhalten. `exClock` hält die Übungsuhr an (`tick(false)`, auch im `visibilitychange`-Handler).
+
+## Speicherung und Abgleich
+
+### Auf dem Gerät
+
+| Ort | Inhalt |
+|---|---|
+| `localStorage['pinyinTalk1']` | gesamter Lernstand |
+| `localStorage['manman-github']` | Zugang `{owner, repo, token}` je Gerät |
+| `localStorage['manman-texte']` | Texte `{id: {titel, quelle, gesamt, teile, liste, sha, dirty}}`, getrennt vom Lernstand |
+| `localStorage['manman-zusammengefuehrt']` | letzte Sammelzusammenführungen zum Zurücknehmen |
+| weitere `manman-*`, `audioPrefs` | Geräteeinstellungen (Stimme, Schrift, Audiomodus) |
+| IndexedDB `manman-audio-v1` | eigene KI-Aufnahmen |
+
+### Abgleich (`github.js`, `sync.js`)
+
+- Datei `lernstand.json` = `{rev, data}` im privaten Daten-Repository über die Contents-API. Schreiben nur mit aktuellem Blob-SHA. Bei einem Konflikt: erneut lesen, zusammenführen (`merge`), schreiben.
+- Änderungen werden 3 Sekunden gesammelt, während einer Runde (`run`) höchstens alle 5 Minuten (`roundGap`, `saveDelay`) und am Rundenende nach 10 Sekunden (`undoGap`) gesendet, beim Verlassen der Seite sofort.
+- Außerhalb von Runden Abfrage alle 15 Sekunden (`autoSync`): `ghCurrent` liest nur die Ordnerliste `/contents` mit ETag (304 zählt nicht gegen das API-Limit). `ghRead` lädt den Lernstand erst, wenn sich der Blob-SHA gegenüber `ghCache` geändert hat. `ghCache.old` fängt eine kurz nach dem Schreiben noch veraltete Liste ab.
+- Die Speicheranzeige rechnet mit 18.000.000 Byte (`syncSize`) und warnt ab 70, 85 und 95 Prozent.
+
+### Versionen und Wiederherstellung
+
+Jeder Schreibvorgang ist ein Commit. „Wiederherstellen“ liest die Datei an diesem Commit, vergibt eine neue Epoche und schreibt sie als neue Version. Andere Geräte übernehmen den Stand wegen der neuen Epoche vollständig.
+
+### Texte im Abgleich
+
+Abgleich über `texte/<id>.json` (`{manman:'text', v:1, id, titel, quelle, gesamt, teile}`) mit Blob-SHA. Teile beider Seiten werden zusammengeführt, Entfernen löscht die Datei. Die Lernliste (`liste`) wird nicht abgeglichen. Lektionen verweisen über `lessons[id].text` auf ihren Text.
+
+## Motivation
+
+Meilensteine, Serien, Kurve und Monatsrückblick (`motivation.js`) werden aus `sessions`, `log` und den Kartenständen berechnet. Neu gespeichert werden nur:
+
+- `goal.rest`: Ruhetage, Wochentage 0 = Sonntag bis 6, höchstens zwei. Abgleich mit dem Tagesziel über `goal.t`.
+- `snap`: `{Datum: Anzahl sicherer Wörter}`, nach jeder Runde und beim Öffnen des Fortschritts. `mergeStats` nimmt je Tag das Maximum.
+
+„Sicher“ wie unter „Dein Wortschatz“: alle bewerteten Richtungen mindestens 7 Tage Abstand, Sprechen bewertet, bei Audiokarten auch Hören, oder als beherrscht markiert.
 
 ## KI-Audio
-Die App legt Aufträge (`manman-request-1`) unter `audio/auftraege/` im Daten-Repository ab. Die Action `kokoro.yml` (aus `daten-vorlage/`) lädt Kokoro 1.1-zh ONNX (Revision fest, im Cache), führt `werkzeuge/Kokoro.py` aus und legt Pakete (`manman-audio-1`) unter `audio/pakete/` ab. Die App lädt neue Pakete per Blob-SHA und merkt sich geladene Pakete je Gerät. Große Aufträge teilt `requestParts` (personal.js) in Dateien zu höchstens 800 Aufnahmen (`…-Teil-01.json` usw.), weil der Runner gut eine Sekunde pro Aufnahme braucht. Die Action speichert jeden fertigen Auftrag sofort (Commit und Push je Auftrag), holt vor dem Start den neuesten Stand und läuft bis 350 Minuten.
+
+1. Die App legt Aufträge (`manman-request-1`) unter `audio/auftraege/` im Daten-Repository ab. `requestParts` (`personal.js`) teilt große Aufträge in Dateien zu höchstens 800 Aufnahmen (`…-Teil-01.json` usw.), weil der Runner gut eine Sekunde pro Aufnahme braucht.
+2. Die Action `kokoro.yml` (aus `daten-vorlage/`) lädt Kokoro 1.1-zh ONNX (Revision fest, im Cache), führt `werkzeuge/Kokoro.py` aus und legt Pakete (`manman-audio-1`) unter `audio/pakete/` ab. Sie speichert jeden fertigen Auftrag sofort (Commit und Push je Auftrag), holt vor dem Start den neuesten Stand und läuft bis 350 Minuten.
+3. Die App lädt neue Pakete per Blob-SHA und merkt sich geladene Pakete je Gerät (`pullPacks`).
+
+### Einzelne Aufnahmen ersetzen
+
+Ein neues Paket mit demselben Sprechtext überschreibt die vorhandene Aufnahme auf dem Gerät, sobald es geladen wird. Zu beachten:
+
+- Einträge haben die Form `[Stimme, Sprechtext, MP3 als Base64]`. `storeAudioPack` nimmt nur MP3-Daten an, die direkt mit einem MPEG-Frame beginnen. Ein ID3-Kopf muss vorher entfernt werden.
+- Texte mit fester Aufnahme (`kokoro/lines.json`) lassen sich so nicht ersetzen, sie werden übersprungen.
+- Kokoro spricht manche einzeln stehende Silben mit falschem Anlaut. Bei zhǐ half es, die Silbe aus einem Wort (dìzhǐ) herauszuschneiden (22.12.2026).
+
+## Dokumentation erzeugen
+
+`node Dokumentation/Quellen/erzeugen.cjs` baut die App, nimmt die Bilder für die Bedienungsanleitung mit einem erfundenen Lernstand auf und erzeugt beide PDFs aus `Bedienungsanleitung.md` und `Technik.md`. Voraussetzungen sind Playwright mit Chromium und Pandoc. Mit `--nur-pdf` bleiben die Bilder unverändert. Nach Änderungen an der Bedienung erneut ausführen.
 
 ## Unterschiede zur ChatGPT-Site (v27)
-Ersetzt wurden: Anmeldung über das ChatGPT-Konto, Worker mit D1-Datenbank (`/api/state`, `/api/backups`), Auslieferung von Wörterbuch und MP3s über den Worker. Der übrige Code ist unverändert übernommen.
+
+Ersetzt wurden beim Umzug (Version 28): Anmeldung über das ChatGPT-Konto, Worker mit D1-Datenbank (`/api/state`, `/api/backups`), Auslieferung von Wörterbuch und MP3s über den Worker. Der übrige Code wurde damals unverändert übernommen und seitdem weiterentwickelt, siehe [Versionshistorie](Versionshistorie.md).
