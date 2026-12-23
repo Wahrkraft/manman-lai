@@ -1,6 +1,6 @@
 # Mànmàn lái · Bedienungsanleitung
 
-Stand 23.12.2026, App-Version 55. App: <https://wahrkraft.github.io/manman-lai/>. Die Bilder zeigen einen erfundenen Lernstand.
+Stand 23.12.2026, App-Version 56. App: <https://wahrkraft.github.io/manman-lai/>. Die Bilder zeigen einen erfundenen Lernstand.
 
 ## Öffnen und loslegen
 
@@ -87,6 +87,8 @@ Lass die App im Vordergrund und das Display an. Beim Wechsel in den Hintergrund 
 - **Sätze verändern:** fünf Varianten eines Satzes bilden.
 - **Dialogtraining:** in sechs Alltagsszenen deine Rolle sprechen, zum Beispiel im Café oder am Bahnhof.
 
+Bei „Sätze verändern“ und im Dialogtraining sprichst du zuerst selbst. „Musterantwort hören“ zeigt danach ein Beispiel und zählt die Aufgabe als abgeschlossen.
+
 Deine Übungszeit zählt für ein Zeitziel. Deine Wiederholungstermine bleiben unverändert.
 
 ## Wortschatz und Lektionen
@@ -138,6 +140,8 @@ Beim Zusammenführen bleibt dein Lernstand erhalten.
 **Als Lektion übernehmen.** Unten steht die Lernliste mit Vorschlägen. Wörter, die du schon geübt hast, werden nicht vorgeschlagen. Tippe auf „Als Lektion übernehmen“, dann in der Vorschau auf „Jetzt übernehmen“.
 
 **Später ergänzen.** Neue Wörter kommen mit „Neue Wörter zur Lektion hinzufügen“ in dieselbe Lektion.
+
+**Auf zwei Geräten geändert.** Verschiedene Teile eines Textes führt die App zusammen. Hast du denselben Teil auf zwei Geräten neu eingefügt, gilt die zuletzt übertragene Fassung, und der Text zeigt einen Hinweis.
 
 **Stimmen je Person.** „KI-Stimmen anfordern“ lässt Aufnahmen für das Gespräch erzeugen. Nach etwa 5 bis 20 Minuten tippst du auf „Neue Aufnahmen laden“.
 
@@ -200,6 +204,7 @@ Oben stehen die letzten sieben Tage und die Stufen deines Wortschatzes. Der Umsc
 - **Grün mit Uhrzeit:** alles abgeglichen.
 - **Gelb, „Nur lokal“:** Der Abgleich ist nicht eingerichtet.
 - **Blau, „Abgleich …“:** Die Übertragung läuft oder steht noch aus, etwa ohne Netz.
+- **Blau, „Texte offen“:** Der Lernstand ist abgeglichen, deine Texte noch nicht. Unter „Wortschatz“, „Texte“ startet „Erneut versuchen“ die Übertragung sofort. Sonst versucht es die App von selbst.
 - **Rot, „Prüfen“:** Der Schlüssel ist ungültig, das Speichern ist fehlgeschlagen oder der Lernstand ist zu groß.
 
 **Gerät wechseln.** Während einer Runde überträgt die App höchstens alle fünf Minuten. Beende die Runde deshalb kurz und warte auf den grünen Punkt mit aktueller Uhrzeit, bevor du auf dem anderen Gerät weiterübst.

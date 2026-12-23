@@ -96,10 +96,16 @@ function textEntry(t,i,a,b){
  else if(!full&&(g||a===ok[0]||/[:.!?…]$/.test(toks[a-1]?.w||''))&&/^\p{Lu}\p{Ll}/u.test(p))p=p[0].toLocaleLowerCase('de')+p.slice(1)
  return {p,d:ctx||(full?L.d:g?.[0]||''),a:full?L.h:g?.[1]||'',key:full?'#'+L.p:key}
 }
-function entryKey(e){return glossKey(e.p)}
+// Dasselbe Wort: gleiches Pinyin und gleiche Schriftzeichen im Sprechtext. Fehlt einer Seite der Sprechtext,
+// entscheidet die Bedeutung; ohne Bedeutung genügt das Pinyin. So bleiben dàn „aber“ und dàn „Ei“ getrennt.
+function sameEntry(a,b){
+ if(glossKey(a.p)!==glossKey(b.p))return false
+ const x=exHan(a.a),y=exHan(b.a),d=glossKey(a.d),g=glossKey(b.d)
+ return d===g||(x&&y?x===y:!d||!g||sameWord(a,b))
+}
 function addEntry(t,e,on=true){
  t.liste??=[]
- const k=entryKey(e),old=t.liste.find(x=>entryKey(x)===k)
+ const old=t.liste.find(x=>sameEntry(x,e))
  if(old){old.on=on||old.on;if(!old.d&&e.d)old.d=e.d;if(!old.a&&e.a)old.a=e.a;return old}
  const item={p:e.p,d:e.d||'',a:e.a||'',on}
  t.liste.push(item);return item
@@ -139,6 +145,15 @@ function addPart(part){
  let t=all[part.id]
  if(t?.removed)t=null
  if(!t)t=all[part.id]={id:part.id,titel:part.titel,quelle:part.quelle,anmerkung:'',teile:{},gesamt:part.teile,t:Date.now(),liste:[]}
+ // eigen: hier geänderte Teile mit ihrer letzten gemeinsamen Fassung. Fehlt es bei „dirty“ (vor Version 56), gelten alle Teile als geändert.
+ if(!t.dirty)t.eigen={teile:{},sprecher:{}}
+ const before=t.teile[part.teil]
+ if(t.eigen){
+  if(!(part.teil in t.eigen.teile))t.eigen.teile[part.teil]=before?stringify(before):''
+  Object.assign(t.eigen.sprecher,part.sprecher)
+  if(t.titel!==part.titel)t.eigen.titel=part.titel
+  if(part.quelle&&t.quelle!==part.quelle)t.eigen.quelle=part.quelle
+ }
  t.teile[part.teil]={zeilen:part.zeilen,glossar:part.glossar,auswahl:part.auswahl,anmerkung:part.anmerkung}
  t.gesamt=Math.max(t.gesamt,part.teile,part.teil);t.titel=part.titel;if(part.quelle)t.quelle=part.quelle
  t.sprecher={...t.sprecher,...part.sprecher}
@@ -168,10 +183,10 @@ async function textFile(el){
 const textLesson=id=>lessons().find(([,l])=>l.text===id)
 // Lektion des Textes, der gerade in der Importvorschau liegt.
 function textTarget(){return textPending&&textStore()[textPending]?textLesson(textPending):undefined}
-// Pinyin-Schlüssel der Karten, die schon in der Lektion dieses Textes sind.
+// Prüft, ob ein Eintrag schon als Karte in der Lektion dieses Textes ist, auch mit einer beim Zusammenführen gemerkten Übersetzung.
 function textKnown(id){
- const l=textLesson(id)
- return new Set(l?db.cards.filter(c=>inGroup(c,l[0])).map(c=>glossKey(c.p)):[])
+ const l=textLesson(id),cards=l?db.cards.filter(c=>inGroup(c,l[0])):[]
+ return e=>cards.some(c=>sameEntry(c,e)||(c.variants||[]).includes(e.p+' – '+e.d))
 }
 function texts(){
  const all=Object.values(textStore()).filter(t=>!t.removed).sort((a,b)=>b.t-a.t)
@@ -180,6 +195,7 @@ function texts(){
  <textarea id="txRaw" aria-label="Textblock" placeholder="{ &quot;manman&quot;: &quot;text&quot;, … }"></textarea>
  <div class="row"><button class="primary" onclick="textAdd($('txRaw').value)">Text übernehmen</button><label class="file">Datei öffnen<input hidden type="file" accept=".json,.txt" onchange="textFile(this)"></label></div>
  <p id="txNote" role="status"></p></section>
+ <div id="txSync" role="status">${textSyncBox()}</div>
  ${all.length?`<section class="panel lessonList">${all.map(t=>{const n=textLines(t).length,miss=textMissing(t),l=textLesson(t.id)
   return `<button class="lessonRow" onclick="textView('${t.id}')"><span><b>${esc(t.titel)}</b><small>${n} Zeilen${miss.length?' · Teil '+miss.join(', ')+' fehlt':''}${l?' · Lektion angelegt':''}${(t.liste||[]).some(e=>e.on)?' · '+t.liste.filter(e=>e.on).length+' in der Lernliste':''}</small></span></button>`}).join('')}</section>`:''}
  <details class="panel"><summary>So entsteht ein Text</summary><p>Gib Claude einen chinesischen Text, ein deutsches oder ein Pinyin-Gespräch und bitte um ein Transkript für Mànmàn lái. Claude liefert die Word-Datei und einen Textblock. Hier liest und hörst du das Gespräch, tippst Wörter an und übernimmst deine Auswahl als Lektion. Wörter, die du schon geübt hast, stehen nicht in den Vorschlägen.</p><p>Texte werden über GitHub zwischen deinen Geräten abgeglichen, getrennt vom Lernstand. Die Lernliste eines Textes bleibt auf dem jeweiligen Gerät.</p></details>`)
@@ -198,6 +214,7 @@ function textView(id,focus=-1){
  page([textView,id],1,`<div class="txHead"><h1>${esc(t.titel)}</h1>
  <p>${lines.length} Zeilen${t.quelle?' · '+esc(t.quelle):''}</p>
  ${miss.length?`<p class="notice">Es fehlt noch Teil ${miss.join(', ')} von ${t.gesamt}. Füge ihn unter Texte ein.</p>`:''}
+ <div id="txSync" role="status">${textSyncBox(id)}</div>
  <div class="row txTools"><button class="primary" id="txPlayAll" onclick="textPlayAll('${id}')">${icon('play')} Alles abspielen</button><button onclick="textHide()" id="txHideBtn">Deutsch verdecken</button><a class="plain txJump" href="#txList">Zur Lernliste</a></div>
 
  <details class="txHelp"><summary>So wählst du aus</summary><p>Tippe ein Wort an, um seine Bedeutung zu sehen. Tippe danach ein zweites Wort derselben Zeile an, dann wird alles dazwischen zur Wendung. Mit ＋ übernimmst du den ganzen Satz. Mit ▶ hörst du die Zeile.</p></details></div>
@@ -216,10 +233,10 @@ function textView(id,focus=-1){
 function textList(id){
  const t=textStore()[id],box=$('txList');if(!box||!t)return
  const list=t.liste||[],on=list.filter(e=>e.on).length,inL=textKnown(id),l=textLesson(id)
- const fresh=textRows(t).filter(e=>!inL.has(entryKey(e))).length
+ const fresh=textRows(t).filter(e=>!inL(e)).length
  box.innerHTML=`<h2>Lernliste · ${on} ausgewählt</h2>
  ${list.length?'':'<p>Noch leer. Tippe im Text Wörter an oder übernimm ganze Sätze mit ＋.</p>'}
- ${list.map((e,k)=>`<div class="entry txItem"><input type="checkbox" aria-label="${esc(e.p)} auswählen" ${e.on?'checked':''} onchange="textCheck('${id}',${k},this.checked)"><div><b>${esc(e.p)}</b>${inL.has(entryKey(e))?' <small>in der Lektion</small>':''}<input value="${esc(e.d)}" aria-label="Deutsche Bedeutung" placeholder="Deutsche Bedeutung ergänzen" onchange="textMeaning('${id}',${k},this.value)"></div><button class="plain" aria-label="${esc(e.p)} entfernen" onclick="textDrop('${id}',${k})">✕</button></div>`).join('')}
+ ${list.map((e,k)=>`<div class="entry txItem"><input type="checkbox" aria-label="${esc(e.p)} auswählen" ${e.on?'checked':''} onchange="textCheck('${id}',${k},this.checked)"><div><b>${esc(e.p)}</b>${inL(e)?' <small>in der Lektion</small>':''}<input value="${esc(e.d)}" aria-label="Deutsche Bedeutung" placeholder="Deutsche Bedeutung ergänzen" onchange="textMeaning('${id}',${k},this.value)"></div><button class="plain" aria-label="${esc(e.p)} entfernen" onclick="textDrop('${id}',${k})">✕</button></div>`).join('')}
  ${list.length?`<div class="row"><button class="primary" onclick="textToLesson('${id}')" ${(l?fresh:on)?'':'disabled'}>${l?'Neue Wörter zur Lektion hinzufügen':'Als Lektion übernehmen'}</button><button onclick="textAll('${id}',${on<list.length})">${on<list.length?'Alle auswählen':'Alle abwählen'}</button></div>`:''}`
 }
 function textCheck(id,k,v){const t=textStore()[id];if(!t?.liste?.[k])return;t.liste[k].on=v;textSave();textList(id)}
@@ -317,8 +334,8 @@ function textSpeak(id,i,all){
 function textRows(t){return (t.liste||[]).filter(e=>e.on&&e.p.trim()&&e.d.trim())}
 async function textToLesson(id){
  const t=textStore()[id];if(!t)return
- const inL=textKnown(id),rows=textRows(t).filter(e=>!inL.has(entryKey(e)))
- if(!rows.length){$('msg').textContent=inL.size&&textRows(t).length?'Alle ausgewählten Einträge sind schon in der Lektion.':'Bitte ergänze für die ausgewählten Einträge eine deutsche Bedeutung.';scrollTo(0,0);return}
+ const inL=textKnown(id),rows=textRows(t).filter(e=>!inL(e))
+ if(!rows.length){$('msg').textContent=textRows(t).length?'Alle ausgewählten Einträge sind schon in der Lektion.':'Bitte ergänze für die ausgewählten Einträge eine deutsche Bedeutung.';scrollTo(0,0);return}
  const q=s=>'"'+String(s).replaceAll('"','""')+'"'
  imports()
  // Sprechtext Base64-kodiert, damit im Eingabefeld keine Schriftzeichen erscheinen.
@@ -367,17 +384,22 @@ function textRemove(id){
  if(t.sha&&ghConfig()){t.removed=true;t.dirty=true}else delete textStore()[id]
  textSave();topMenu();texts()
 }
-// Abgleich über texte/<id>.json im Daten-Repository. Teile beider Seiten werden zusammengeführt.
+// Abgleich über texte/<id>.json im Daten-Repository. Aus dem Repository kommen alle Teile, die hier nicht geändert wurden.
 function remoteForm(t){return {manman:'text',v:1,id:t.id,titel:t.titel,quelle:t.quelle||'',gesamt:t.gesamt,teile:t.teile,sprecher:t.sprecher||{}}}
 function fromRemote(o,old,sha){
  if(!o||o.manman!=='text'||!/^[a-z0-9-]{1,60}$/.test(o.id||'')||!o.teile||typeof o.teile!=='object')return old
- const t=old&&!old.removed?old:{id:o.id,liste:[],t:Date.now()}
+ const t=old||{id:o.id,liste:[],t:Date.now()},own=old?.dirty&&old.eigen,all=old?.dirty&&!old.eigen
  const teile={}
  for(const [n,part] of Object.entries(o.teile))if(/^\d+$/.test(n)&&Array.isArray(part?.zeilen))teile[n]=part
- t.teile={...teile,...(old?.dirty?old.teile:{})}
- t.titel=String(o.titel||t.titel||'Text').slice(0,80);t.quelle=String(o.quelle||'');t.gesamt=Math.max(Number(o.gesamt)||1,old?.gesamt||1)
- t.sprecher={...(o.sprecher&&typeof o.sprecher==='object'?o.sprecher:{}),...(old?.dirty?old.sprecher:{})}
- t.sha=sha;delete t.removed
+ if(own){
+  // Auch das andere Gerät hat diesen Teil geändert: Die hiesige Fassung gilt, der Text zeigt einen Hinweis.
+  own.doppelt=Object.keys(own.teile).filter(n=>teile[n]&&![own.teile[n],stringify(old.teile[n])].includes(stringify(teile[n])))
+  for(const n of Object.keys(own.teile))if(old.teile[n])teile[n]=old.teile[n]
+ }
+ t.teile={...teile,...(all?old.teile:{})}
+ t.titel=String(own?.titel||o.titel||t.titel||'Text').slice(0,80);t.quelle=String(own?.quelle||o.quelle||'');t.gesamt=Math.max(Number(o.gesamt)||1,old?.gesamt||1)
+ t.sprecher={...(o.sprecher&&typeof o.sprecher==='object'?o.sprecher:{}),...(all?old.sprecher:own?own.sprecher:{})}
+ t.sha=sha
  return t
 }
 async function ghDeleteFile(path,sha,message){
@@ -389,27 +411,75 @@ async function ghPutFile(path,text,message,sha){
  if(!r.ok)throw Error(r.status)
  return r.json()
 }
+// Stand des Textabgleichs, getrennt vom Lernstand. textFailed: Der letzte Versuch ist nicht vollständig gelungen.
+let textFailed=false,textAgain=false,textTried=0
+function textOpen(){return !!ghConfig()&&(textFailed||Object.values(textStore()).some(t=>t.dirty))}
+function textSyncBox(id=''){
+ if(!ghConfig())return ''
+ const last=Number(deviceOption('textSync')),t=textStore()[id]
+ const when=last?new Date(last).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}):''
+ return (textFailed?`<p class="notice">Textabgleich ausstehend. Deine Änderungen sind auf diesem Gerät gespeichert.${when?' Zuletzt abgeglichen: '+when+'.':''} <button onclick="textRetry(this)">Erneut versuchen</button></p>`:when?`<small>Texte abgeglichen · ${when}</small>`:'')+
+  (t?.doppelt?.length?`<p class="notice">Teil ${t.doppelt.join(', ')} wurde auch auf einem anderen Gerät geändert. Es gilt die Fassung, die hier eingefügt wurde. Die andere steht in der Historie deines Daten-Repositorys. <button onclick="textSeen('${id}')">Verstanden</button></p>`:'')
+}
+function textSyncShow(){
+ if($('txSync'))$('txSync').innerHTML=textSyncBox(currentMenu?.view===textView?currentMenu.arg:'')
+ if(syncText)statusText(syncText)
+}
+function textSeen(id){const t=textStore()[id];if(t){delete t.doppelt;textSave()}textSyncShow()}
+async function textRetry(btn){btn.disabled=true;await textSync();textSyncShow()}
+// Ein Durchgang. „again“: Ein anderes Gerät war schneller (veraltete Dateiversion), der Durchgang wird wiederholt.
+async function textPass(){
+ let changed=false,failed=false,again=false
+ const all=textStore(),fail=e=>{if(['409','422'].includes(e.message))again=true;else failed=true}
+ const remote=new Map((await ghList('texte')).filter(f=>/^[a-z0-9-]{1,60}\.json$/.test(f.name)).map(f=>[f.name.slice(0,-5),f.sha]))
+ // Kurz nach dem Senden kann GitHub noch die alte Liste liefern. Sie darf den eigenen Stand nicht ersetzen.
+ const young=t=>Date.now()-(t?.sent||0)<60000
+ for(const [id,sha] of remote){
+  const now=all[id]
+  if(now?.removed||now?.sha===sha||young(now)&&now.old===sha)continue
+  try{
+   const o=JSON.parse(await ghText('texte/'+id+'.json',sha)),t=all[id]
+   if(t?.removed)continue
+   const next=fromRemote(o,t,sha);if(next){all[id]=next;changed=true}
+  }catch(e){fail(e);remote.set(id,null)}
+ }
+ for(const t of Object.values(all)){
+  const path='texte/'+t.id+'.json',sha=remote.get(t.id)
+  if(sha===null)continue
+  try{
+   if(t.removed){if(sha)await ghDeleteFile(path,sha,'Text entfernt · '+t.titel);delete all[t.id];changed=true}
+   else if(t.dirty){
+    const sent=stringify(remoteForm(t)),use=young(t)&&t.old===sha?t.sha:sha
+    const r=await ghPutFile(path,sent,'Text · '+t.titel+' · '+textLines(t).length+' Zeilen',use)
+    t.old=use;t.sha=r.content.sha;t.sent=Date.now();changed=true
+    if(t.eigen?.doppelt?.length)t.doppelt=[...new Set([...(t.doppelt||[]),...t.eigen.doppelt])]
+    // Während der Übertragung geändert: offen lassen, die gesendete Fassung ist die neue gemeinsame.
+    if(stringify(remoteForm(t))===sent){t.dirty=false;delete t.eigen}
+    else{again=true;if(t.eigen){const base=JSON.parse(sent).teile;for(const n of Object.keys(t.eigen.teile))t.eigen.teile[n]=base[n]?stringify(base[n]):'';delete t.eigen.doppelt}}
+   }
+   else if(t.sha&&!remote.has(t.id)&&!young(t)){delete all[t.id];changed=true}
+  }catch(e){fail(e)}
+ }
+ return {changed,failed,again}
+}
 async function textSync(){
- if(!ghConfig()||textBusy)return false
- textBusy=true
- let changed=false
+ if(!ghConfig())return false
+ if(textBusy){textAgain=true;return false}
+ textBusy=true;textTried=Date.now()
+ let changed=false,failed=false
  try{
-  const remote=new Map((await ghList('texte')).filter(f=>/^[a-z0-9-]{1,60}\.json$/.test(f.name)).map(f=>[f.name.slice(0,-5),f.sha]))
-  const all=textStore()
-  for(const [id,sha] of remote){
-   const t=all[id]
-   if(t?.removed||t?.sha===sha)continue
-   all[id]=fromRemote(JSON.parse(await ghText('texte/'+id+'.json',sha)),t,sha);changed=true
+  for(let n=0;n<4;n++){
+   textAgain=false
+   const r=await textPass();changed||=r.changed;failed=r.failed||r.again
+   if(!r.again&&!textAgain)break
   }
-  for(const t of Object.values(all)){
-   const path='texte/'+t.id+'.json'
-   if(t.removed){if(remote.has(t.id))await ghDeleteFile(path,remote.get(t.id),'Text entfernt · '+t.titel);delete all[t.id];changed=true}
-   else if(t.dirty){const r=await ghPutFile(path,stringify(remoteForm(t)),'Text · '+t.titel+' · '+textLines(t).length+' Zeilen',remote.get(t.id));t.sha=r.content.sha;t.dirty=false;changed=true}
-   else if(t.sha&&!remote.has(t.id)){delete all[t.id];changed=true}
-  }
- }catch{}
+ }catch{failed=true}
  finally{textBusy=false}
- if(changed){textSave();if(currentMenu?.view===texts&&!$('txRaw')?.value)texts()}
+ if(changed&&!textSave())failed=true
+ textFailed=failed
+ if(!failed)try{localStorage.setItem('manman-textSync',String(Date.now()))}catch{}
+ if(changed&&currentMenu?.view===texts&&!$('txRaw')?.value)texts()
+ textSyncShow()
  return changed
 }
 

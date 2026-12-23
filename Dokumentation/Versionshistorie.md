@@ -2,7 +2,17 @@
 
 Bis Version 27 als ChatGPT-Site (Projekt-ID appgprj_6b1d755cad408191af3582150fd3e393), ab Version 28 auf GitHub.
 
-Stand 23.12.2026, aktuelle App-Version 55. Bis Version 27 stammen die Versionsnummern aus Sites, die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Ab Version 28 ist jede Änderung als Commit im Repository nachvollziehbar.
+Stand 23.12.2026, aktuelle App-Version 56. Bis Version 27 stammen die Versionsnummern aus Sites, die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Ab Version 28 ist jede Änderung als Commit im Repository nachvollziehbar.
+
+## Version 56 · Musterantworten, Textabgleich und gleiches Pinyin · 23.12.2026
+
+- Anlass: Fehleranalyse zu Version 55. Alle Befunde ließen sich mit fiktiven Daten nachstellen.
+- Sprechtraining: „Musterantwort hören“ ist bei allen 44 Aufgaben wieder da und zählt die Aufgabe als abgeschlossen. Der Knopf fehlte seit Version 41, weil zwei Funktionen gleich hießen. Der Build bricht bei doppelten Funktionsnamen jetzt ab.
+- Textabgleich: Ändern zwei Geräte verschiedene Teile desselben Textes, bleiben beide Änderungen erhalten. Bei demselben Teil gilt die zuletzt übertragene Fassung, und der Text zeigt einen Hinweis. Sendet ein anderes Gerät gleichzeitig, wiederholt die App den Abgleich.
+- Fehlerstatus: Scheitert der Textabgleich, zeigt der Punkt oben rechts „Texte offen“. Unter „Texte“ und im Text steht „Erneut versuchen“ mit dem Zeitpunkt des letzten Abgleichs. Die App versucht es auch von selbst erneut.
+- Lernliste: Wörter mit gleichem Pinyin und verschiedener Bedeutung (dàn: aber, Ei) sind eigene Einträge und lassen sich in dieselbe Lektion übernehmen.
+- node Tests/start.cjs bestanden. Tests für alle vier Punkte ergänzt, der nachgebildete GitHub-Server lehnt nun auch bei Texten veraltete Dateiversionen ab. Browserprüfung mit Chromium in iPhone- und PC-Breite.
+- Offen: Gerätetest auf iPhone, iPad und Windows. Im Glossar eines Textblocks ist je Pinyin weiterhin nur ein Wort möglich.
 
 ## Dokumentation überarbeitet · 23.12.2026 · App unverändert (Version 55)
 

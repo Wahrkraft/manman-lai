@@ -102,9 +102,17 @@ Doppelte Karten in einer Liste mit Häkchen prüfen und gesammelt zusammenführe
 
 Bereits geübte Wörter beim Einfügen eines Textes aus den Vorschlägen streichen.
 
+## Erledigt in Version 56
+
+Aus der Fehleranalyse vom 23.12.2026: Musterantworten im Sprechtraining, Textabgleich je Teil mit sichtbarem Fehlerstatus und gleiches Pinyin mit verschiedenen Bedeutungen in der Lernliste.
+
 ## Offen seit dem 22.12.2026
 
 Weitere einzeln gesprochene Silben (etwa zhí) auf den falschen i-Laut der KI-Stimmen prüfen und wie zhǐ neu aufnehmen.
+
+## Zurückgestellt aus der Fehleranalyse vom 23.12.2026
+
+Auswahldialog, wenn zwei Geräte denselben Textteil ändern, und eine Gesamtsicherung als Archiv mit Texten und eigenen Aufnahmen.
 
 ## Offen aus der Analyse vom 21.12.2026
 

@@ -43,6 +43,9 @@ async function fetch(url,o={}){
  if(path.startsWith('contents/')){
   repo.paths??=new Map()
   const p=path.slice(9)
+  const given=o.body?JSON.parse(o.body).sha:undefined,current=repo.paths.get(p)
+  if(o.method&&repo.fail?.(o.method,p))return json({},503)
+  if(o.method&&given!==current)return json({message:'conflict'},given?409:422)
   if(o.method==='DELETE'){repo.paths.delete(p);return json({commit:{}})}
   if(o.method==='PUT'){const text=Buffer.from(JSON.parse(o.body).content,'base64').toString('utf8'),sha='b'+repo.blobs.size;repo.blobs.set(sha,text);repo.paths.set(p,sha);return json({content:{sha}},201)}
   const list=[...repo.paths].filter(([k])=>k.startsWith(p+'/')).map(([k,sha])=>({name:k.split('/').at(-1),path:k,sha}))
@@ -658,7 +661,7 @@ console.log('Zurückstellen in der Nachrunde und manuelles Aufheben OK')
  x("textSearch('test-cafe','')");assert.equal(x("$('txCount').textContent"),'')
  assert(!x("/[\\u3400-\\u9fff]/.test($('txTable').innerHTML)"))
  // Abgleich: zweites Gerät erhält den Text, Entfernen wirkt auf beiden Geräten.
- assert(await x('textSync()')===false||true)
+ await x('textSync()');assert.equal(x('textFailed'),false);assert.equal(await x('textSync()'),false)
  assert(x("!textStore()['test-cafe'].dirty&&!!textStore()['test-cafe'].sha"))
  const y=sim('T');await wait()
  await y('textSync()')
@@ -812,6 +815,102 @@ console.log('Zurückstellen in der Nachrunde und manuelles Aufheben OK')
  d("for(const c of db.cards)c.s=[null,null,null];watchPlan()")
  assert.equal(d("planRefreshAt===dayStart(dayAt(1))"),true)
  console.log('Lerntag ab 5 Uhr OK')
+}
+
+// Sprechtraining: Jede vorbereitete Aufgabe hat genau eine Musterantwort, erneutes Anhören zählt nicht doppelt (fiktive Daten).
+{
+ const c=sim('');await wait()
+ c("playSpeech=()=>{}")
+ const before=c('JSON.stringify(db.cards)');let tasks=0
+ for(const [kind,sets] of [['dialog','dialogues'],['variation','variations']])for(let i=0;i<c(sets+'.length');i++){
+  c(`openSet('${kind}',${i})`);const n=c('studio.ids.length')
+  for(let j=0;j<n;j++,tasks++){
+   assert.equal(c("$('workout').innerHTML.split('Musterantwort hören').length"),2,kind+i+'/'+j)
+   c('exampleAnswer();exampleAnswer()');assert.equal(c('studio.done'),j+1)
+   assert(c(`$('example').innerHTML.includes(studio.ids[studio.i].row[${kind==='dialog'?3:2}])`))
+   c('studioNext()')
+  }
+  assert(c("$('app').innerHTML").includes(n+' von '+n+' abgeschlossen'))
+ }
+ assert.equal(tasks,44)
+ c("openSet('dialog',0);studioNext();exampleAnswer()");assert.equal(c('studio.done'),1)
+ assert.equal(c('JSON.stringify(db.cards)'),before)
+ c("start(0);card(true)");assert(!c("$('app').innerHTML.includes('Musterantwort hören')"))
+ console.log('Musterantworten im Sprechtraining OK')
+}
+
+// Textabgleich: Änderungen an verschiedenen Teilen bleiben erhalten, Fehler sind sichtbar (fiktive Daten).
+{
+ const block=(n,d,extra={})=>JSON.stringify(JSON.stringify({titel:'Demo',teil:n,teile:2,zeilen:[['',n===1?'Nǐ hǎo.':'Zàijiàn.',d,'']],...extra}))
+ const put=(c,n,d,extra)=>c(`addPart(checkPart(JSON.parse(${block(n,d,extra)})));textSave()`)
+ const both=c=>c("[1,2].map(n=>textStore().demo.teile[n]?.zeilen[0][2]).join('|')")
+ const pairUp=async id=>{const A=sim(id),B=sim(id);await wait();put(A,1,'alt1');put(A,2,'alt2');await A('textSync()');await B('textSync()');assert.equal(both(B),'alt1|alt2');return {A,B}}
+ for(const order of ['ABA','BAB']){
+  const {A,B}=await pairUp('X'+order),repo=repos.get('daten-X'+order)
+  put(A,1,'neu1');put(B,2,'neu2')
+  for(const k of order)await (k==='A'?A:B)('textSync()')
+  assert.equal(both(A),'neu1|neu2');assert.equal(both(B),'neu1|neu2')
+  const sha=repo.paths.get('texte/demo.json')
+  await A('textSync()');await B('textSync()');assert.equal(repo.paths.get('texte/demo.json'),sha)
+  assert(!A('textStore().demo.doppelt')&&!B('textStore().demo.doppelt'))
+ }
+ // Gleichzeitig gesendet: Die veraltete Dateiversion wird abgelehnt und der Durchgang wiederholt.
+ {const {A,B}=await pairUp('XG');put(A,1,'neu1');put(B,2,'neu2')
+  await Promise.all([A('textSync()'),B('textSync()')]);await A('textSync()');await B('textSync()')
+  assert.equal(both(A),'neu1|neu2');assert.equal(both(B),'neu1|neu2');assert.equal(A('textFailed')||B('textFailed'),false)}
+ // Derselbe Teil auf beiden Geräten: Die zuletzt gesendete Fassung gilt, mit Hinweis.
+ {const {A,B}=await pairUp('XK');put(A,1,'neuA');put(B,1,'neuB')
+  await A('textSync()');await B('textSync()');await A('textSync()')
+  assert.equal(both(A),'neuB|alt2');assert.equal(B("textStore().demo.doppelt.join()"),'1');assert(!A('textStore().demo.doppelt'))
+  B("textView('demo')");assert(B("$('app').innerHTML.includes('auch auf einem anderen Gerät geändert')"))
+  B("textSeen('demo')");assert(!B("textSyncBox('demo').includes('anderen Gerät')"))}
+ // Änderung während der Übertragung geht nicht verloren.
+ {const {A,B}=await pairUp('XL');put(A,1,'neu1');const run=A('textSync()');put(A,2,'neu2');await run;await B('textSync()')
+  assert.equal(both(B),'neu1|neu2');assert.equal(A('textStore().demo.dirty'),false)}
+ // Offene Änderung aus der Zeit vor Version 56 (ohne „eigen“) wird wie bisher gesendet.
+ {const {A,B}=await pairUp('XV');put(A,1,'neu1');A("delete textStore().demo.eigen");await A('textSync()');await B('textSync()');assert.equal(both(B),'neu1|alt2')}
+ // Fehler beim Lesen und beim Schreiben: Status, offene Änderung und Zeitpunkt.
+ {const {A,B}=await pairUp('XF'),repo=repos.get('daten-XF');await A('sync()')
+  assert(A("$('sync').title.startsWith('Synchronisiert')"))
+  const at=A("deviceOption('textSync')");assert(Number(at)>0)
+  A("globalThis.realList=ghList;ghList=async()=>{throw Error('netz')};texts()");put(A,1,'neu1');await A('textSync()')
+  assert(A('textFailed&&textStore().demo.dirty'));assert(A("$('sync').title.startsWith('Textabgleich ausstehend')"))
+  assert(A("$('txSync').innerHTML.includes('Erneut versuchen')"));assert.equal(A("deviceOption('textSync')"),at)
+  A("ghList=realList");repo.fail=m=>m==='PUT';await A('textSync()');assert(A('textFailed&&textStore().demo.dirty'))
+  // Abbruch bei einem von zwei Texten: Der andere kommt an.
+  A(`addPart(checkPart(JSON.parse(${block(1,'zwei',{id:'zweiter'})})))`)
+  repo.fail=(m,p)=>m==='PUT'&&p.includes('demo');await A('textSync()')
+  assert(A("textFailed&&textStore().demo.dirty&&!textStore().zweiter.dirty"))
+  repo.fail=null;await A('textRetry({})')
+  assert(A("!textFailed&&!textStore().demo.dirty&&$('sync').title.startsWith('Synchronisiert')&&!$('txSync').innerHTML.includes('Erneut')"))
+  assert.equal(await A('textSync()'),false);assert.equal(A('textFailed'),false)
+  await B('textSync()');assert.equal(both(B),'neu1|alt2')}
+ console.log('Textabgleich zweier Geräte und Fehlerstatus OK')
+}
+
+// Lernliste: Gleiches Pinyin mit anderer Bedeutung bleibt ein eigener Eintrag, bis in die Lektion (fiktive Daten).
+{
+ const rows=[['','Dàn','aber','但'],['','Dàn','Ei','蛋']]
+ for(const zeilen of [rows,rows.toReversed()]){
+  const c=sim('');await wait()
+  const add=()=>c(`addPart(checkPart(${JSON.stringify({id:'dan',titel:'Dan',zeilen,auswahl:['#1','#2']})}))`),list=()=>c("textStore().dan.liste.map(e=>e.d).join()")
+  c('db.cards=[]');add();add()
+  const want=zeilen.map(z=>z[2]).join();assert.equal(list(),want)
+  c("addEntry(textStore().dan,textEntry(textStore().dan,1,0,0))");assert.equal(list(),want)
+  assert.equal(c("textCsvData(textStore().dan).split('\\r\\n').length"),2)
+  // Einzeln nacheinander in dieselbe Lektion.
+  c("textStore().dan.liste[1].on=false");await c("textToLesson('dan')");c("$('makeLesson').checked=true;$('lessonTitle').value='Dan';add()")
+  c("textStore().dan.liste[1].on=true");await c("textToLesson('dan')")
+  assert.equal(c('batch.map(x=>x.d).join()'),zeilen[1][2])
+  c("$('twin0').value='';$('joinLesson').checked=true;add()")
+  assert.equal(c('db.cards.length'),2);assert.equal(c("db.cards.filter(x=>inGroup(x,textLesson('dan')[0])).length"),2)
+  await c("textToLesson('dan')");assert.equal(c("$('msg').textContent"),'Alle ausgewählten Einträge sind schon in der Lektion.')
+ }
+ const c=sim('');await wait()
+ const same=(a,b)=>c(`sameEntry(${JSON.stringify(a)},${JSON.stringify(b)})`)
+ assert(same({p:'Dàn',d:'Ei',a:''},{p:'dàn!',d:'das Ei',a:'蛋'}));assert(!same({p:'dàn',d:'aber',a:''},{p:'dàn',d:'Ei',a:'蛋'}))
+ assert(same({p:'dàn',d:'',a:''},{p:'dàn',d:'Ei',a:'蛋'}));assert(!same({p:'dàn',d:'Ei',a:'蛋'},{p:'dān',d:'Ei',a:'蛋'}))
+ console.log('Gleiches Pinyin in der Lernliste OK')
 }
 
 // Tageslimit für neue Wörter: Standard 10, einstellbar, ohne Limit möglich; nur im Tagestraining.

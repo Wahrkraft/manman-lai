@@ -8,6 +8,10 @@ const styles=['care','single','studio','planner','daily','lessons','stats','desi
 const script='/*'+read('FSRS-LICENSE.txt')+'*/\n'+read('fsrs.js')+'\n;/*'+read('ZIP-LICENSE.txt')+'*/\n'+read('zip.js')+'\n;'+modules.map(n=>n==='PLAYBACK'?playback:read(n+'.js')).join('\n')+'\ninit()\n</script>'
 let html=read('index.html').replace('</style>',()=>styles+'</style>').replace(/init\(\)\r?\n<\/script>/,()=>script)
 if(!html.includes('function sync()')||!html.includes('function ghConfig()'))throw Error('Build unvollständig')
+// Alle Module teilen sich ein Skript: Eine zweite Funktion mit gleichem Namen würde die erste still ersetzen.
+const own=[read('index.html').split('<script>')[1],...modules.map(n=>n==='PLAYBACK'?playback:read(n+'.js'))].join('\n')
+const names=[...own.matchAll(/^(?:async )?function\*? ?([\w$]+)/gm)].map(m=>m[1]),twice=[...new Set(names.filter((n,i)=>names.indexOf(n)!==i))]
+if(twice.length)throw Error('Funktion mehrfach definiert: '+twice.join(', '))
 new Function(html.split('<script>')[1].split('</script>')[0])
 fs.rmSync(out,{recursive:true,force:true})
 fs.mkdirSync(path.join(out,'voice/1'),{recursive:true})
