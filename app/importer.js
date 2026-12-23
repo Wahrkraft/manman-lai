@@ -25,7 +25,7 @@ function tryVoice(i){
  if(!c?.a)return
  if(!canSpeak()){alert(voiceText());return}
  voice=null;stopSpeech()
- let u=voice=utterance(c.a)
+ let u=voice=utterance(c.a,c.p)
  setLanguage(u,true);u.rate=Number(prefs.speed)
  u.onerror=e=>{if(voice===u&&!['interrupted','canceled'].includes(e.error))alert('Keine Wiedergabe. Bitte prüfe die Mandarin-Stimme.')}
  playSpeech(u)

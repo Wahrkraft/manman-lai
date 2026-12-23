@@ -281,7 +281,7 @@ function textSay(i,a,b){
  if(!e?.a)return
  if(!canSpeak()){$('msg').textContent=voiceText();return}
  voice=null;stopSpeech();textPlay=null
- const u=voice=utterance(e.a);setLanguage(u,true);u.rate=Number(prefs.speed);playSpeech(u)
+ const u=voice=utterance(e.a,e.p);setLanguage(u,true);u.rate=Number(prefs.speed);playSpeech(u)
 }
 function textKeep(id){
  const t=textStore()[id];if(!t||!textSel)return
@@ -317,10 +317,10 @@ function textSpeak(id,i,all){
  if(!L.h){$('msg').textContent='Für diese Zeile fehlt der Sprechtext.';return}
  if(!canSpeak()){$('msg').textContent=voiceText();return}
  voice=null;stopSpeech()
- const u=voice=utterance(L.h);setLanguage(u,true);u.rate=Number(prefs.speed)
+ const u=voice=utterance(L.h,L.p);setLanguage(u,true);u.rate=Number(prefs.speed)
  u.pitch=[1,.8,1.2,.9,1.1,.85,1.15][textSpeakers(lines)[i]%7]
  const code=textCodes(t)[i]
- if(textRecorded(L.h,code))u.aiCode=code
+ if(textRecorded(L.h,code,L.p))u.aiCode=code
  textPlay={id,i,all};textMark(i)
  u.onend=()=>{
   if(voice!==u)return
@@ -493,7 +493,7 @@ function textCodes(t){
   return codes[s]
  })
 }
-function textRecorded(h,code){return !!h&&(recordingFor(h)!==undefined||personalKeys.has(code+h))}
+function textRecorded(h,code,p){return !!h&&codesFor(h,p).includes(code)}
 function textAudioLines(){
  const out=[]
  for(const t of Object.values(textStore()))if(!t.removed)for(const L of textLines(t))if(L.h)out.push(L.h)
@@ -502,15 +502,16 @@ function textAudioLines(){
 function textAudioItems(t){
  const codes=textCodes(t),items=new Map()
  textLines(t).forEach((L,i)=>{
-  if(!L.h||textRecorded(L.h,codes[i]))return
-  const item=items.get(L.h)||{a:L.h,p:L.p,voices:''}
+  if(!L.h||textRecorded(L.h,codes[i],L.p))return
+  const id=audioKey('',L.h,L.p)
+  const item=items.get(id)||{a:L.h,p:L.p,voices:''}
   if(!item.voices.includes(codes[i]))item.voices+=codes[i]
-  items.set(L.h,item)
+  items.set(id,item)
  })
  return [...items.values()]
 }
 function textAudioPanel(t){
- const lines=textLines(t).filter(L=>L.h),codes=textCodes(t),done=textLines(t).filter((L,i)=>L.h&&textRecorded(L.h,codes[i])).length
+ const lines=textLines(t).filter(L=>L.h),codes=textCodes(t),done=textLines(t).filter((L,i)=>L.h&&textRecorded(L.h,codes[i],L.p)).length
  const names=[...new Map(textLines(t).map((L,i)=>[(L.s||'').replace(/\?+$/,''),codes[i]])).entries()].filter(([s])=>s)
  const voice=k=>aiVoices.find(([v])=>v==='ai:'+k)?.[1]||k
  return `<section class="panel"><h3>KI-Stimmen</h3><p>${done} von ${lines.length} Zeilen mit KI-Aufnahme. Ohne Aufnahme spricht die Stimme des Geräts.</p>

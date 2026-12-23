@@ -189,15 +189,19 @@ Meilensteine, Serien, Kurve und Monatsrückblick (`motivation.js`) werden aus `s
 ## KI-Audio
 
 1. Die App legt Aufträge (`manman-request-1`) unter `audio/auftraege/` im Daten-Repository ab. `requestParts` (`personal.js`) teilt große Aufträge in Dateien zu höchstens 800 Aufnahmen (`…-Teil-01.json` usw.), weil der Runner gut eine Sekunde pro Aufnahme braucht.
-2. Die Action `kokoro.yml` (aus `daten-vorlage/`) lädt Kokoro 1.1-zh ONNX (Revision fest, im Cache), führt `werkzeuge/Kokoro.py` aus und legt Pakete (`manman-audio-1`) unter `audio/pakete/` ab. Sie speichert jeden fertigen Auftrag sofort (Commit und Push je Auftrag), holt vor dem Start den neuesten Stand und läuft bis 350 Minuten.
+2. Die Action `kokoro.yml` (aus `daten-vorlage/`) lädt Kokoro 1.1-zh ONNX (Revision fest, im Cache), führt `werkzeuge/Kokoro.py` aus und legt Pakete (`manman-audio-2`) unter `audio/pakete/` ab. Sie speichert jeden fertigen Auftrag sofort (Commit und Push je Auftrag), holt vor dem Start den neuesten Stand und läuft bis 350 Minuten.
 3. Die App lädt neue Pakete per Blob-SHA und merkt sich geladene Pakete je Gerät (`pullPacks`).
 
 ### Einzelne Aufnahmen ersetzen
 
-Ein neues Paket mit demselben Sprechtext überschreibt die vorhandene Aufnahme auf dem Gerät, sobald es geladen wird. Zu beachten:
+Eine neue Aufnahme ersetzt nur die Kombination aus Stimme, Sprechtext und Pinyin. Die App vereinheitlicht Unicode und Großschreibung und entfernt Leerzeichen und Satzzeichen. Tonzeichen bleiben erhalten.
 
-- Einträge haben die Form `[Stimme, Sprechtext, MP3 als Base64]`. `storeAudioPack` nimmt nur MP3-Daten an, die direkt mit einem MPEG-Frame beginnen. Ein ID3-Kopf muss vorher entfernt werden.
-- Texte mit fester Aufnahme (`kokoro/lines.json`) lassen sich so nicht ersetzen, sie werden übersprungen.
+Nach dem Update auf jedem Gerät unter **Einstellungen → KI-Audio verwalten → Neue Aufnahmen von GitHub laden** die neuen Zuordnungen einmal einlesen. Für ältere Pakete enthält die optionale private Datei `audio/pakete/Lesarten-v1.json` die Zuordnungen aus den Aufträgen. Der Typ ist `manman-readings-1`. Unter `packs` steht je Blob-SHA eine Zuordnung von Stimme plus Sprechtext zu Pinyin. Ein leerer Eintrag kennzeichnet ein vollständig ersetztes Paket. Ohne belegte Lesart überspringt die App alte Aufnahmen. Lokale Altdateien ohne Zuordnung bitte neu erzeugen.
+
+Bei einer abgelehnten Zeile erzeugt Kokoro neben den erfolgreichen Aufnahmen eine Datei mit der Endung `-Audio-Fehler.json`. Die App zeigt beim Laden die Zeilennummer im Auftrag und den Grund an. Der Generator prüft die möglichen Lesarten eines Zeichens gegen das Pinyin. Er unterstützt auch 嗯, 哼, BBC und Lazy Chinese. Für ausgewählte Einzelsilben bestimmt er die Schnittstelle nach einer Trägersilbe aus den vom Modell gelieferten Lautdauern.
+
+- Einträge haben die Form `[Stimme, Sprechtext, Pinyin, MP3 als Base64]`. `storeAudioPack` nimmt nur MP3-Daten an, die direkt mit einem MPEG-Frame beginnen. Ein ID3-Kopf muss vorher entfernt werden.
+- Bei festen Aufnahmen bestimmen `kokoro/lines.json` und `kokoro/pinyin.json` zusammen die Lesart. Eine abweichende Lesart kann ein eigenes persönliches Paket erhalten.
 - Kokoro spricht manche einzeln stehende Silben mit falschem Anlaut. Bei zhǐ half es, die Silbe aus einem Wort (dìzhǐ) herauszuschneiden (22.12.2026).
 
 ## Dokumentation erzeugen

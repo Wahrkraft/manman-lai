@@ -74,7 +74,7 @@ function onePlay(slow){
  if(!oneReady?.a)return
  if(!canSpeak())return alert(voiceText())
  voice=null;stopSpeech()
- let u=voice=utterance(oneReady.a)
+ let u=voice=utterance(oneReady.a,oneReady.p)
  setLanguage(u,true);u.rate=slow?.65:Number(prefs.speed)
  u.onerror=e=>{if(voice===u&&!['interrupted','canceled'].includes(e.error))alert('Bitte prüfe die Mandarin-Stimme deines Geräts.')}
  playSpeech(u)

@@ -59,7 +59,7 @@ function voiceText(){
  return v?'Mandarin-Stimme · '+voiceName(v,mandarinVoices().indexOf(v)):'Mandarin · automatische Sprachauswahl (zh-CN)'
 }
 function speak(i,slow=false){if(!canSpeak()||!db.cards[i].a){$('msg').textContent=voiceText();return}
-stopSpeech();let u=voice=utterance(db.cards[i].a);setLanguage(u,true);u.rate=slow?.65:Number(prefs.speed);u.onerror=e=>{if(voice==u&&!['interrupted','canceled'].includes(e.error))$('msg').textContent='Wiedergabe fehlgeschlagen. Prüfe Lautstärke und Mandarin-Stimme.'};playSpeech(u)}
+stopSpeech();let u=voice=utterance(db.cards[i].a,db.cards[i].p);setLanguage(u,true);u.rate=slow?.65:Number(prefs.speed);u.onerror=e=>{if(voice==u&&!['interrupted','canceled'].includes(e.error))$('msg').textContent='Wiedergabe fehlgeschlagen. Prüfe Lautstärke und Mandarin-Stimme.'};playSpeech(u)}
 function page(route,n,html){if(route!==card&&route!==next)lastRating=null;const back=menuPath(route);exampleSerial++;closeStudio();if(n!==0)stopRun();endAudio();scene="other";
 voice=null;stopSpeech()
 document.body?.classList?.toggle('focus',focusViews.includes(route));$('nav').innerHTML=navigation(({today:0,practice:1,0:1,1:2,2:2,tutor:3,3:4,settings:5})[n])

@@ -2,8 +2,10 @@
 const fs=require('fs'),path=require('path'),read=f=>fs.readFileSync(path.join(__dirname,f),'utf8')
 const out=path.join(__dirname,'dist')
 const lines=JSON.parse(read('kokoro/lines.json'))
+const readings=JSON.parse(read('kokoro/pinyin.json'))
+if(lines.length!==readings.length||readings.some(p=>!p))throw Error('Lesarten der festen Aufnahmen prüfen')
 const modules=['layout','care','doppelte','tone','personal','PLAYBACK','menus','design','home','settings','vault','single','studio','coach','memory','planner','tutor','daily','undo','lessons','wortschatz','convert','importer','word','texte','beispiel','stats','motivation','audio','github','sync']
-const playback=read('recordings.js').replace('KOKORO_LINES',()=>JSON.stringify(lines))
+const playback=read('recordings.js').replace('KOKORO_LINES',()=>JSON.stringify(lines)).replace('KOKORO_PINYIN',()=>JSON.stringify(readings))
 const styles=['care','single','studio','planner','daily','lessons','stats','design','layout','texte','beispiel','motivation','doppelte'].map(n=>read(n+'.css')).join('')
 const script='/*'+read('FSRS-LICENSE.txt')+'*/\n'+read('fsrs.js')+'\n;/*'+read('ZIP-LICENSE.txt')+'*/\n'+read('zip.js')+'\n;'+modules.map(n=>n==='PLAYBACK'?playback:read(n+'.js')).join('\n')+'\ninit()\n</script>'
 let html=read('index.html').replace('</style>',()=>styles+'</style>').replace(/init\(\)\r?\n<\/script>/,()=>script)

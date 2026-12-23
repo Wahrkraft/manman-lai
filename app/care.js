@@ -199,7 +199,8 @@ function playExamples(btn){
  function step(){
  if(token!==exampleSerial)return
  if(!ids.length)return stopExamples()
- let u=voice=utterance(db.cards[ids.shift()].a);setLanguage(u,true);u.rate=Number(prefs.speed)
+ const entry=db.cards[ids.shift()]
+ let u=voice=utterance(entry.a,entry.p);setLanguage(u,true);u.rate=Number(prefs.speed)
  u.onend=()=>setTimeout(step,850);u.onerror=()=>{if(token===exampleSerial)stopExamples()};playSpeech(u)
  }
  step()

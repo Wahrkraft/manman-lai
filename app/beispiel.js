@@ -75,8 +75,8 @@ function examplePlay(n){
  if(!canSpeak()){$('msg').textContent=voiceText();return}
  const t=textStore()[x.id],code=t&&textCodes(t)[x.i]
  voice=null;stopSpeech()
- const u=voice=utterance(x.h);setLanguage(u,true);u.rate=Number(prefs.speed)
- if(code&&textRecorded(x.h,code))u.aiCode=code
+ const u=voice=utterance(x.h,x.p);setLanguage(u,true);u.rate=Number(prefs.speed)
+ if(code&&textRecorded(x.h,code,x.p))u.aiCode=code
  u.onerror=e=>{if(voice===u&&!['interrupted','canceled'].includes(e.error))$('msg').textContent='Wiedergabe fehlgeschlagen. Prüfe Lautstärke und Mandarin-Stimme.'}
  playSpeech(u)
 }

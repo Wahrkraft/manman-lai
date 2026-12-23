@@ -59,7 +59,7 @@ function merge(a,b){
   if(gone[k]&&gone[k]>=c.t)continue
   if(!old){cards.set(k,structuredClone(c));continue}
   mergeFlags(old,c);if(c.t>old.t){old.p=c.p;old.d=c.d;old.t=c.t}
-  if(c.a)old.a=c.a
+  if(c.a&&(!old.a||c.t>=old.t))old.a=c.a
   c.s.forEach((s,j)=>{if(s&&(!old.s[j]||s.t>old.s[j].t))old.s[j]=s})
  }
  return {epoch:a.epoch||b.epoch,cards:fixSpeech([...cards.values()]),log,gone,counts,lessons:combineLessons(a,b),profiles:mergeProfiles(a,b),...mergeStats(a,b),...mergeApart(a,b)}

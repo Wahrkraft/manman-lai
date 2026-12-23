@@ -40,19 +40,23 @@ function tonePairs(){
  for(const c of db.cards){
   if(!chosen(c)||!ok(c))continue
   let k=toneBase(c.p),group=map.get(k)||[]
-  if(group.length<4&&!group.some(x=>x[2]===c.a||cleanTerm(x[0])===cleanTerm(c.p)))group.push([c.p,c.d,c.a])
+  if(group.length<4&&!group.some(x=>cleanTerm(x[0])===cleanTerm(c.p)))group.push([c.p,c.d,c.a])
   map.set(k,group)
  }
  return [...map.values()].filter(g=>g.length>1)
 }
 function importWarnings(cards){
- const variants=new Map()
+ const variants=new Map(),readings=new Map()
  for(const c of db.cards.concat(cards)){
+  if(c.a){
+   if(!readings.has(c.a))readings.set(c.a,new Set())
+   readings.get(c.a).add(audioReading(c.p))
+  }
   const k=toneBase(c.p)
   if(!variants.has(k))variants.set(k,new Set())
   variants.get(k).add(cleanTerm(c.p))
  }
- return cards.map(c=>!c.a?'Sprechtext fehlt':variants.get(toneBase(c.p)).size>1?'Ähnliche Aussprache · Töne prüfen':/\d/.test(c.p)?'Tonzeichen prüfen':'')
+ return cards.map(c=>!c.a?'Sprechtext fehlt':readings.get(c.a).size>1?'Gleiche Zeichen · Lesart und Töne prüfen':variants.get(toneBase(c.p)).size>1?'Ähnliche Aussprache · Töne prüfen':/\d/.test(c.p)?'Tonzeichen prüfen':'')
 }
 function trainingHub(){
  const tasks=weakTasks(),pairs=tonePairs()
@@ -73,9 +77,9 @@ function toneStart(own){
  toneRun={groups,n:0,correct:0,own,offset:Math.floor(Math.random()*groups.length)}
  toneQuestion()
 }
-function toneListen(text){
+function toneListen(text,p){
  stopSpeech()
- const u=utterance(text)
+ const u=utterance(text,p)
  setLanguage(u,true);u.rate=Number(prefs.speed)
  u.onerror=()=>{if($('msg'))$('msg').textContent='Kein Ton. Prüfe bitte die Stimme und versuche es erneut.'}
  playSpeech(u)
@@ -85,10 +89,10 @@ function toneQuestion(){
  if(t.n===5)return page(toneQuestion,'practice',`<section class="panel center"><h2>${t.correct} von 5 richtig</h2><button class="wide" onclick="toneStart(${t.own})">Noch einmal</button><button class="wide" onclick="trainingHub()">Meine Baustellen</button></section>`)
  t.group=t.groups[(t.offset+t.n)%t.groups.length];t.answer=Math.floor(Math.random()*t.group.length);t.done=false
  page(toneQuestion,'practice',`<div class="study focusRun">${runBar(t.n+1,5,"","trainingHub()")}<div class="runLabel">Tonübung</div><section class="panel center runCard"><h2>Was hörst du?</h2>
- <button class="wide" onclick="toneListen(toneRun.group[toneRun.answer][2])">Noch einmal hören</button>
+ <button class="wide" onclick="toneListen(toneRun.group[toneRun.answer][2],toneRun.group[toneRun.answer][0])">Noch einmal hören</button>
  ${t.group.map(([p,d],j)=>`<button class="wide" onclick="toneAnswer(${j})">${esc(p)} · ${esc(d)}</button>`).join('')}
  <div id="msg"></div><div id="toneResult" role="status"></div></section></div>`)
- toneListen(t.group[t.answer][2])
+ toneListen(t.group[t.answer][2],t.group[t.answer][0])
 }
 function toneAnswer(j){
  let t=toneRun

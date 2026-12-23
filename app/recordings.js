@@ -1,6 +1,6 @@
 function audioFilter(){
  const ai=aiChoice(),local=systemAvailable()&&(!ai||deviceOption('allowRemote')==='yes'||mandarinVoices().some(v=>v.localService===true))
- return c=>!!c.a&&(local||!!ai&&typeof Audio==='function'&&recorded(c.a))
+ return c=>!!c.a&&(local||!!ai&&typeof Audio==='function'&&recorded(c.a,undefined,c.p))
 }
 // Gerätestimmen kommen besonders auf dem iPhone erst nach dem Start. Bis dahin zählt „Hören“ nur Karten
 // mit KI-Aufnahme. Ändert sich die Stimmenlage, wird „Heute“ neu gezeichnet, damit Stapel und Plan stimmen.
@@ -20,12 +20,17 @@ function soundStatus(){
  ${blocked?'<p>Für '+blocked+' Karten fehlt eine passende Stimme. Sie bleiben beim Hörverstehen ausgesetzt.</p><button onclick="prefSound()">Stimmen prüfen</button>':''}
  ${missing?'<p>'+missing+' Karten fehlen Sprechtexte.</p><button onclick="imports()">Audio ergänzen</button>':''}</details>`
 }
-// Der Build setzt nur die festen Sprechtexte ein. Die Audiodaten bleiben beim Worker.
+// Der Build verknüpft die festen Sprechtexte mit ihren Lesarten und den MP3-Nummern.
+const fixedReadings=KOKORO_PINYIN.map(audioReading)
 const recordingIndex=new Map(KOKORO_LINES.map((line,i)=>[line,i]))
 const aiVoices=[['ai:A','Kokoro A · weiblich'],['ai:B','Kokoro B · männlich'],['ai:C','Kokoro C · weiblich'],['ai:D','Kokoro D · männlich'],['ai:mix','Stimmenmix · A bis D']]
 function aiChoice(){return aiVoices.find(([key])=>key===deviceOption('voice'))}
 function systemAvailable(){return !!synth&&typeof synth.speak==='function'&&typeof SpeechSynthesisUtterance==='function'}
-function utterance(text){return systemAvailable()?new SpeechSynthesisUtterance(text):{text}}
+function utterance(text,pinyin=''){
+ const u=systemAvailable()?new SpeechSynthesisUtterance(text):{text}
+ u.reading=pinyin
+ return u
+}
 function voiceKey(v){return v.voiceURI||v.name}
 function germanVoices(){return availableVoices().filter(v=>/^de([-_]|$)/i.test(v.lang))}
 function selectGerman(value){stopSpeech();saveOption('german',value)}
@@ -69,7 +74,7 @@ function unlockClips(){
 function playSpeech(u,zh=true){
  // Texte geben eine feste KI-Stimme je Person vor (u.aiCode), sonst gilt die Auswahl in den Einstellungen.
  const choice=zh&&(u.aiCode?['ai:'+u.aiCode]:aiChoice())
- const line=recordingFor(u.text)
+ const line=recordingFor(u.text,u.reading)
  const note=$('msg')
  if(note?.dataset?.speech){note.textContent='';delete note.dataset.speech}
  function message(t){if(note?.dataset){note.dataset.speech='1';note.textContent=t}}
@@ -88,9 +93,9 @@ function playSpeech(u,zh=true){
   if(!systemAvailable()){u.onerror?.({error:'unavailable'});return}
   try{synth.speak(u)}catch{u.onerror?.({error:'unavailable'})}
  }
- if(!choice||!recorded(u.text,choice[0])||typeof Audio!=='function')return fallback()
+ if(!choice||!recorded(u.text,choice[0],u.reading)||typeof Audio!=='function')return fallback()
  stopClip()
- const codes=codesFor(u.text)
+ const codes=codesFor(u.text,u.reading)
  const code=choice[0]==='ai:mix'?codes[mixIndex++%codes.length]:choice[0].slice(-1)
  playing=u
  function fail(){
@@ -114,10 +119,11 @@ function playSpeech(u,zh=true){
    u.onend?.()
   }
   clip.onerror=fail
-  clipTimer=setTimeout(fail,15000)
+  // Auch längere Textzeilen bei 65 % bis zum Ende spielen.
+  clipTimer=setTimeout(fail,Math.max(15000,u.text.length*900))
   clip.play()?.catch(fail)
   }catch{fail()}
  }
  if(line!==undefined)begin('voice/1/'+code+line+'.mp3')
- else storedAudio(code+u.text).then(data=>data?begin('data:audio/mpeg;base64,'+data):fail()).catch(fail)
+ else storedAudio(audioKey(code,u.text,u.reading)).then(data=>data?begin('data:audio/mpeg;base64,'+data):fail()).catch(fail)
 }

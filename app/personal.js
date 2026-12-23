@@ -1,15 +1,17 @@
 let audioStore=null,personalKeys=new Set()
-function recordingFor(text){
- const direct=recordingIndex.get(text)
- if(direct!==undefined)return direct
- if(!/[。！？.!?]$/.test(text))return recordingIndex.get(text+'。')
+// Keine Zuordnung allein anhand der Hanzi. Die Tonzeichen gehören zur Aufnahme.
+function audioReading(p=''){return p.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}0-9]/gu,'')}
+function audioKey(code,text,p){return JSON.stringify([code,text,audioReading(p)])}
+function recordingFor(text,p){
+ const i=recordingIndex.get(text)??(!/[。！？.!?]$/.test(text)?recordingIndex.get(text+'。'):undefined)
+ if(i!==undefined&&(!p||fixedReadings[i]===audioReading(p)))return i
 }
-function codesFor(text){
- if(recordingFor(text)!==undefined)return 'ABCD'
- return Array.from('ABCD').filter(k=>personalKeys.has(k+text)).join('')
+function codesFor(text,p){
+ if(recordingFor(text,p)!==undefined)return 'ABCD'
+ return Array.from('ABCD').filter(k=>personalKeys.has(audioKey(k,text,p))).join('')
 }
-function recorded(text,key=aiChoice()?.[0]){
- const keys=codesFor(text)
+function recorded(text,key=aiChoice()?.[0],p){
+ const keys=codesFor(text,p)
  return key==='ai:mix'?!!keys:!!key&&keys.includes(key.slice(-1))
 }
 function audioDB(){
@@ -39,9 +41,9 @@ async function loadPersonal(){
  }catch{audioStore=null}
 }
 function packCount(){
- const total=db.cards.length,ready=db.cards.filter(c=>c.a&&codesFor(c.a)).length
- const missing=db.cards.filter(c=>!c.a).length
- return ready+' von '+total+' Karten haben mindestens eine KI-Stimme. '+missing+' ohne Sprechtext.'
+ const total=db.cards.length,ready=db.cards.filter(c=>c.a&&codesFor(c.a,c.p)).length
+ const missing=db.cards.filter(c=>!c.a).length,full=db.cards.filter(c=>c.a&&codesFor(c.a,c.p)==='ABCD').length
+ return ready+' von '+total+' Karten haben mindestens eine KI-Stimme. '+full+' mit allen vier Stimmen. '+missing+' ohne Sprechtext.'
 }
 function packPanel(){
  return `<section class="panel"><h2>KI-Audio verwalten</h2><p id="packCount">${packCount()}</p>
@@ -54,15 +56,16 @@ function packPanel(){
  <p>Alternativ die Auftragsdatei auf dem Windows-PC auf „KI-Audio.cmd“ ziehen und das erzeugte Audiopaket hier laden.</p></details>
  ${ghConfig()?'<button class="wide primary" onclick="pullPacks(this)">Neue Aufnahmen von GitHub laden</button>':''}
  <p><label class="file${ghConfig()?'':' primary'}">Audiopaket laden<input type="file" hidden accept=".json" onchange="importAudio(this)"></label></p>
- <small>Nur in diesem Browser gespeichert. Beim Löschen der Websitedaten gehen die Aufnahmen verloren. Bewahre die Pakete für weitere Geräte auf.</small>
+ <small>Nach der Umstellung auf genaue Lesarten einmal alle Pakete von GitHub laden. Nur in diesem Browser gespeichert. Beim Löschen der Websitedaten gehen die Aufnahmen verloren. Bewahre die Pakete für weitere Geräte auf.</small>
  <p id="packNote" role="status"></p></section>`
 }
 function requestLines(keys){
  const lines=new Map()
  for(const {a,p} of db.cards){
-  if(!a||lines.has(a))continue
-  const voices=Array.from(keys).filter(k=>!codesFor(a).includes(k)).join('')
-  if(voices)lines.set(a,{a,p,voices})
+  const id=audioKey("",a,p)
+  if(!a||!p||lines.has(id))continue
+  const voices=Array.from(keys).filter(k=>!codesFor(a,p).includes(k)).join('')
+  if(voices)lines.set(id,{a,p,voices})
  }
  return [...lines.values()]
 }
@@ -77,24 +80,38 @@ async function importAudio(input){
  try{
   note.textContent='Audiopaket wird geprüft …'
   if(file.size>16000000)throw Error()
-  const n=await storeAudioPack(JSON.parse(await file.text()))
+  const data=JSON.parse(await file.text())
+  if(data.type==='manman-audio-errors-1'){
+   note.textContent='Übersprungene Auftragszeilen · '+data.errors.map(([i,why])=>i+' ('+why+')').join(', ')
+   return
+  }
+  const n=await storeAudioPack(data)
   note.textContent=n?n+' Aufnahmen auf diesem Gerät gespeichert.':'Keine passenden Sprechtexte im aktuellen Wortschatz.'
- }catch{note.textContent='Import nicht möglich. Prüfe Audiopaket und freien Browserspeicher.'}
+ }catch(e){note.textContent=e.message==='legacy'?'Diesem Paket fehlen Lesarten. Über GitHub mit Zuordnung laden oder mit dem neuen Generator erstellen.':'Import nicht möglich. Prüfe Audiopaket und freien Browserspeicher.'}
  finally{input.value=''}
 }
-async function storeAudioPack(data){
-  if(data?.type!=='manman-audio-1'||!Array.isArray(data.items)||!data.items.length)throw Error()
-  const allowed=new Set([...db.cards.map(c=>c.a),...textAudioLines()].filter(Boolean))
-  const rows=new Map()
-  for(const entry of data.items){
-   if(!Array.isArray(entry)||entry.length!==3)throw Error()
-   const [key,line,mp3]=entry
-   if(typeof key!=='string'||!/^[ABCD]$/.test(key)||typeof line!=='string'||typeof mp3!=='string'||mp3.length>500000)throw Error()
-   if(!allowed.has(line)||recordingFor(line)!==undefined)continue
-   const raw=atob(mp3)
-   if(raw.length<100||raw.charCodeAt(0)!==255||(raw.charCodeAt(1)&224)!==224)throw Error()
-   rows.set(key+line,mp3)
-  }
+function audioRows(data,readings){
+ const legacy=data?.type==='manman-audio-1'
+ if(legacy&&!readings)throw Error('legacy')
+ if((!legacy&&data?.type!=='manman-audio-2')||!Array.isArray(data.items)||!data.items.length)throw Error()
+ const rows=new Map()
+ for(const entry of data.items){
+  if(!Array.isArray(entry)||entry.length!==(legacy?3:4))throw Error()
+  const [code,line]=entry,mp3=entry.at(-1)
+  if(typeof code!=='string'||!/^[ABCD]$/.test(code)||typeof line!=='string'||!line||line.length>2000)throw Error()
+  // Alte Pakete nur anhand ihrer unveränderlichen Blob-ID und ihres ursprünglichen Auftrags übernehmen.
+  if(legacy&&!Object.hasOwn(readings,code+line))continue
+  const p=legacy?readings[code+line]:entry[2]
+  if(typeof p!=='string'||p.length>4000||!audioReading(p)||typeof mp3!=='string'||mp3.length>500000)throw Error()
+  if(recordingFor(line,p)!==undefined)continue
+  const raw=atob(mp3)
+  if(raw.length<100||raw.charCodeAt(0)!==255||(raw.charCodeAt(1)&224)!==224)throw Error()
+  rows.set(audioKey(code,line,p),mp3)
+ }
+ return rows
+}
+async function storeAudioPack(data,readings){
+  const rows=audioRows(data,readings)
   if(!rows.size)return 0
   const cache=await audioDB()
   await new Promise((resolve,reject)=>{
@@ -141,13 +158,37 @@ async function pullPacks(btn){
  const note=$('packNote');btn.disabled=true;note.textContent='Suche neue Aufnahmen …'
  try{
   const files=(await ghList('audio/pakete')).filter(f=>/\.json$/.test(f.name))
-  let done=new Set(JSON.parse(deviceOption('packs')||'[]')),count=0,fresh=files.filter(f=>!done.has(f.sha))
-  for(const f of fresh){
-   note.textContent='Lade '+f.name+' …'
-   count+=await storeAudioPack(JSON.parse(await ghText(f.path,f.sha)))
-   done.add(f.sha);saveOption('packs',stringify([...done]))
+  const index=files.find(f=>f.name==='Lesarten-v1.json')
+  const done=new Set(JSON.parse(deviceOption('packs-v2')||'[]'))
+  const fresh=files.filter(f=>f!==index&&!done.has(f.sha))
+  let count=0,skipped=0,imported=0
+  const warnings=[]
+  let packs={}
+  if(index&&fresh.length){
+   const data=JSON.parse(await ghText(index.path,index.sha))
+   if(data.type!=='manman-readings-1'||!data.packs)throw Error()
+   packs=data.packs
   }
-  note.textContent=fresh.length?count+' Aufnahmen aus '+fresh.length+' Paketen gespeichert.':'Keine neuen Aufnahmen. Läuft ein Auftrag noch, später erneut versuchen.'
- }catch{note.textContent='Laden nicht möglich. Prüfe Verbindung und freien Browserspeicher.'}
+  // Erst alte Bestände zuordnen, dann die neuen, ausdrücklich vertonten Lesarten laden.
+  fresh.sort((a,b)=>Number(Object.hasOwn(packs,b.sha))-Number(Object.hasOwn(packs,a.sha))||a.name.localeCompare(b.name))
+  for(const f of fresh){
+   if(done.has(f.sha))continue
+   const readings=packs[f.sha]
+   if(!readings||Object.keys(readings).length){
+    note.textContent='Lade '+f.name+' …'
+    const data=JSON.parse(await ghText(f.path,f.sha))
+    if(data.type==='manman-audio-errors-1'){
+     warnings.push(f.name+' · '+data.errors.map(([i,why])=>i+' ('+why+')').join(', '))
+     continue
+    }
+    if(data.type==='manman-audio-1'&&!readings){skipped++;continue}
+    count+=await storeAudioPack(data,readings);imported++
+   }
+   done.add(f.sha);saveOption('packs-v2',stringify([...done]))
+  }
+  note.textContent=(imported?count+' Aufnahmen aus '+imported+' Paketen gespeichert.':'Keine neuen Aufnahmen. Läuft ein Auftrag noch, später erneut versuchen.')+
+   (skipped?' '+skipped+' alte Pakete ohne eindeutige Lesart übersprungen.':'')+
+   (warnings.length?' Bitte die folgenden Auftragszeilen prüfen. '+warnings.join(' · '):'')
+ }catch{note.textContent='Laden nicht möglich. Prüfe Verbindung und freien Browserspeicher. Bereits geladene Pakete bleiben gespeichert.'}
  finally{btn.disabled=false}
 }

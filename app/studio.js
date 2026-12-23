@@ -24,7 +24,7 @@ function playLine(text,rate,then=()=>{}){
  if(!canSpeak()){studioMessage('Sprachausgabe nicht verfügbar. Prüfe die Stimme in den Audioeinstellungen.');return}
  const failed=()=>{if(studio&&epoch===studioEpoch){haltStudio();studioMessage('Wiedergabe unterbrochen. Tippe auf „Anhören“ oder starte die Übung erneut.')}}
  try{
- let u=studioSound=utterance(text)
+ let u=studioSound=utterance(text,studio?.ids[studio.i]?.p)
  setLanguage(u,true);u.rate=studio?.kind==='shadow'?rate:rate<.7?.65:Number(prefs.speed)
  u.onerror=failed
  u.onend=()=>{if(epoch!==studioEpoch||studioSound!==u)return;clearTimeout(studioTimer);studioSound=null;then()}

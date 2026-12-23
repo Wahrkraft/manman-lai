@@ -73,7 +73,7 @@ function sayAudio(text,zh,done){
  const fail=()=>{if(token===serial)pauseAudio('Audio unterbrochen. Tippe auf Fortsetzen oder teste die Stimme in den Audio-Einstellungen.')}
  try{
  if(!canSpeak())return fail()
- let u=spoken=utterance(text)
+ let u=spoken=utterance(text,zh?db.cards[player.items[player.index].i].p:undefined)
  setLanguage(u,zh);u.rate=zh?Number(prefs.speed):0.96
  u.onerror=fail
  u.onend=()=>{if(token!==serial||spoken!==u)return;clearTimeout(aTimer);spoken=null;done()}
