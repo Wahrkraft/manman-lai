@@ -2,7 +2,15 @@
 
 Bis Version 27 als ChatGPT-Site (Projekt-ID appgprj_6b1d755cad408191af3582150fd3e393), ab Version 28 auf GitHub.
 
-Stand 26.12.2026, aktuelle App-Version 60. Bis Version 27 stammen die Versionsnummern aus Sites, die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Ab Version 28 ist jede Änderung als Commit im Repository nachvollziehbar.
+Stand 26.12.2026, aktuelle App-Version 61. Bis Version 27 stammen die Versionsnummern aus Sites, die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Ab Version 28 ist jede Änderung als Commit im Repository nachvollziehbar.
+
+## Version 61 · Markierung an jeder Stelle des Textes · 26.12.2026
+
+- Wörter aus Wendungen und Sätzen der Lektion sind im ganzen Text unterstrichen, nicht mehr nur innerhalb der Wendung. Die Linie ist dafür feiner.
+- Wörter mit angehängtem -le, -guo, -zhe oder -men werden ebenfalls erkannt (qùle enthält qù).
+- Zeilen mit „ǹg“ oder lateinischen Wörtern ordnen gleich klingende Wörter jetzt stellengenau zu.
+- node Tests/start.cjs bestanden, Tests ergänzt (fiktive Daten). Browserprüfung mit Chromium in iPhone-Breite (hell und dunkel) und PC-Breite.
+- Offen: Gerätetest auf iPhone, iPad und Windows.
 
 ## Version 60 · Wörter der Lektion im Text markiert · 26.12.2026
 
