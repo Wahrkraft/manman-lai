@@ -56,7 +56,7 @@ async function shots(browser){
  await shot('wort',"topMenu();showLibrary();search('kafei');document.querySelectorAll('.wordList details')[1].open=true")
  await shot('import',`imports();$('raw').value=${JSON.stringify(demo.import)};preview()`)
  await p.waitForSelector('#confirmList');await shot('import','0','Als eigene Lektion')
- await shot('text',`textAdd(${JSON.stringify(JSON.stringify(demo.text))});textSel={i:3,a:2,b:3};textPick('${demo.text.id}')`)
+ await shot('text',`for(const l of Object.values(db.lessons))if(l.name==='Reise und Alltag')l.text='${demo.text.id}';textAdd(${JSON.stringify(JSON.stringify(demo.text))});textSel={i:3,a:2,b:3};textPick('${demo.text.id}');scrollTo(0,document.querySelector('.txLegend').getBoundingClientRect().top+scrollY-110)`)
  await shot('tutor','topMenu();planner()')
  await shot('erfolge',"stats();[...document.querySelectorAll('.seg button')].find(b=>/Erfolge/.test(b.innerText)).click()",'Meilensteine')
  await shot('einstellungen','topMenu();preferences()')

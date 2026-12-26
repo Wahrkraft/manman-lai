@@ -5,6 +5,7 @@ const fest={
  'bg-ffffff':'182320',                      // Karten und Leisten
  'bg-08685e':'0f776b',                      // Hauptknöpfe mit weißer Schrift
  'bg-ffd877':'6b4f00','bg-ffe2a8':'70500f','bg-ffeec2':'4a3a12','bg-fff8e6':'2c2718', // Fundstellen im Text
+ 'bg-d6e8fa':'24496a',                      // Wörter der Lektion im Text
  'line-ffffff':'182320'
 }
 const roles=[[/^(background|background-color|accent-color|box-shadow)$/,'bg'],[/^(border|border-(top|right|bottom|left|color)|outline)$/,'line'],[/^(color|fill|stroke)$/,'fg']]
