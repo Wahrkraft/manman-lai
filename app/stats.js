@@ -185,7 +185,7 @@ function stats(){
  <div class="statView" data-view="miles" ${statTab==='miles'?'':'hidden'}>${milestonePanel(m)}</div>
  <div class="statView" data-view="year" ${statTab==='year'?'':'hidden'}>
  <section class="panel"><h2>Dein Lernjahr</h2><p>${m.total} Karten in deiner gesamten Lernzeit · Tagesrekord ${m.best} · Längste Serie ${m.longest} Tage</p>
- <div class="heat" role="img" aria-label="Aktivität der letzten 52 Kalenderwochen">${heat}</div><div class="strip"><small>${date(start)}</small><small>Dunkler = mehr Karten</small><small>Heute</small></div></section>
+ <div class="heat" role="img" aria-label="Aktivität der letzten 52 Kalenderwochen">${heat}</div><div class="strip"><small>${date(start)}</small><small>Kräftiger = mehr Karten</small><small>Heute</small></div></section>
  <section class="panel"><h2>Audio und Lernzeit</h2>
  ${[['Lernzeit insgesamt',duration(m.time)],['Davon im Audiomodus',duration(m.audio)],['Nur gehört',m.passive],['Im Audiomodus bewertet',m.ratings.filter(e=>e[3]).length],['Mandarin erneut angefordert',m.replays],['Lösung vorzeitig angefordert',m.early]].map(([label,n])=>'<div class="strip"><span>'+label+'</span><b>'+n+'</b></div>').join('')}
  </section>

@@ -7,7 +7,7 @@ function navigation(i){
  return '<button class="identity" onclick="home()"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="15" fill="#115951"/><circle cx="30" cy="16" r="7" fill="#ffb57d"/><path d="M5 31Q15 13 29 31T43 29" stroke="#addec8" stroke-width="3" fill="none"/><path d="M7 36Q20 36 29 28T43 26" stroke="#fff" stroke-width="3" fill="none"/></svg><span>Mànmàn lái<small>Schritt für Schritt.</small></span></button><div class="tabs">'+areas.map((a,j)=>(j===5?'</div>':'')+'<button '+(i===j?'aria-current="page"':'')+' aria-label="'+a+'" onclick="topMenu();'+shortcuts[j]+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85" aria-hidden="true"><path d="'+lineArt[j]+'"/></svg><span>'+a+'</span></button>').join('')
 }
 function deviceOption(k){try{return localStorage.getItem('manman-'+k)||''}catch{return ''}}
-function saveOption(k,v){try{localStorage.setItem('manman-'+k,v)}catch{$('msg').textContent='Speichern auf diesem Gerät nicht möglich.'}applySize()}
+function saveOption(k,v){try{localStorage.setItem('manman-'+k,v)}catch{$('msg').textContent='Speichern auf diesem Gerät nicht möglich.'}applySize();if(k==='theme')applyTheme()}
 function applySize(){document.documentElement?.classList?.toggle('larger',deviceOption('size')==='large');document.documentElement?.classList?.toggle('xlPinyin',deviceOption('size')==='pinyin')}
 applySize()
 function voiceName(v,i){

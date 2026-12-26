@@ -60,6 +60,8 @@ async function shots(browser){
  await shot('tutor','topMenu();planner()')
  await shot('erfolge',"stats();[...document.querySelectorAll('.seg button')].find(b=>/Erfolge/.test(b.innerText)).click()",'Meilensteine')
  await shot('einstellungen','topMenu();preferences()')
+ await shot('dunkel',"saveOption('theme','dark');topMenu();home()")
+ await p.evaluate("saveOption('theme','')")
  await shot('stimmen','prefSound()')
  await shot('sicherungen','vault()','Auf dem Gerät speichern')
  // Nur für die Ansicht der Schaltflächen eine Verbindung simulieren. Kein Zugriff auf GitHub.

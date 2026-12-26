@@ -1275,3 +1275,30 @@ console.log('Zurückstellen in der Nachrunde und manuelles Aufheben OK')
  assert.equal(t("(()=>{let f=0;const el={open:true,querySelector:()=>({focus(){f++}})};shutMenu(el);return el.open+'/'+f})()"),'false/1')
  console.log('Menüs schließen OK')
 }
+{
+ // Ansicht: hell bleibt unverändert, jede Farbe hat einen dunklen Wert, Schrift bleibt lesbar.
+ const {themed,dark}=(await import('./farben.cjs')).default
+ const html=fs.readFileSync('dist/index.html','utf8'),css=html.split('<style>')[1].split('</style>')[0]
+ const [,light,night]=css.match(/^:root\{color-scheme:light;([^}]*)\}html\.dark\{color-scheme:dark;([^}]*)\}/)
+ const table=s=>new Map(s.split(';').map(x=>x.split(':'))),day=table(light),moon=table(night)
+ assert.deepEqual([...day.keys()],[...moon.keys()])
+ for(const [,name] of css.matchAll(/var\((--(?:bg|fg|line)-\w+)\)/g))assert(day.has(name),name)
+ const back=themed('a:hover{color:white;background:#e5efeb url("data:x%2308685e");border:1px solid #DFE8E4;box-shadow:0 1px 2px #10302b22}#add{fill:#fff}')
+ const values=table(back.match(/:root\{color-scheme:light;([^}]*)/)[1])
+ assert.equal(back.split('\n')[1].replace(/var\((--[\w-]+)\)/g,(_,n)=>values.get(n)),'a:hover{color:#ffffff;background:#e5efeb url("data:x%2308685e");border:1px solid #dfe8e4;box-shadow:0 1px 2px #10302b22}#add{fill:#ffffff}')
+ const lum=h=>[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0)
+ const contrast=(x,y)=>{const [p,q]=[lum(x),lum(y)].sort((a,b)=>b-a);return (p+.05)/(q+.05)}
+ for(const [name,value] of moon)if(name.startsWith('--fg-'))for(const ground of ['ffffff','f5f7f3','e5efeb','dff1ed'])assert(contrast(value.slice(1),dark('bg',ground))>=4.5,name+' auf '+ground)
+ assert(contrast('ffffff',dark('bg','08685e'))>=4.5)
+ // Auswahl je Gerät, Voreinstellung hell, „Wie das Gerät“ folgt dem System.
+ const script=html.split('<script id="themeStart">')[1].split('</script>')[0]
+ const look=(saved,system)=>{let on;let bar='';vm.runInNewContext(script,{localStorage:{getItem:()=>saved},matchMedia:()=>({matches:system}),document:{documentElement:{classList:{toggle:(_,v)=>on=v}},querySelector:()=>({setAttribute:(_,v)=>bar=v})}});return on+bar}
+ assert.equal(look(null,true),'false#f6f8f6');assert.equal(look('dark',false),'true#0e1614')
+ assert.equal(look('auto',true),'true#0e1614');assert.equal(look('auto',false),'false#f6f8f6')
+ const t=sim('');await wait()
+ t("var themeRuns=0;applyTheme=()=>themeRuns++;prefDisplay()");assert.match(t("$('app').innerHTML"),/Ansicht<select.*Hell.*Dunkel.*Wie das Gerät/)
+ const before=t('JSON.stringify(db)');t("saveOption('size','large')");assert.equal(t('themeRuns'),0)
+ t("saveOption('theme','dark');preferences()");assert.equal(t('themeRuns'),1)
+ assert.match(t("$('app').innerHTML"),/Dunkel · Schrift Größer/);assert.equal(t('JSON.stringify(db)'),before)
+ console.log('Dunkle Ansicht OK')
+}

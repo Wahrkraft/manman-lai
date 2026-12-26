@@ -1,6 +1,6 @@
 # Mànmàn lái · Bedienungsanleitung
 
-Stand 23.12.2026, App-Version 58. App: <https://wahrkraft.github.io/manman-lai/>. Die Bilder zeigen einen erfundenen Lernstand.
+Stand 26.12.2026, App-Version 59. App: <https://wahrkraft.github.io/manman-lai/>. Die Bilder zeigen einen erfundenen Lernstand.
 
 ## Öffnen und loslegen
 
@@ -227,7 +227,13 @@ Wiederhole das auf jedem Gerät und in jedem verwendeten Browser. Auch die App a
 
 > Browser und Home-Bildschirm-App haben auf dem iPhone getrennte Speicher. Richte den Abgleich in der App auf dem Home-Bildschirm ein.
 
-**Je Gerät getrennt** bleiben Stimme, Schriftgröße, geladene KI-Aufnahmen und die Lernliste eines Textes.
+**Je Gerät getrennt** bleiben Stimme, Ansicht, Schriftgröße, geladene KI-Aufnahmen und die Lernliste eines Textes.
+
+## Dunkle Ansicht und Schrift
+
+![Startseite in der dunklen Ansicht](Bilder/dunkel.png)
+
+Unter „Einstellungen“, „Anzeige“ wählst du bei „Ansicht“ zwischen „Hell“, „Dunkel“ und „Wie das Gerät“. Mit „Wie das Gerät“ wechselt die App zusammen mit iPhone, iPad oder Windows. Direkt darunter stellst du die Schriftgröße ein. Beides gilt nur für dieses Gerät.
 
 ## Sicherungen und Speicher
 

@@ -1,5 +1,6 @@
 // Baut die statische Seite für GitHub Pages nach dist/.
 const fs=require('fs'),path=require('path'),read=f=>fs.readFileSync(path.join(__dirname,f),'utf8')
+const {themed}=require('./farben.cjs')
 const out=path.join(__dirname,'dist')
 const lines=JSON.parse(read('kokoro/lines.json'))
 const readings=JSON.parse(read('kokoro/pinyin.json'))
@@ -8,7 +9,7 @@ const modules=['layout','care','doppelte','tone','personal','PLAYBACK','menus','
 const playback=read('recordings.js').replace('KOKORO_LINES',()=>JSON.stringify(lines)).replace('KOKORO_PINYIN',()=>JSON.stringify(readings))
 const styles=['care','single','studio','planner','daily','lessons','stats','design','layout','texte','beispiel','motivation','doppelte'].map(n=>read(n+'.css')).join('')
 const script='/*'+read('FSRS-LICENSE.txt')+'*/\n'+read('fsrs.js')+'\n;/*'+read('ZIP-LICENSE.txt')+'*/\n'+read('zip.js')+'\n;'+modules.map(n=>n==='PLAYBACK'?playback:read(n+'.js')).join('\n')+'\ninit()\n</script>'
-let html=read('index.html').replace('</style>',()=>styles+'</style>').replace(/init\(\)\r?\n<\/script>/,()=>script)
+let html=read('index.html').replace(/<style>([\s\S]*?)<\/style>/,(_,css)=>'<style>'+themed(css+styles,read('dunkel.css'))+'</style>').replace(/init\(\)\r?\n<\/script>/,()=>script)
 if(!html.includes('function sync()')||!html.includes('function ghConfig()'))throw Error('Build unvollständig')
 // Alle Module teilen sich ein Skript: Eine zweite Funktion mit gleichem Namen würde die erste still ersetzen.
 const own=[read('index.html').split('<script>')[1],...modules.map(n=>n==='PLAYBACK'?playback:read(n+'.js'))].join('\n')

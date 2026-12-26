@@ -110,6 +110,10 @@ Aus der Fehleranalyse vom 23.12.2026: Musterantworten im Sprechtraining, Textabg
 
 Aus der Fehleranalyse vom 23.12.2026: stabiles Tageslimit, Wiederholungsknopf nur bei startbaren Aufgaben, einheitliches „sicher“ und klare Beschriftung des JSON-Exports.
 
+## Erledigt in Version 59
+
+Dunkle Ansicht, wählbar unter Einstellungen › Anzeige (Hell, Dunkel, Wie das Gerät).
+
 ## Offen seit dem 22.12.2026
 
 Weitere einzeln gesprochene Silben (etwa zhí) auf den falschen i-Laut der KI-Stimmen prüfen und wie zhǐ neu aufnehmen.
@@ -120,4 +124,4 @@ Auswahldialog, wenn zwei Geräte denselben Textteil ändern, und eine Gesamtsich
 
 ## Offen aus der Analyse vom 21.12.2026
 
-Satzrunde aus bekannten Wörtern, Sprechen am Ende der Tagesrunde, Tageslimit auch in der freien Runde, Tastatur am PC, dunkle Ansicht, Termine leicht streuen, unveränderte Aufnahmen bei Updates behalten und Speicheranzeige an die Browsergrenze anpassen.
+Satzrunde aus bekannten Wörtern, Sprechen am Ende der Tagesrunde, Tageslimit auch in der freien Runde, Tastatur am PC, Termine leicht streuen, unveränderte Aufnahmen bei Updates behalten und Speicheranzeige an die Browsergrenze anpassen.

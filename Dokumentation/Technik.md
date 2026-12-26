@@ -1,6 +1,6 @@
 # Mànmàn lái · Technische Dokumentation
 
-Stand 23.12.2026, App-Version 58. Statische Web-App ohne Server und ohne Laufzeit-Abhängigkeiten, veröffentlicht über GitHub Pages. Der Lernstand liegt im Browser und auf Wunsch in einem privaten GitHub-Repository.
+Stand 26.12.2026, App-Version 59. Statische Web-App ohne Server und ohne Laufzeit-Abhängigkeiten, veröffentlicht über GitHub Pages. Der Lernstand liegt im Browser und auf Wunsch in einem privaten GitHub-Repository.
 
 ## Vom Quellcode zur Seite
 
@@ -32,6 +32,7 @@ Alle Pfade sind relativ, damit die Seite unter `/manman-lai/` funktioniert. Neue
 | Bereich | Dateien |
 |---|---|
 | Rahmen, Einstellungen | `design.js`, `design.css`, `settings.js` (Unterseiten `prefSound`, `prefAudio`, `prefDisplay`, `prefSync`) |
+| Dunkle Ansicht | `farben.cjs` (Berechnung beim Bauen), `dunkel.css` (Ausnahmen), `applyTheme` im Kopf von `index.html` |
 | Ruhiges Layout | `layout.js`, `layout.css`: Vollbild-Übungen `focusViews`, Hauptseiten `tabRoots`, Laufleiste `runBar`, Schließen offener Menüs (`menuShade`, `shutMenu`) |
 | Rücksprung zwischen Menüs | `menus.js` |
 | Startseite, Übungsseite | `home.js` |
@@ -50,6 +51,12 @@ Alle Pfade sind relativ, damit die Seite unter `/manman-lai/` funktioniert. Neue
 | Speicherung und Abgleich | `sync.js`, `github.js` |
 
 `layout.css` legt das ruhige Layout über `design.css`. Die Reihenfolge der Stylesheets steht in `build.cjs`.
+
+### Dunkle Ansicht
+
+- `farben.cjs` ersetzt beim Bauen jede Farbe (`#rrggbb`, `#rgb`, `white`) in Hintergründen, Rahmen, Schrift und SVG-Flächen durch eine Variable wie `--bg-e5efeb` und berechnet den dunklen Wert: helle Flächen werden dunkel, dunkle Schrift wird hell, der Farbton bleibt. Neue Farben schreibst du wie bisher als normale Farbe ins CSS.
+- Feste Ausnahmen stehen in `fest` (`farben.cjs`), alles Übrige für die dunkle Ansicht in `dunkel.css`. Farben in `style`-Attributen aus JavaScript werden nicht umgerechnet.
+- `applyTheme()` setzt die Klasse `dark` am `<html>`-Element schon vor dem ersten Zeichnen, dazu `theme-color`. Die Auswahl steht in `manman-theme` (leer = hell, `dark`, `auto`).
 
 ## Lerntag und Planung
 
@@ -151,7 +158,7 @@ Hanzi dienen nur als Sprechtext. `sprecher` steuert die Stimmenverteilung. Den B
 | `localStorage['manman-github']` | Zugang `{owner, repo, token}` je Gerät |
 | `localStorage['manman-texte']` | Texte `{id: {titel, quelle, gesamt, teile, liste, sha, dirty}}`, getrennt vom Lernstand |
 | `localStorage['manman-zusammengefuehrt']` | letzte Sammelzusammenführungen zum Zurücknehmen |
-| weitere `manman-*`, `audioPrefs` | Geräteeinstellungen (Stimme, Schrift, Audiomodus) |
+| weitere `manman-*`, `audioPrefs` | Geräteeinstellungen (Stimme, Ansicht, Schrift, Audiomodus) |
 | IndexedDB `manman-audio-v1` | eigene KI-Aufnahmen |
 
 ### Abgleich (`github.js`, `sync.js`)
