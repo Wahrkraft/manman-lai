@@ -915,11 +915,15 @@ console.log('Zurückstellen in der Nachrunde und manuelles Aufheben OK')
  // Zwei Lektionen zum selben Text; gleich klingendes Wort, Wendung, andere Form und falsches Zeichen auf der Karte.
  m(`for(const [name,rows] of [['Eins',[['shì','Sache','事'],['chá','Tee','茶'],['hěn xǐhuan','sehr mögen','很喜欢']]],['Zwei',[['qù','gehen','去'],['ānjìng','still','安经'],['Wǒ hěn xǐhuan chá!','Ich mag Tee sehr!','我很喜欢茶！']]]]){
   const id=newGroup(name,true);db.lessons[id].text='lesen';for(const r of rows)db.cards.push({...make(r),groups:[id]})}`)
- assert.equal(marks(),'3k|0p 1p 2p 3k|2k|1k|1k')
+ assert.equal(marks(),'3k|0p 1p 2p 3k|2k|1k|0p 1k')
  m("textView('lesen')");const page=m("$('app').innerHTML")
  assert(page.includes('txLegend')&&page.includes('<span class="w known" data-w="3">shì?</span>')&&page.includes('<span class="w" data-w="1">shì</span>')&&page.includes('<span class="w part" data-w="1">hěn</span>'))
+ // Jede Stelle zählt: Wörter aus Wendungen auch außerhalb der Wendung, Wörter mit angehängter Silbe, Zeilen mit „ǹg“ und Latein.
+ const more=[['A','Ǹg, tā xǐhuan BBC, tā hěn máng.','Hm, sie mag BBC, er ist beschäftigt.','嗯，她喜欢BBC，他很忙。'],['B','Wǒmen hēle chá, péngyoumen hē shuǐ.','Wir haben Tee getrunken, die Freunde trinken Wasser.','我们喝了茶，朋友们喝水。']]
+ m(`addPart(checkPart(${JSON.stringify({id:'lesen',titel:'Lesen',teil:2,teile:2,zeilen:more})}));{const id=lessons().find(([,l])=>l.name==='Eins')[0];for(const r of [['hē','trinken','喝'],['péngyou','Freund','朋友'],['tā','er','他']])db.cards.push({...make(r),groups:[id]})}`)
+ assert.equal(marks(),'3k|0p 1p 2p 3k|2k|0k 1k|0p 1k|2p 4k 5p|1k 2k 3k 4k')
  // Gelöschte Lektionen zählen nicht.
- m("for(const l of Object.values(db.lessons))l.removed=true");assert.equal(marks(),'||||')
+ m("for(const l of Object.values(db.lessons))l.removed=true");assert.equal(marks(),'||||||')
  console.log('Markierung im Text OK')
 }
 

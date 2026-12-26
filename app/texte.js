@@ -205,39 +205,70 @@ function speakerLabel(s,right){
  if(!s)return ''
  return '<b>'+esc(right?s:s.replace(/\?+$/,''))+'</b> · '
 }
-// Markierung beim Lesen: Wörter, die schon als Karte in einer Lektion dieses Textes stehen. Liefert je Zeile eine Map
-// vom Wortindex zu „known“ (eigene Karte) oder „part“ (nur als Teil einer Wendung oder eines Satzes).
+// Markierung beim Lesen: Wörter, die in einer Lektion dieses Textes stehen, an jeder Stelle des Textes. Liefert je Zeile
+// eine Map vom Wortindex zu „known“ (eigene Karte) oder „part“ (nur als Teil einer Wendung oder eines Satzes).
+const textEndings={le:'了',guo:'过',zhe:'着',men:'们'}
+// Silben eines Worts, also Schriftzeichen im Sprechtext h. Lateinische Wörter (BBC) stehen dort unverändert.
+function textSyllables(w,h){
+ const s=textFold(glossKey(w))
+ if(!s||!/[\u0300-\u036f]/.test(w.normalize('NFD'))&&h.toLowerCase().includes(s))return 0
+ return (s.match(/[aeiou]+/g)?.length||(/^h?(n|ng|m)$/.test(s)?1:0))+(/[^e']r$/.test(s)&&h.includes('儿')?1:0)
+}
 function textMarks(t){
  const pin=s=>glossKey(String(s||'').replace(/\([^)]*\)/g,' ')).replace(/[ ']/g,'')
  const ids=lessons().filter(([,l])=>l.text===t.id).map(([k])=>k),terms=new Map(),lines=textLines(t),out=lines.map(()=>new Map())
- const add=(k,h)=>{if(k)terms.set(k,(terms.get(k)||new Set()).add(h))}
- for(const c of db.cards)if(ids.some(k=>inGroup(c,k)))add(pin(c.p),exHan(c.a))
+ const add=(map,k,h)=>{if(k)map.set(k,(map.get(k)||new Set()).add(h))}
+ for(const c of db.cards)if(ids.some(k=>inGroup(c,k)))add(terms,pin(c.p),exHan(c.a))
  if(!terms.size)return out
  // Steht im Text eine andere Form als auf der Karte, führt das Glossar dorthin.
  for(const [key,[,h,form]] of Object.entries(textGloss(t))){
   const at=form&&terms.get(pin(form)),x=exHan(h)
-  if(at&&(!x||at.has('')||at.has(x)))add(pin(key),x)
+  if(at&&(!x||at.has('')||at.has(x)))add(terms,pin(key),x)
  }
- const longest=Math.max(...[...terms.keys()].map(k=>k.length)),hits=new Map()
- lines.forEach((L,i)=>{
-  const words=textTokens(L.p).map(x=>x.ok?pin(x.w):''),h=exHan(L.h)
+ const rows=lines.map(L=>{
+  const toks=textTokens(L.p),words=toks.map(x=>x.ok?pin(x.w):''),h=exHan(L.h),at=[0]
   // Ein Schriftzeichen je Silbe: Geht die Rechnung auf, ist zu jedem Wort die Stelle im Sprechtext bekannt.
-  const size=words.map(w=>textFold(w).match(/[aeiou]+/g)?.length||0),exact=size.reduce((a,b)=>a+b,0)===h.length
-  let from=0
-  for(let a=0;a<words.length;from+=size[a++]){
-   if(!words[a])continue
-   let k='',to=from
-   for(let b=a;b<words.length&&k.length<=longest;b++){
-    k+=words[b];to+=size[b]
-    if(words[b]&&terms.has(k))hits.set(k,[...(hits.get(k)||[]),{i,a,b,h:exact?h.slice(from,to):h,exact}])
-   }
-  }
+  toks.forEach((x,j)=>at.push(at[j]+(x.ok?textSyllables(x.w,L.h||''):0)))
+  return {words,h,at,exact:!!h&&at.at(-1)===h.length}
  })
- for(const [k,all] of hits)for(const want of terms.get(k)){
-  // Gleich klingende Wörter trennt der Sprechtext. Passt er nirgends (falsches Zeichen auf der Karte), zählt das Pinyin.
-  const same=want?all.filter(x=>x.h&&(x.exact?x.h===want:x.h.includes(want))):all
-  for(const {i,a,b} of same.length?same:all)for(let j=a;j<=b;j++)if(a===b||!out[i].has(j))out[i].set(j,a===b?'known':'part')
+ // Alle Stellen der gesuchten Begriffe, die höchstens „span“ Wörter umfassen.
+ const find=(map,span)=>{
+  const longest=Math.max(0,...[...map.keys()].map(k=>k.length))+3,hits=new Map(),found=[]
+  const put=(k,x)=>{if(map.has(k))hits.set(k,[...(hits.get(k)||[]),x])}
+  rows.forEach(({words,h,at,exact},i)=>{
+   for(let a=0;a<words.length;a++){
+    if(!words[a])continue
+    let k=''
+    for(let b=a;b<words.length&&b<a+span&&k.length<=longest;b++){
+     k+=words[b];if(!words[b])continue
+     const part=exact?h.slice(at[a],at[b+1]):h
+     put(k,{i,a,b,h:part,exact})
+     // Angehängtes -le, -guo, -zhe, -men: qùle enthält qù. Einsilbiges mit -men (wǒmen) ist ein eigenes Wort.
+     const end=words[b].match(/^.+?(le|guo|zhe|men)$/)?.[1]
+     if(end&&exact&&!map.has(k)&&part.endsWith(textEndings[end])&&(end!=='men'||part.length>2)&&!/^[除为]了$/.test(part))
+      put(k.slice(0,-end.length),{i,a,b,h:part.slice(0,-1),exact})
+    }
+   }
+  })
+  for(const [k,all] of hits)for(const want of map.get(k)){
+   // Gleich klingende Wörter trennt der Sprechtext. Passt er nirgends (falsches Zeichen auf der Karte), zählt das Pinyin.
+   const same=want?all.filter(x=>x.h&&(x.exact?x.h===want:x.h.includes(want))):all
+   found.push(...(same.length?same:all))
+  }
+  return found
  }
+ const inside=new Map()
+ for(const {i,a,b} of find(terms,Infinity)){
+  if(a===b){out[i].set(a,'known');continue}
+  const {words,h,at,exact}=rows[i]
+  for(let j=a;j<=b;j++){
+   if(!words[j])continue
+   if(!out[i].has(j))out[i].set(j,'part')
+   if(exact||!h)add(inside,words[j],exact?h.slice(at[j],at[j+1]):'')
+  }
+ }
+ // Wörter aus Wendungen und Sätzen auch dort, wo sie allein oder in anderer Umgebung stehen.
+ for(const {i,a} of find(inside,1))if(!out[i].has(a))out[i].set(a,'part')
  return out
 }
 function textView(id,focus=-1){

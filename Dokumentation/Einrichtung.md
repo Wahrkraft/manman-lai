@@ -1,6 +1,6 @@
 # Mànmàn lái · Einrichtung
 
-Stand 26.12.2026, App-Version 60. Ausführlich und mit Bildern: [Bedienungsanleitung](Bedienungsanleitung.md) ([PDF](Bedienungsanleitung.pdf)).
+Stand 26.12.2026, App-Version 61. Ausführlich und mit Bildern: [Bedienungsanleitung](Bedienungsanleitung.md) ([PDF](Bedienungsanleitung.pdf)).
 
 ## 1. App öffnen
 Die App läuft unter **https://wahrkraft.github.io/manman-lai/**. Auf iPhone und iPad in Safari öffnen, „Teilen“ → „Zum Home-Bildschirm“. Die Home-Bildschirm-App hat einen eigenen Speicher: Abgleich und Import dort einrichten, nicht nur in Safari. Nach dem ersten Öffnen mit Netz startet die App auch offline (App, Wörterbuch und feste Aufnahmen liegen dann auf dem Gerät, etwa 9 MB). Neue Versionen sind jeweils ab dem nächsten Start aktiv; der Abgleich holt Offline-Änderungen beim nächsten Netzkontakt nach.
