@@ -114,6 +114,10 @@ Aus der Fehleranalyse vom 23.12.2026: stabiles Tageslimit, Wiederholungsknopf nu
 
 Dunkle Ansicht, wählbar unter Einstellungen › Anzeige (Hell, Dunkel, Wie das Gerät).
 
+## Erledigt in Version 60
+
+Beim Lesen eines Textes sehen, welche Wörter schon in seiner Lektion stehen.
+
 ## Offen seit dem 22.12.2026
 
 Weitere einzeln gesprochene Silben (etwa zhí) auf den falschen i-Laut der KI-Stimmen prüfen und wie zhǐ neu aufnehmen.

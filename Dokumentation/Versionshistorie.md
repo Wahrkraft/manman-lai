@@ -2,7 +2,15 @@
 
 Bis Version 27 als ChatGPT-Site (Projekt-ID appgprj_6b1d755cad408191af3582150fd3e393), ab Version 28 auf GitHub.
 
-Stand 26.12.2026, aktuelle App-Version 59. Bis Version 27 stammen die Versionsnummern aus Sites, die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Ab Version 28 ist jede Änderung als Commit im Repository nachvollziehbar.
+Stand 26.12.2026, aktuelle App-Version 60. Bis Version 27 stammen die Versionsnummern aus Sites, die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Ab Version 28 ist jede Änderung als Commit im Repository nachvollziehbar.
+
+## Version 60 · Wörter der Lektion im Text markiert · 26.12.2026
+
+- Beim Lesen eines Textes sind Wörter hellblau hinterlegt, die schon als eigene Karte in einer Lektion dieses Textes stehen. Kommt ein Wort nur in einer Wendung oder einem Satz der Lektion vor, ist es blau unterstrichen. Über dem Text steht eine kurze Erklärung.
+- Gibt es zu einem Text mehrere Lektionen, zählen alle. Ohne Lektion bleibt der Text unmarkiert.
+- Gleich klingende Wörter unterscheidet die App über den Sprechtext. Datenformat und Lernstand sind unverändert.
+- node Tests/start.cjs bestanden, Test für Markierung, Wendungen und gleich klingende Wörter ergänzt (fiktive Daten). Browserprüfung mit Chromium in iPhone- und PC-Breite, hell und dunkel.
+- Offen: Gerätetest auf iPhone, iPad und Windows.
 
 ## Version 59 · Dunkle Ansicht · 26.12.2026
 

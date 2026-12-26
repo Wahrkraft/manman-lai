@@ -1,6 +1,6 @@
 # Mànmàn lái · Bedienungsanleitung
 
-Stand 26.12.2026, App-Version 59. App: <https://wahrkraft.github.io/manman-lai/>. Die Bilder zeigen einen erfundenen Lernstand.
+Stand 26.12.2026, App-Version 60. App: <https://wahrkraft.github.io/manman-lai/>. Die Bilder zeigen einen erfundenen Lernstand.
 
 ## Öffnen und loslegen
 
@@ -129,11 +129,13 @@ Beim Zusammenführen bleibt dein Lernstand erhalten.
 
 ## Gespräche als Texte lesen
 
-![Ein Text mit markierter Wendung](Bilder/text.png)
+![Ein Text mit Wörtern der Lektion und ausgewählter Wendung](Bilder/text.png)
 
 **Text holen.** Gib Claude einen chinesischen Text, ein deutsches Gespräch oder Untertitel und bitte um ein Transkript für Mànmàn lái. Füge den Textblock unter „Wortschatz“, „Texte“ ein und tippe auf „Text übernehmen“. Lange Gespräche kommen in mehreren Teilen.
 
 **Lesen und hören.** ▶ spielt eine Zeile, „Alles abspielen“ das ganze Gespräch. „Deutsch verdecken“ blendet die Übersetzung aus. Die Suche springt mit ‹ und › von Fundstelle zu Fundstelle.
+
+**Schon in der Lektion.** Gibt es zum Text eine Lektion, sind ihre Wörter hellblau hinterlegt. Blau unterstrichen heißt: Das Wort kommt nur in einer Wendung oder einem Satz der Lektion vor.
 
 **Wörter auswählen.** Tippe ein Wort an, um die Bedeutung zu sehen. Ein zweites Wort derselben Zeile macht daraus eine Wendung. ＋ nimmt den ganzen Satz.
 

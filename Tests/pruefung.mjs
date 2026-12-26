@@ -903,6 +903,26 @@ console.log('Zurückstellen in der Nachrunde und manuelles Aufheben OK')
  console.log('Textabgleich zweier Geräte und Fehlerstatus OK')
 }
 
+// Lesen: Wörter aus der Lektion des Textes sind markiert (fiktive Daten).
+{
+ const m=sim('');await wait()
+ const zeilen=[['A','Zhè shì shénme shì?','Was ist das für eine Sache?','这是什么事？'],['B','Wǒ hěn xǐhuan chá!','Ich mag Tee sehr!','我很喜欢茶！'],
+  ['A','Nǎr yǒu chá?','Wo gibt es Tee?','哪儿有茶？'],['B','Tā qùle Běijīng.','Er ist nach Peking gefahren.','他去了北京。'],['A','Wǒ ānjìng.','Ich bin still.','我安静。']]
+ m(`addPart(checkPart(${JSON.stringify({id:'lesen',titel:'Lesen',zeilen,glossar:{'qùle':['gehen','去','qù']}})}))`)
+ const marks=()=>m("textMarks(textStore().lesen).map(x=>[...x].sort((a,b)=>a[0]-b[0]).map(([j,k])=>j+k[0]).join(' ')).join('|')")
+ m("db.cards=[make(['chá','Tee','茶'])]");assert.equal(marks(),'||||')
+ m("textView('lesen')");assert(!m("$('app').innerHTML.includes('txLegend')"))
+ // Zwei Lektionen zum selben Text; gleich klingendes Wort, Wendung, andere Form und falsches Zeichen auf der Karte.
+ m(`for(const [name,rows] of [['Eins',[['shì','Sache','事'],['chá','Tee','茶'],['hěn xǐhuan','sehr mögen','很喜欢']]],['Zwei',[['qù','gehen','去'],['ānjìng','still','安经'],['Wǒ hěn xǐhuan chá!','Ich mag Tee sehr!','我很喜欢茶！']]]]){
+  const id=newGroup(name,true);db.lessons[id].text='lesen';for(const r of rows)db.cards.push({...make(r),groups:[id]})}`)
+ assert.equal(marks(),'3k|0p 1p 2p 3k|2k|1k|1k')
+ m("textView('lesen')");const page=m("$('app').innerHTML")
+ assert(page.includes('txLegend')&&page.includes('<span class="w known" data-w="3">shì?</span>')&&page.includes('<span class="w" data-w="1">shì</span>')&&page.includes('<span class="w part" data-w="1">hěn</span>'))
+ // Gelöschte Lektionen zählen nicht.
+ m("for(const l of Object.values(db.lessons))l.removed=true");assert.equal(marks(),'||||')
+ console.log('Markierung im Text OK')
+}
+
 // Lernliste: Gleiches Pinyin mit anderer Bedeutung bleibt ein eigener Eintrag, bis in die Lektion (fiktive Daten).
 {
  const rows=[['','Dàn','aber','但'],['','Dàn','Ei','蛋']]

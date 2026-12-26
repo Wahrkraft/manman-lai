@@ -205,11 +205,46 @@ function speakerLabel(s,right){
  if(!s)return ''
  return '<b>'+esc(right?s:s.replace(/\?+$/,''))+'</b> · '
 }
+// Markierung beim Lesen: Wörter, die schon als Karte in einer Lektion dieses Textes stehen. Liefert je Zeile eine Map
+// vom Wortindex zu „known“ (eigene Karte) oder „part“ (nur als Teil einer Wendung oder eines Satzes).
+function textMarks(t){
+ const pin=s=>glossKey(String(s||'').replace(/\([^)]*\)/g,' ')).replace(/[ ']/g,'')
+ const ids=lessons().filter(([,l])=>l.text===t.id).map(([k])=>k),terms=new Map(),lines=textLines(t),out=lines.map(()=>new Map())
+ const add=(k,h)=>{if(k)terms.set(k,(terms.get(k)||new Set()).add(h))}
+ for(const c of db.cards)if(ids.some(k=>inGroup(c,k)))add(pin(c.p),exHan(c.a))
+ if(!terms.size)return out
+ // Steht im Text eine andere Form als auf der Karte, führt das Glossar dorthin.
+ for(const [key,[,h,form]] of Object.entries(textGloss(t))){
+  const at=form&&terms.get(pin(form)),x=exHan(h)
+  if(at&&(!x||at.has('')||at.has(x)))add(pin(key),x)
+ }
+ const longest=Math.max(...[...terms.keys()].map(k=>k.length)),hits=new Map()
+ lines.forEach((L,i)=>{
+  const words=textTokens(L.p).map(x=>x.ok?pin(x.w):''),h=exHan(L.h)
+  // Ein Schriftzeichen je Silbe: Geht die Rechnung auf, ist zu jedem Wort die Stelle im Sprechtext bekannt.
+  const size=words.map(w=>textFold(w).match(/[aeiou]+/g)?.length||0),exact=size.reduce((a,b)=>a+b,0)===h.length
+  let from=0
+  for(let a=0;a<words.length;from+=size[a++]){
+   if(!words[a])continue
+   let k='',to=from
+   for(let b=a;b<words.length&&k.length<=longest;b++){
+    k+=words[b];to+=size[b]
+    if(words[b]&&terms.has(k))hits.set(k,[...(hits.get(k)||[]),{i,a,b,h:exact?h.slice(from,to):h,exact}])
+   }
+  }
+ })
+ for(const [k,all] of hits)for(const want of terms.get(k)){
+  // Gleich klingende Wörter trennt der Sprechtext. Passt er nirgends (falsches Zeichen auf der Karte), zählt das Pinyin.
+  const same=want?all.filter(x=>x.h&&(x.exact?x.h===want:x.h.includes(want))):all
+  for(const {i,a,b} of same.length?same:all)for(let j=a;j<=b;j++)if(a===b||!out[i].has(j))out[i].set(j,a===b?'known':'part')
+ }
+ return out
+}
 function textView(id,focus=-1){
  const t=textStore()[id]
  if(!t||t.removed)return texts()
  textSel=null;textPlay=null;textQ=null
- const lines=textLines(t),miss=textMissing(t),l=textLesson(id)
+ const lines=textLines(t),miss=textMissing(t),l=textLesson(id),marks=textMarks(t)
  const notes=[t.anmerkung,...Object.keys(t.teile).sort((a,b)=>a-b).map(n=>t.teile[n].anmerkung)].filter(Boolean)
  page([textView,id],1,`<div class="txHead"><h1>${esc(t.titel)}</h1>
  <p>${lines.length} Zeilen${t.quelle?' · '+esc(t.quelle):''}</p>
@@ -219,7 +254,8 @@ function textView(id,focus=-1){
 
  <details class="txHelp"><summary>So wählst du aus</summary><p>Tippe ein Wort an, um seine Bedeutung zu sehen. Tippe danach ein zweites Wort derselben Zeile an, dann wird alles dazwischen zur Wendung. Mit ＋ übernimmst du den ganzen Satz. Mit ▶ hörst du die Zeile.</p></details></div>
  <div class="txFind" role="search"><input id="txQ" type="search" placeholder="Im Text suchen (Pinyin oder Deutsch)" aria-label="Im Text suchen" autocomplete="off" autocapitalize="off" spellcheck="false" oninput="textSearch('${id}',this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();textHit(event.shiftKey?-1:1)}"><span id="txCount" aria-live="polite"></span><button class="plain" aria-label="Vorheriger Treffer" onclick="textHit(-1)">‹</button><button class="plain" aria-label="Nächster Treffer" onclick="textHit(1)">›</button><button class="plain" aria-label="Fundstelle anhören" onclick="textHitPlay()">▶</button></div>
- <section class="panel txTable" id="txTable" onclick="textTap(event)">${lines.map((L,i)=>`<div class="txRow" data-i="${i}"><div class="txPin">${speakerLabel(L.s,false)}${textTokens(L.p).map((x,j)=>x.ok?`<span class="w" data-w="${j}">${esc(x.w)}</span>`:esc(x.w)).join(' ')}</div><div class="txDe">${speakerLabel(L.s,true)}${esc(L.d)}</div><div class="txAct">${L.h?`<button class="plain" aria-label="Zeile ${i+1} anhören" data-act="play">▶</button>`:''}<button class="plain" aria-label="Satz ${i+1} zur Lernliste" data-act="add">＋</button></div></div>`).join('')}</section>
+ ${marks.some(m=>m.size)?'<p class="txLegend"><span class="known">Wort</span> in der Lektion · <span class="part">Wort</span> nur in einer Wendung oder einem Satz der Lektion</p>':''}
+ <section class="panel txTable" id="txTable" onclick="textTap(event)">${lines.map((L,i)=>`<div class="txRow" data-i="${i}"><div class="txPin">${speakerLabel(L.s,false)}${textTokens(L.p).map((x,j)=>x.ok?`<span class="w${marks[i].has(j)?' '+marks[i].get(j):''}" data-w="${j}">${esc(x.w)}</span>`:esc(x.w)).join(' ')}</div><div class="txDe">${speakerLabel(L.s,true)}${esc(L.d)}</div><div class="txAct">${L.h?`<button class="plain" aria-label="Zeile ${i+1} anhören" data-act="play">▶</button>`:''}<button class="plain" aria-label="Satz ${i+1} zur Lernliste" data-act="add">＋</button></div></div>`).join('')}</section>
  ${notes.length?`<section class="panel"><h3>Anmerkung</h3>${notes.map(n=>`<p>${esc(n)}</p>`).join('')}</section>`:''}
  <section class="panel" id="txList"></section>
  ${textAudioPanel(t)}

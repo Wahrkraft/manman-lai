@@ -1,6 +1,6 @@
 # Mànmàn lái · Technische Dokumentation
 
-Stand 26.12.2026, App-Version 59. Statische Web-App ohne Server und ohne Laufzeit-Abhängigkeiten, veröffentlicht über GitHub Pages. Der Lernstand liegt im Browser und auf Wunsch in einem privaten GitHub-Repository.
+Stand 26.12.2026, App-Version 60. Statische Web-App ohne Server und ohne Laufzeit-Abhängigkeiten, veröffentlicht über GitHub Pages. Der Lernstand liegt im Browser und auf Wunsch in einem privaten GitHub-Repository.
 
 ## Vom Quellcode zur Seite
 
@@ -126,6 +126,7 @@ Zurückgestellte Karten (`kind` 5) kommen erst, wenn sonst nichts übrig ist. `s
 ## Texte
 
 - Ansichten `texts` und `textView`, Prüfung des Textblocks in `checkPart`, Auswahl über `textEntry` und `addEntry`.
+- Markierung beim Lesen: `textMarks` liefert je Zeile die Wörter aus allen Lektionen mit `text===id`, `known` für eigene Karten und `part` für Teile von Wendungen und Sätzen. Verglichen wird das Pinyin mit Tönen. Der Sprechtext trennt gleich klingende Wörter, wenn er im Text vorkommt; stimmen Silben- und Zeichenzahl der Zeile überein, sogar stellengenau.
 - Übernahme über die Importvorschau: `textToLesson`, `linkText` in `add`. Besteht schon eine Lektion des Textes (`textLesson`), schickt `textToLesson` nur Einträge, die `textKnown` nicht schon darin findet, und `renderPending` bietet `#joinLesson` für `textTarget()` an. `add` hängt dann an die vorhandene Lektion an, priorisiert nur Karten, die noch nicht darin sind, erhöht `summary` und setzt `lessons[id].t`.
 - `sameEntry` entscheidet in Lernliste und Lektion, ob zwei Einträge dasselbe Wort sind: gleiches Pinyin und gleiche Hanzi, ohne Sprechtext gemeinsame deutsche Wörter. Das Glossar eines Textblocks kennt je Pinyin nur ein Wort; gleich klingende Wörter lassen sich darin nur über ganze Zeilen unterscheiden.
 - `suggest` lässt beim Einfügen Vorschläge weg, die laut `practisedCheck` schon geübt sind.
