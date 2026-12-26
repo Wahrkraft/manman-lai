@@ -2,7 +2,16 @@
 
 Bis Version 27 als ChatGPT-Site (Projekt-ID appgprj_6b1d755cad408191af3582150fd3e393), ab Version 28 auf GitHub.
 
-Stand 23.12.2026, aktuelle App-Version 58. Bis Version 27 stammen die Versionsnummern aus Sites, die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Ab Version 28 ist jede Änderung als Commit im Repository nachvollziehbar.
+Stand 26.12.2026, aktuelle App-Version 59. Bis Version 27 stammen die Versionsnummern aus Sites, die Kurzbeschreibungen sind aus den Änderungen und dem Entwicklungsverlauf zusammengefasst. Ab Version 28 ist jede Änderung als Commit im Repository nachvollziehbar.
+
+## Version 59 · Dunkle Ansicht · 26.12.2026
+
+- Neu unter „Einstellungen“ → „Anzeige“ → „Ansicht“: Hell, Dunkel oder Wie das Gerät. Voreinstellung bleibt Hell, die Auswahl gilt je Gerät.
+- Die dunkle Ansicht umfasst alle Seiten, Übungen, Menüs und Diagramme. Das Startbild wird zur Nachtansicht mit Mond.
+- Technik: Beim Bauen berechnet `farben.cjs` zu jeder Farbe der Stylesheets den dunklen Wert, Ausnahmen stehen in `dunkel.css`. Die hellen Farben sind unverändert, das Datenformat ebenfalls.
+- Im Lernjahr steht jetzt „Kräftiger = mehr Karten“ statt „Dunkler“, weil dort in der dunklen Ansicht helle Felder mehr Karten bedeuten.
+- node Tests/start.cjs bestanden, Test für Auswahl, Farbwerte und Lesbarkeit ergänzt. Browserprüfung von 24 Ansichten mit Chromium in iPhone- und PC-Breite (fiktive Daten).
+- Offen: Gerätetest auf iPhone, iPad und Windows.
 
 ## Version 58 · KI-Aufnahmen nach Lesart · 23.12.2026
 

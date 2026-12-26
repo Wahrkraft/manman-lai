@@ -1,0 +1,20 @@
+/* Nur für die dunkle Ansicht: was sich nicht aus den hellen Farben berechnen lässt (siehe farben.cjs). */
+.dark button:hover,.dark .file:hover{filter:brightness(1.12)}
+.dark button.menuShade:hover{filter:none}
+.dark .choice select,.dark main select:not([multiple]){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='10'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%237fd0c2' stroke-width='2'/%3E%3C/svg%3E")}
+.dark ::placeholder{color:#8da39e}
+.dark .seg button.on{background:#0f776b;color:white}
+.dark .runMenu,.dark .popMenu,.dark .sheetBox,.dark #txPick,.dark .txFind{background:#1f2d29;box-shadow:0 12px 34px #000a}
+.dark .sheetShade{background:#000a}
+.dark .heat1{background:#1d5447}.dark .heat2{background:#26806a}.dark .heat3{background:#3fb393}.dark .heat4{background:#9cebd2}
+/* Startbild als Nachtansicht mit Mond */
+.dark #fade stop{stop-color:var(--bg-dff1ed)}
+.dark .art circle{fill:#f1e6c8}
+.dark .art [fill="#f3faf5"]{fill:#3b5a55}
+.dark .art [fill="#a5d4cb"]{fill:#2b5650}
+.dark .art [fill="#62ada6"]{fill:#22504a}
+.dark .art [fill="#328680"]{fill:#1b4540}
+.dark .art [fill="url(#lake)"]{fill:#2c625b}
+.dark .art [fill="#145e59"],.dark .art [fill="#125953"],.dark .art [fill="#134d49"]{fill:#0f2f2b}
+.dark .art [stroke="#eefbf3"]{stroke:#7fb3aa}
+.dark .art [stroke="#255e58"]{stroke:#8fbdb5}
